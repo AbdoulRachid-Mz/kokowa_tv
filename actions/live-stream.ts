@@ -11,7 +11,7 @@ import { revalidatePath } from "next/cache";
 import { query, queryOne } from "@/lib/db/neon-client";
 import { hasAnyRole } from "@/lib/auth";
 import { getAdminRTDB } from "@/lib/realtime/rtdb-admin";
-import { REALTIME_NODES } from "@/types/realtime";
+import { rtdbPaths } from "@/lib/realtime/paths";
 import { sendPushToCategory } from "@/lib/push";
 
 export interface EditionLiveStream {
@@ -65,13 +65,14 @@ async function assertCanManageLive(): Promise<void> {
   }
 }
 
-/** Nœud global des directs en cours : l'app l'écoute pour afficher le bouton
- *  « DIRECT » clignotant dans la barre de titre, quel que soit l'écran. */
-const LIVE_NODE = "live";
-
+/** Chemins RTDB du direct vidéo (voir lib/realtime/paths.ts). Le nœud global
+ *  live/{id} sert à l'app pour afficher le bouton « DIRECT » clignotant. */
 function rtdbLivePaths(editionId: number) {
-  const base = `${REALTIME_NODES.EDITIONS}/${editionId}`;
-  return { url: `${base}/liveUrl`, info: `${base}/liveStream`, global: `${LIVE_NODE}/${editionId}` };
+  return {
+    url: rtdbPaths.editionLiveUrl(editionId),
+    info: rtdbPaths.editionLiveStream(editionId),
+    global: rtdbPaths.liveStream(editionId),
+  };
 }
 
 /** Lit l'état du direct d'une édition (lecture publique). */

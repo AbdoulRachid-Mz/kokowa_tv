@@ -2,7 +2,8 @@
 import { getAdminRTDB } from "./rtdb-admin";
 import { buildRealtimeMatchPayload } from "./builders/match-builder";
 import { buildRealtimeSubGroupPayload } from "./builders/subgroup-builder";
-import { REALTIME_NODES, RealtimeLiveMatchInfo } from "@/types/realtime";
+import { RealtimeLiveMatchInfo } from "@/types/realtime";
+import { rtdbPaths, RTDB_SCHEMA_VERSION } from "./paths";
 
 /**
  * Met à jour un match dans RTDB.
@@ -32,9 +33,7 @@ export async function syncMatchRealtime(
     if (payload.status === "scheduled") {
       try {
         const db = getAdminRTDB();
-        const ref = db.ref(
-          `${REALTIME_NODES.EDITIONS}/${editionId}/subGroups/${subGroupId}/matches/${matchId}`,
-        );
+        const ref = db.ref(rtdbPaths.match(editionId, subGroupId, matchId));
         await withTimeout(ref.remove(), 8000, "rtdb ref.remove");
         console.log(`RTDB: match ${matchId} retire du temps reel (status scheduled)`);
       } catch (err) {
@@ -44,11 +43,13 @@ export async function syncMatchRealtime(
     }
 
     const db = getAdminRTDB();
-    const ref = db.ref(
-      `${REALTIME_NODES.EDITIONS}/${editionId}/subGroups/${subGroupId}/matches/${matchId}`
-    );
+    const ref = db.ref(rtdbPaths.match(editionId, subGroupId, matchId));
     
-    await withTimeout(ref.update(payload), 8000, "rtdb ref.update");
+    await withTimeout(
+      ref.update({ ...payload, updatedAt: Date.now(), schemaVersion: RTDB_SCHEMA_VERSION }),
+      8000,
+      "rtdb ref.update",
+    );
 
     console.log(`✅ RTDB sync: match ${matchId} (edition ${editionId}, subGroup ${subGroupId}) | event: ${event ?? "none"} | live: ${payload.isLive}`);
   } catch (error) {
@@ -65,7 +66,7 @@ export async function deleteRealtimeSubGroupMatches(
 ): Promise<void> {
   try {
     const db = getAdminRTDB();
-    const ref = db.ref(`${REALTIME_NODES.EDITIONS}/${editionId}/subGroups/${subGroupId}/matches`);
+    const ref = db.ref(rtdbPaths.subGroupMatches(editionId, subGroupId));
     await ref.remove();
     console.log(`🗑️ RTDB: matches du subGroup ${subGroupId} supprimés (edition ${editionId})`);
   } catch (error) {
@@ -89,11 +90,13 @@ export async function syncSubGroupRealtime(
     );
     
     const db = getAdminRTDB();
-    const ref = db.ref(
-      `${REALTIME_NODES.EDITIONS}/${editionId}/subGroups/${subGroupId}`
-    );
+    const ref = db.ref(rtdbPaths.subGroup(editionId, subGroupId));
     
-    await withTimeout(ref.update(payload), 8000, "rtdb ref.update");
+    await withTimeout(
+      ref.update({ ...payload, updatedAt: Date.now(), schemaVersion: RTDB_SCHEMA_VERSION }),
+      8000,
+      "rtdb ref.update",
+    );
 
     console.log(`✅ RTDB sync: subGroup ${subGroupId} (edition ${editionId}) | event: ${event ?? "none"}`);
   } catch (error) {
@@ -114,9 +117,7 @@ export async function updateMatchLiveState(
 ): Promise<void> {
   try {
     const db = getAdminRTDB();
-    const ref = db.ref(
-      `${REALTIME_NODES.EDITIONS}/${editionId}/subGroups/${subGroupId}/matches/${matchId}`
-    );
+    const ref = db.ref(rtdbPaths.match(editionId, subGroupId, matchId));
     
     await withTimeout(
       ref.update({
@@ -141,7 +142,7 @@ export async function clearEditionLiveMatchIfMatches(
 ): Promise<void> {
   try {
     const db = getAdminRTDB();
-    const ref = db.ref(`${REALTIME_NODES.EDITIONS}/${editionId}`);
+    const ref = db.ref(rtdbPaths.edition(editionId));
     const snap = await withTimeout(ref.once("value"), 8000, "rtdb clearEditionLiveMatch read");
     const val = snap.val() as any;
     if (val?.liveMatch && Number(val.liveMatch.matchId) === Number(matchId)) {
@@ -159,7 +160,7 @@ export async function syncEditionLiveMatch(
 ): Promise<void> {
   try {
     const db = getAdminRTDB();
-    const ref = db.ref(`${REALTIME_NODES.EDITIONS}/${editionId}`);
+    const ref = db.ref(rtdbPaths.edition(editionId));
     const update: any = {
       updatedAt: Date.now()
     };
@@ -185,9 +186,7 @@ export async function deleteRealtimeMatchDocument(
 ): Promise<void> {
   try {
     const db = getAdminRTDB();
-    const ref = db.ref(
-      `${REALTIME_NODES.EDITIONS}/${editionId}/subGroups/${subGroupId}/matches/${matchId}`
-    );
+    const ref = db.ref(rtdbPaths.match(editionId, subGroupId, matchId));
     await ref.remove();
     console.log(`🗑️ RTDB: combat ${matchId} supprimé (edition ${editionId}, subGroup ${subGroupId})`);
   } catch (error) {
@@ -204,7 +203,7 @@ export async function deleteRealtimeSubGroupDocument(
 ): Promise<void> {
   try {
     const db = getAdminRTDB();
-    const ref = db.ref(`${REALTIME_NODES.EDITIONS}/${editionId}/subGroups/${subGroupId}`);
+    const ref = db.ref(rtdbPaths.subGroup(editionId, subGroupId));
     await ref.remove();
     console.log(`🗑️ RTDB: subGroup ${subGroupId} supprimé (edition ${editionId})`);
   } catch (error) {

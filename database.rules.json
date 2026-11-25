@@ -1,0 +1,14 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "editions": {
+      ".read": true,
+      ".write": false
+    },
+    "live": {
+      ".read": true,
+      ".write": false
+    }
+  }
+}
