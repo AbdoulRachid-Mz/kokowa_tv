@@ -14,6 +14,7 @@ import { createHash } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { z, ZodError, type ZodType } from "zod";
 import { apiHandler, type ApiContext, type ApiHandlerOptions } from "./api-handler";
+import { verifyFirebaseToken } from "./auth-middleware";
 
 // ─── Erreurs ────────────────────────────────────────────────────────────────
 
@@ -95,8 +96,12 @@ export interface MobileRouteOptions<P extends ZodType, Q extends ZodType> {
   query?: Q;
   /** Politique de cache des réponses réussies (défaut : standard). */
   cache?: CachePolicy;
-  /** Exige un ID token Firebase (Authorization: Bearer). */
-  auth?: boolean;
+  /**
+   * Authentification par ID token Firebase (Authorization: Bearer) :
+   * true = obligatoire, "optional" = utilisée si présente (contenu personnalisé),
+   * false/absent = route publique. Une réponse personnalisée n'est jamais mise en cache.
+   */
+  auth?: boolean | "optional";
   methods?: string[];
   rateLimit?: ApiHandlerOptions["rateLimit"];
 }
@@ -131,26 +136,36 @@ export function mobileRoute<P extends ZodType = typeof EmptySchema, Q extends Zo
             Object.fromEntries(new URL(req.url).searchParams),
           ) as z.infer<Q>;
 
+          // Auth facultative : un jeton présent doit être valide, sinon 401
+          let user = ctx.firebaseUser;
+          if (auth === "optional" && req.headers.get("authorization")?.startsWith("Bearer ")) {
+            const verified = await verifyFirebaseToken(req);
+            if (!verified.user) {
+              throw new ApiError("UNAUTHORIZED", verified.error || "Jeton invalide", 401);
+            }
+            user = verified.user;
+          }
+
           const result = await handler({
             request: req,
             params,
             query,
             requestId,
             appVersion: ctx.appVersion,
-            user: ctx.firebaseUser,
+            user,
           });
 
           return jsonWithEtag(
             req,
             result.meta ? { data: result.data, meta: result.meta } : { data: result.data },
-            auth ? "private, no-store" : CACHE[result.cache ?? cache],
+            user ? "private, no-store" : CACHE[result.cache ?? cache],
           );
         } catch (error) {
           return errorResponse(error, requestId, req);
         }
       },
       {
-        requireAuth: auth,
+        requireAuth: auth === true,
         allowedMethods: methods,
         rateLimit,
         errorFormat: "v1",
@@ -232,6 +247,17 @@ export const zPagination = z.object({
   page: z.coerce.number().int().min(1).default(1),
   limit: z.coerce.number().int().min(1).max(50).default(20),
 });
+
+/** Lit le corps JSON d'une requête et le valide ; corps invalide = VALIDATION_ERROR. */
+export async function readJsonBody<S extends ZodType>(request: NextRequest, schema: S): Promise<z.infer<S>> {
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    throw ApiError.badRequest("Corps JSON attendu");
+  }
+  return schema.parse(body) as z.infer<S>;
+}
 
 /** Méta de pagination renvoyée avec chaque liste. */
 export function pageMeta(page: number, limit: number, total: number) {

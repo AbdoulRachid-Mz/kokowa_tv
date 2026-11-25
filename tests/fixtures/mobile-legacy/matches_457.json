@@ -1,0 +1,52 @@
+{
+ "success": true,
+ "data": {
+  "match": {
+   "id": 457,
+   "matchNumber": 4,
+   "status": "round_break",
+   "startTime": "2026-11-25T16:43:49.583Z",
+   "totalDuration": "02:02:04",
+   "videoUrl": null,
+   "breakCount": 3,
+   "notes": null,
+   "subGroupId": 188,
+   "editionId": 29,
+   "fighters": {
+    "fighter1": {
+     "id": 91,
+     "firstName": "Lawali",
+     "lastName": "Moussa",
+     "nickname": "",
+     "profileImage": "https://res.cloudinary.com/dwgbrbcf7/image/upload/v1770124333/issa_souley_lbqfpr.jpg",
+     "regionName": "Maradi",
+     "initialState": "not_eliminated",
+     "falls": 0,
+     "isInRace": true,
+     "totalMatches": 0,
+     "winRatio": 0
+    },
+    "fighter2": {
+     "id": 98,
+     "firstName": "Kabirou",
+     "lastName": "Gali",
+     "nickname": "",
+     "profileImage": "https://cloudinary.com/kokowa/fighters/profile5.jpg",
+     "regionName": "Zinder",
+     "initialState": "not_eliminated",
+     "falls": 0,
+     "isInRace": true,
+     "totalMatches": 0,
+     "winRatio": 0
+    }
+   },
+   "result": {
+    "winnerId": null,
+    "loserId": null
+   },
+   "allCards": []
+  },
+  "timestamp": "2026-11-25T17:48:27.812Z"
+ },
+ "message": "Match récupéré avec succès"
+}

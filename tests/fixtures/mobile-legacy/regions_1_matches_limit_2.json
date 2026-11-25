@@ -1,0 +1,118 @@
+{
+ "success": true,
+ "data": {
+  "matches": {
+   "all": [
+    {
+     "id": 403,
+     "matchNumber": 4,
+     "status": "round_break",
+     "startTime": "2026-10-17T17:09:09.272Z",
+     "totalDuration": "00:00:16",
+     "videoUrl": null,
+     "breakCount": 2,
+     "notes": null,
+     "subGroupId": 137,
+     "editionId": 26,
+     "fighters": {
+      "fighter1": {
+       "id": 44,
+       "firstName": "Sabbo",
+       "lastName": "Abdoulaye",
+       "nickname": "",
+       "profileImage": "https://cloudinary.com/kokowa/fighters/profile2.jpg",
+       "regionName": "Niamey",
+       "initialState": null,
+       "falls": 0,
+       "isInRace": null,
+       "totalMatches": 0,
+       "winRatio": 0
+      },
+      "fighter2": {
+       "id": 67,
+       "firstName": "Noura",
+       "lastName": "Hassan",
+       "nickname": "",
+       "profileImage": "https://cloudinary.com/kokowa/fighters/profile3.jpg",
+       "regionName": "Tahoua",
+       "initialState": "eliminated",
+       "falls": 0,
+       "isInRace": null,
+       "totalMatches": 0,
+       "winRatio": 0
+      }
+     },
+     "result": {
+      "winnerId": null,
+      "loserId": null
+     },
+     "allCards": []
+    },
+    {
+     "id": 402,
+     "matchNumber": 3,
+     "status": "scheduled",
+     "totalDuration": "00:00:00",
+     "videoUrl": null,
+     "breakCount": 0,
+     "notes": null,
+     "subGroupId": 137,
+     "editionId": 26,
+     "fighters": {
+      "fighter1": {
+       "id": 51,
+       "firstName": "Nazifi",
+       "lastName": "Ibrahim",
+       "nickname": "",
+       "profileImage": "https://cloudinary.com/kokowa/fighters/profile3.jpg",
+       "regionName": "Niamey",
+       "initialState": null,
+       "falls": 0,
+       "isInRace": null,
+       "totalMatches": 0,
+       "winRatio": 0
+      },
+      "fighter2": {
+       "id": 66,
+       "firstName": "Idrissa Ibrahim",
+       "lastName": "Yaro",
+       "nickname": "",
+       "profileImage": "https://cloudinary.com/kokowa/fighters/profile2.jpg",
+       "regionName": "Tahoua",
+       "initialState": "eliminated",
+       "falls": 0,
+       "isInRace": null,
+       "totalMatches": 0,
+       "winRatio": 0
+      }
+     },
+     "result": {
+      "winnerId": null,
+      "loserId": null
+     },
+     "allCards": []
+    }
+   ]
+  },
+  "pagination": {
+   "page": 1,
+   "limit": 2,
+   "total": 9,
+   "totalPages": 5,
+   "hasNext": true,
+   "hasPrev": false
+  },
+  "summary": {
+   "total": 9,
+   "live": 1,
+   "scheduled": 3,
+   "completed": 5,
+   "cancelled": 0,
+   "postponed": 0,
+   "reclamation": 0,
+   "wins": 0,
+   "losses": 0
+  }
+ },
+ "message": "Matchs de la région récupérés avec succès"
+}

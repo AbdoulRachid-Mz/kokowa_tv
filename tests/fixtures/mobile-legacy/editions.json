@@ -1,0 +1,683 @@
+{
+ "success": true,
+ "data": {
+  "edition": {
+   "id": 30,
+   "editionNumber": 2,
+   "year": 2026,
+   "theme": "ZINDER SABOUWA",
+   "regionName": "Zinder",
+   "startDate": "2026-10-31T00:00:00.000Z",
+   "endDate": "2026-11-07T00:00:00.000Z",
+   "competition": {
+    "id": 14,
+    "name": "Sabre National"
+   },
+   "winner": null,
+   "phases": [
+    {
+     "id": 40,
+     "name": "PHASE 1",
+     "phaseOrder": 1,
+     "phaseType": "knockout",
+     "isActive": true,
+     "startDate": "2026-10-31T00:00:00.000Z",
+     "endDate": "2026-11-01T00:00:00.000Z",
+     "isCompleted": false,
+     "groups": [
+      {
+       "id": 54,
+       "name": "TOUR 1",
+       "groupOrder": 1,
+       "isActive": true,
+       "date": "2026-10-31T00:00:00.000Z",
+       "isCompleted": false,
+       "subGroups": [
+        {
+         "id": 156,
+         "name": "Zinder vs Diffa",
+         "subGroupOrder": 1,
+         "period": "matin",
+         "scoreRegion1": 0,
+         "scoreRegion2": 1,
+         "nulls": 0,
+         "status": "completed",
+         "region1Id": 6,
+         "region2Id": 8,
+         "region1Name": "Zinder",
+         "region2Name": "Diffa",
+         "region1FlagImage": "https://res.cloudinary.com/dwgbrbcf7/image/upload/zinder_ebghq6.png",
+         "region2FlagImage": "https://res.cloudinary.com/dwgbrbcf7/image/upload/diffa_znkgh2.png",
+         "beltRegion1Color": null,
+         "beltRegion2Color": null,
+         "isCompleted": true,
+         "isActive": true,
+         "matches": [
+          {
+           "id": 423,
+           "matchNumber": 1,
+           "status": "completed",
+           "startTime": "2026-10-31T15:18:55.674Z",
+           "totalDuration": "00:08:37",
+           "videoUrl": null,
+           "breakCount": 0,
+           "notes": null,
+           "fighters": {
+            "fighter1": {
+             "id": 100,
+             "firstName": "Magagi",
+             "lastName": "Houdou",
+             "nickname": "",
+             "profileImage": "https://cloudinary.com/kokowa/fighters/profile3.jpg",
+             "regionName": "Zinder",
+             "initialState": "not_eliminated"
+            },
+            "fighter2": {
+             "id": 121,
+             "firstName": "Mansour",
+             "lastName": "Issa",
+             "nickname": "",
+             "profileImage": "https://cloudinary.com/kokowa/fighters/profile1.jpg",
+             "regionName": "Diffa",
+             "initialState": "not_eliminated"
+            }
+           },
+           "result": {
+            "winnerId": 121,
+            "loserId": 100
+           },
+           "allCards": [
+            {
+             "fighterId": 100,
+             "minuteGiven": "05:48:00"
+            },
+            {
+             "fighterId": 100,
+             "minuteGiven": "07:12:00"
+            }
+           ]
+          }
+         ],
+         "scores": {
+          "region1": 0,
+          "region2": 1,
+          "nulls": 0
+         },
+         "matchStatus": "completed"
+        },
+        {
+         "id": 157,
+         "name": "Dosso vs Diffa",
+         "subGroupOrder": 2,
+         "period": "matin",
+         "scoreRegion1": 0,
+         "scoreRegion2": 1,
+         "nulls": 0,
+         "status": "completed",
+         "region1Id": 2,
+         "region2Id": 8,
+         "region1Name": "Dosso",
+         "region2Name": "Diffa",
+         "region1FlagImage": "https://res.cloudinary.com/dwgbrbcf7/image/upload/dosso_ukhato.png",
+         "region2FlagImage": "https://res.cloudinary.com/dwgbrbcf7/image/upload/diffa_znkgh2.png",
+         "beltRegion1Color": null,
+         "beltRegion2Color": null,
+         "isCompleted": true,
+         "isActive": true,
+         "matches": [
+          {
+           "id": 424,
+           "matchNumber": 2,
+           "status": "completed",
+           "startTime": null,
+           "totalDuration": "00:00:00",
+           "videoUrl": null,
+           "breakCount": 0,
+           "notes": null,
+           "fighters": {
+            "fighter1": {
+             "id": 57,
+             "firstName": "Ali",
+             "lastName": "Seyni",
+             "nickname": "",
+             "profileImage": "https://cloudinary.com/kokowa/fighters/profile3.jpg",
+             "regionName": "Dosso",
+             "initialState": "not_eliminated"
+            },
+            "fighter2": {
+             "id": 120,
+             "firstName": "Moutari",
+             "lastName": "Miko",
+             "nickname": "",
+             "profileImage": "https://cloudinary.com/kokowa/fighters/profile4.jpg",
+             "regionName": "Diffa",
+             "initialState": "not_eliminated"
+            }
+           },
+           "result": {
+            "winnerId": 120,
+            "loserId": 57
+           },
+           "allCards": []
+          }
+         ],
+         "scores": {
+          "region1": 0,
+          "region2": 1,
+          "nulls": 0
+         },
+         "matchStatus": "completed"
+        },
+        {
+         "id": 158,
+         "name": "Zinder vs Agadez",
+         "subGroupOrder": 3,
+         "period": "matin",
+         "scoreRegion1": 1,
+         "scoreRegion2": 0,
+         "nulls": 0,
+         "status": "completed",
+         "region1Id": 6,
+         "region2Id": 7,
+         "region1Name": "Zinder",
+         "region2Name": "Agadez",
+         "region1FlagImage": "https://res.cloudinary.com/dwgbrbcf7/image/upload/zinder_ebghq6.png",
+         "region2FlagImage": "https://res.cloudinary.com/dwgbrbcf7/image/upload/agadez_alkmdc.png",
+         "beltRegion1Color": null,
+         "beltRegion2Color": null,
+         "isCompleted": true,
+         "isActive": true,
+         "matches": [
+          {
+           "id": 425,
+           "matchNumber": 3,
+           "status": "completed",
+           "startTime": null,
+           "totalDuration": "00:00:00",
+           "videoUrl": null,
+           "breakCount": 0,
+           "notes": null,
+           "fighters": {
+            "fighter1": {
+             "id": 103,
+             "firstName": "Roufay",
+             "lastName": "Goga",
+             "nickname": "",
+             "profileImage": "https://cloudinary.com/kokowa/fighters/profile4.jpg",
+             "regionName": "Zinder",
+             "initialState": "not_eliminated"
+            },
+            "fighter2": {
+             "id": 107,
+             "firstName": "Gardaye",
+             "lastName": "Zakari",
+             "nickname": "",
+             "profileImage": "https://cloudinary.com/kokowa/fighters/profile1.jpg",
+             "regionName": "Agadez",
+             "initialState": "not_eliminated"
+            }
+           },
+           "result": {
+            "winnerId": 103,
+            "loserId": 107
+           },
+           "allCards": []
+          }
+         ],
+         "scores": {
+          "region1": 1,
+          "region2": 0,
+          "nulls": 0
+         },
+         "matchStatus": "completed"
+        }
+       ]
+      },
+      {
+       "id": 55,
+       "name": "2ème Tour",
+       "groupOrder": 2,
+       "isActive": true,
+       "date": null,
+       "isCompleted": true,
+       "subGroups": [
+        {
+         "id": 171,
+         "name": "Zinder vs Diffa",
+         "subGroupOrder": 1,
+         "period": "matin",
+         "scoreRegion1": 0,
+         "scoreRegion2": 1,
+         "nulls": 0,
+         "status": "completed",
+         "region1Id": 6,
+         "region2Id": 8,
+         "region1Name": "Zinder",
+         "region2Name": "Diffa",
+         "region1FlagImage": "https://res.cloudinary.com/dwgbrbcf7/image/upload/zinder_ebghq6.png",
+         "region2FlagImage": "https://res.cloudinary.com/dwgbrbcf7/image/upload/diffa_znkgh2.png",
+         "beltRegion1Color": null,
+         "beltRegion2Color": null,
+         "isCompleted": true,
+         "isActive": true,
+         "matches": [
+          {
+           "id": 439,
+           "matchNumber": 1,
+           "status": "completed",
+           "startTime": null,
+           "totalDuration": "00:00:00",
+           "videoUrl": null,
+           "breakCount": 0,
+           "notes": null,
+           "fighters": {
+            "fighter1": {
+             "id": 103,
+             "firstName": "Roufay",
+             "lastName": "Goga",
+             "nickname": "",
+             "profileImage": "https://cloudinary.com/kokowa/fighters/profile4.jpg",
+             "regionName": "Zinder",
+             "initialState": "not_eliminated"
+            },
+            "fighter2": {
+             "id": 120,
+             "firstName": "Moutari",
+             "lastName": "Miko",
+             "nickname": "",
+             "profileImage": "https://cloudinary.com/kokowa/fighters/profile4.jpg",
+             "regionName": "Diffa",
+             "initialState": "not_eliminated"
+            }
+           },
+           "result": {
+            "winnerId": 120,
+            "loserId": 103
+           },
+           "allCards": []
+          }
+         ],
+         "scores": {
+          "region1": 0,
+          "region2": 1,
+          "nulls": 0
+         },
+         "matchStatus": "completed"
+        },
+        {
+         "id": 172,
+         "name": "Diffa vs Tillabéri",
+         "subGroupOrder": 2,
+         "period": "matin",
+         "scoreRegion1": 1,
+         "scoreRegion2": 0,
+         "nulls": 0,
+         "status": "completed",
+         "region1Id": 8,
+         "region2Id": 4,
+         "region1Name": "Diffa",
+         "region2Name": "Tillabéri",
+         "region1FlagImage": "https://res.cloudinary.com/dwgbrbcf7/image/upload/diffa_znkgh2.png",
+         "region2FlagImage": "https://res.cloudinary.com/dwgbrbcf7/image/upload/tillab%C3%A9ri_noad3j.png",
+         "beltRegion1Color": null,
+         "beltRegion2Color": null,
+         "isCompleted": true,
+         "isActive": true,
+         "matches": [
+          {
+           "id": 440,
+           "matchNumber": 2,
+           "status": "completed",
+           "startTime": null,
+           "totalDuration": "00:00:00",
+           "videoUrl": null,
+           "breakCount": 0,
+           "notes": null,
+           "fighters": {
+            "fighter1": {
+             "id": 121,
+             "firstName": "Mansour",
+             "lastName": "Issa",
+             "nickname": "",
+             "profileImage": "https://cloudinary.com/kokowa/fighters/profile1.jpg",
+             "regionName": "Diffa",
+             "initialState": "not_eliminated"
+            },
+            "fighter2": {
+             "id": 76,
+             "firstName": "Mawane",
+             "lastName": "Maman Bello",
+             "nickname": "",
+             "profileImage": "https://res.cloudinary.com/dwgbrbcf7/image/upload/v1770124332/ibrahim_yacouba_wojqcl.jpg",
+             "regionName": "Tillabéri",
+             "initialState": "not_eliminated"
+            }
+           },
+           "result": {
+            "winnerId": 121,
+            "loserId": 76
+           },
+           "allCards": []
+          }
+         ],
+         "scores": {
+          "region1": 1,
+          "region2": 0,
+          "nulls": 0
+         },
+         "matchStatus": "completed"
+        },
+        {
+         "id": 173,
+         "name": "Agadez vs Tillabéri",
+         "subGroupOrder": 3,
+         "period": "matin",
+         "scoreRegion1": 0,
+         "scoreRegion2": 1,
+         "nulls": 0,
+         "status": "completed",
+         "region1Id": 7,
+         "region2Id": 4,
+         "region1Name": "Agadez",
+         "region2Name": "Tillabéri",
+         "region1FlagImage": "https://res.cloudinary.com/dwgbrbcf7/image/upload/agadez_alkmdc.png",
+         "region2FlagImage": "https://res.cloudinary.com/dwgbrbcf7/image/upload/tillab%C3%A9ri_noad3j.png",
+         "beltRegion1Color": null,
+         "beltRegion2Color": null,
+         "isCompleted": true,
+         "isActive": true,
+         "matches": [
+          {
+           "id": 441,
+           "matchNumber": 3,
+           "status": "completed",
+           "startTime": null,
+           "totalDuration": "00:00:00",
+           "videoUrl": null,
+           "breakCount": 0,
+           "notes": null,
+           "fighters": {
+            "fighter1": {
+             "id": 108,
+             "firstName": "Hassan",
+             "lastName": "Adamou",
+             "nickname": "",
+             "profileImage": "https://cloudinary.com/kokowa/fighters/profile5.jpg",
+             "regionName": "Agadez",
+             "initialState": "not_eliminated"
+            },
+            "fighter2": {
+             "id": 78,
+             "firstName": "Ousman",
+             "lastName": "Hassan",
+             "nickname": "",
+             "profileImage": "https://res.cloudinary.com/dwgbrbcf7/image/upload/v1770124333/karim_idrissa_io5apq.jpg",
+             "regionName": "Tillabéri",
+             "initialState": "not_eliminated"
+            }
+           },
+           "result": {
+            "winnerId": 78,
+            "loserId": 108
+           },
+           "allCards": []
+          }
+         ],
+         "scores": {
+          "region1": 0,
+          "region2": 1,
+          "nulls": 0
+         },
+         "matchStatus": "completed"
+        }
+       ]
+      },
+      {
+       "id": 56,
+       "name": "3ème Tour",
+       "groupOrder": 3,
+       "isActive": true,
+       "date": null,
+       "isCompleted": true,
+       "subGroups": [
+        {
+         "id": 178,
+         "name": "Diffa vs Diffa",
+         "subGroupOrder": 1,
+         "period": "matin",
+         "scoreRegion1": 1,
+         "scoreRegion2": 0,
+         "nulls": 0,
+         "status": "completed",
+         "region1Id": 8,
+         "region2Id": 8,
+         "region1Name": "Diffa",
+         "region2Name": "Diffa",
+         "region1FlagImage": "https://res.cloudinary.com/dwgbrbcf7/image/upload/diffa_znkgh2.png",
+         "region2FlagImage": "https://res.cloudinary.com/dwgbrbcf7/image/upload/diffa_znkgh2.png",
+         "beltRegion1Color": null,
+         "beltRegion2Color": null,
+         "isCompleted": true,
+         "isActive": true,
+         "matches": [
+          {
+           "id": 447,
+           "matchNumber": 1,
+           "status": "completed",
+           "startTime": "2026-10-31T15:56:02.888Z",
+           "totalDuration": "00:00:05",
+           "videoUrl": null,
+           "breakCount": 0,
+           "notes": null,
+           "fighters": {
+            "fighter1": {
+             "id": 120,
+             "firstName": "Moutari",
+             "lastName": "Miko",
+             "nickname": "",
+             "profileImage": "https://cloudinary.com/kokowa/fighters/profile4.jpg",
+             "regionName": "Diffa",
+             "initialState": "not_eliminated"
+            },
+            "fighter2": {
+             "id": 121,
+             "firstName": "Mansour",
+             "lastName": "Issa",
+             "nickname": "",
+             "profileImage": "https://cloudinary.com/kokowa/fighters/profile1.jpg",
+             "regionName": "Diffa",
+             "initialState": "not_eliminated"
+            }
+           },
+           "result": {
+            "winnerId": 121,
+            "loserId": 120
+           },
+           "allCards": []
+          }
+         ],
+         "scores": {
+          "region1": 1,
+          "region2": 0,
+          "nulls": 0
+         },
+         "matchStatus": "completed"
+        },
+        {
+         "id": 179,
+         "name": "Tillabéri vs Niamey",
+         "subGroupOrder": 2,
+         "period": "matin",
+         "scoreRegion1": 1,
+         "scoreRegion2": 0,
+         "nulls": 0,
+         "status": "completed",
+         "region1Id": 4,
+         "region2Id": 1,
+         "region1Name": "Tillabéri",
+         "region2Name": "Niamey",
+         "region1FlagImage": "https://res.cloudinary.com/dwgbrbcf7/image/upload/tillab%C3%A9ri_noad3j.png",
+         "region2FlagImage": "https://res.cloudinary.com/dwgbrbcf7/image/upload/niamey_bsl5ms.png",
+         "beltRegion1Color": null,
+         "beltRegion2Color": null,
+         "isCompleted": true,
+         "isActive": true,
+         "matches": [
+          {
+           "id": 448,
+           "matchNumber": 2,
+           "status": "completed",
+           "startTime": null,
+           "totalDuration": "00:00:00",
+           "videoUrl": null,
+           "breakCount": 0,
+           "notes": null,
+           "fighters": {
+            "fighter1": {
+             "id": 78,
+             "firstName": "Ousman",
+             "lastName": "Hassan",
+             "nickname": "",
+             "profileImage": "https://res.cloudinary.com/dwgbrbcf7/image/upload/v1770124333/karim_idrissa_io5apq.jpg",
+             "regionName": "Tillabéri",
+             "initialState": "not_eliminated"
+            },
+            "fighter2": {
+             "id": 45,
+             "firstName": "Hafissou",
+             "lastName": "Ayouba",
+             "nickname": "",
+             "profileImage": "https://cloudinary.com/kokowa/fighters/profile3.jpg",
+             "regionName": "Niamey",
+             "initialState": "not_eliminated"
+            }
+           },
+           "result": {
+            "winnerId": 78,
+            "loserId": 45
+           },
+           "allCards": []
+          }
+         ],
+         "scores": {
+          "region1": 1,
+          "region2": 0,
+          "nulls": 0
+         },
+         "matchStatus": "completed"
+        },
+        {
+         "id": 180,
+         "name": "Diffa vs Tahoua",
+         "subGroupOrder": 3,
+         "period": "matin",
+         "scoreRegion1": 0,
+         "scoreRegion2": 1,
+         "nulls": 0,
+         "status": "completed",
+         "region1Id": 8,
+         "region2Id": 3,
+         "region1Name": "Diffa",
+         "region2Name": "Tahoua",
+         "region1FlagImage": "https://res.cloudinary.com/dwgbrbcf7/image/upload/diffa_znkgh2.png",
+         "region2FlagImage": "https://res.cloudinary.com/dwgbrbcf7/image/upload/tahoua_ae74kx.png",
+         "beltRegion1Color": null,
+         "beltRegion2Color": null,
+         "isCompleted": true,
+         "isActive": true,
+         "matches": [
+          {
+           "id": 449,
+           "matchNumber": 3,
+           "status": "completed",
+           "startTime": null,
+           "totalDuration": "00:00:00",
+           "videoUrl": null,
+           "breakCount": 0,
+           "notes": null,
+           "fighters": {
+            "fighter1": {
+             "id": 126,
+             "firstName": "Issoufou",
+             "lastName": "Moutari",
+             "nickname": "",
+             "profileImage": "https://cloudinary.com/kokowa/fighters/profile3.jpg",
+             "regionName": "Diffa",
+             "initialState": "not_eliminated"
+            },
+            "fighter2": {
+             "id": 68,
+             "firstName": "Tsahirou Zabeirou",
+             "lastName": "Kalgo",
+             "nickname": "",
+             "profileImage": "https://cloudinary.com/kokowa/fighters/profile3.jpg",
+             "regionName": "Tahoua",
+             "initialState": "not_eliminated"
+            }
+           },
+           "result": {
+            "winnerId": 68,
+            "loserId": 126
+           },
+           "allCards": []
+          }
+         ],
+         "scores": {
+          "region1": 0,
+          "region2": 1,
+          "nulls": 0
+         },
+         "matchStatus": "completed"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "liveMatch": {
+    "id": 433,
+    "matchNumber": 11,
+    "status": "round_break",
+    "startTime": null,
+    "totalDuration": "00:00:00",
+    "breakCount": 0,
+    "audienceCount": null,
+    "videoUrl": null,
+    "notes": null,
+    "subGroupId": 166,
+    "fighters": {
+     "fighter1": {
+      "id": 114,
+      "firstName": "Rabe",
+      "lastName": "Kabori",
+      "nickname": "",
+      "profileImage": "https://cloudinary.com/kokowa/fighters/profile5.jpg",
+      "regionName": "Agadez",
+      "regionFlagImage": "https://res.cloudinary.com/dwgbrbcf7/image/upload/agadez_alkmdc.png",
+      "initialState": null
+     },
+     "fighter2": {
+      "id": 94,
+      "firstName": "Lawali",
+      "lastName": "Ibrahim",
+      "nickname": "",
+      "profileImage": "https://cloudinary.com/kokowa/fighters/profile1.jpg",
+      "regionName": "Maradi",
+      "regionFlagImage": "https://res.cloudinary.com/dwgbrbcf7/image/upload/maradi_rog0hu.png",
+      "initialState": null
+     }
+    },
+    "editionId": 30,
+    "result": {
+     "winnerId": 94,
+     "loserId": 114
+    },
+    "allCards": []
+   },
+   "liveUrl": null,
+   "liveTitle": null,
+   "liveStartedAt": null
+  }
+ },
+ "message": "Édition récupérée avec succès"
+}

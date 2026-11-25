@@ -1,0 +1,99 @@
+{
+ "success": true,
+ "data": {
+  "fighter": {
+   "id": 91,
+   "firstName": "Lawali",
+   "lastName": "Moussa",
+   "nickname": "",
+   "birthDate": "1993-03-21T00:00:00.000Z",
+   "birthPlace": "Maradi",
+   "regionId": 5,
+   "height": "1.75",
+   "weight": "94.00",
+   "profileImage": "https://res.cloudinary.com/dwgbrbcf7/image/upload/v1770124333/issa_souley_lbqfpr.jpg",
+   "debutYear": 2012,
+   "isActive": true,
+   "isChampion": false,
+   "regionName": "Maradi",
+   "regionFlagImage": "https://res.cloudinary.com/dwgbrbcf7/image/upload/maradi_rog0hu.png",
+   "likes": "1",
+   "region": {
+    "id": 5,
+    "name": "Maradi",
+    "flagImage": "https://res.cloudinary.com/dwgbrbcf7/image/upload/maradi_rog0hu.png"
+   },
+   "stats": {
+    "totalMatches": 8,
+    "wins": 4,
+    "losses": 4,
+    "winRate": 50,
+    "yellowCards": 2,
+    "totalCards": 2,
+    "totalFightTime": {
+     "hours": 0,
+     "minutes": 0,
+     "totalMinutes": 0,
+     "formatted": "0m"
+    },
+    "averageFightTime": {
+     "minutes": 0,
+     "formatted": "0m"
+    }
+   },
+   "achievements": [],
+   "transfers": [],
+   "cards": [
+    {
+     "id": 53,
+     "matchId": 376,
+     "cardType": "yellow",
+     "minuteGiven": "00:06:00",
+     "createdAt": "2026-06-10T10:30:27.723Z",
+     "matchNumber": 3,
+     "matchDate": "2026-06-09T00:00:00.000Z",
+     "opponentId": 66,
+     "opponentNickname": ""
+    },
+    {
+     "id": 54,
+     "matchId": 376,
+     "cardType": "yellow",
+     "minuteGiven": "00:12:00",
+     "createdAt": "2026-06-10T10:31:18.088Z",
+     "matchNumber": 3,
+     "matchDate": "2026-06-09T00:00:00.000Z",
+     "opponentId": 66,
+     "opponentNickname": ""
+    }
+   ],
+   "editions": [
+    {
+     "id": 26,
+     "year": 2027,
+     "editionNumber": 1,
+     "competitionName": "Competition de Test",
+     "regionName": "Tahoua",
+     "regionFlagImage": "https://res.cloudinary.com/dwgbrbcf7/image/upload/tahoua_ae74kx.png"
+    },
+    {
+     "id": 29,
+     "year": 2026,
+     "editionNumber": 1,
+     "competitionName": "Nouvelle competition",
+     "regionName": "Tahoua",
+     "regionFlagImage": "https://res.cloudinary.com/dwgbrbcf7/image/upload/tahoua_ae74kx.png"
+    },
+    {
+     "id": 13,
+     "year": 2025,
+     "editionNumber": 1,
+     "competitionName": "Sabre National",
+     "regionName": "Agadez",
+     "regionFlagImage": "https://res.cloudinary.com/dwgbrbcf7/image/upload/agadez_alkmdc.png"
+    }
+   ]
+  }
+ },
+ "message": "Détails du lutteur récupérés avec succès"
+}

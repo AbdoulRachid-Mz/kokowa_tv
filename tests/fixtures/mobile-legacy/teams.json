@@ -1,0 +1,156 @@
+{
+ "success": true,
+ "data": {
+  "members": [
+   {
+    "id": 1,
+    "role": "Développeur mobile",
+    "bio": "Passionné par les architectures propres et les solutions innovantes. Je crois en la puissance du code pour transformer des idées en réalité.",
+    "social_links": {
+     "github": "https://github.com/amadou",
+     "twitter": "https://twitter.com/amadou",
+     "website": "https://amadou.dev",
+     "linkedin": "https://linkedin.com/in/amadou"
+    },
+    "badges": [
+     {
+      "icon": "🏗️",
+      "name": "Architecte Solution",
+      "color": "#FF6B6B"
+     },
+     {
+      "icon": "👨‍🏫",
+      "name": "Mentor",
+      "color": "#4ECDC4"
+     }
+    ],
+    "expertise": [
+     "Flutter",
+     "Java",
+     "PHP"
+    ],
+    "languages": [
+     "Français",
+     "Anglais",
+     "Arabe"
+    ],
+    "is_lead": true,
+    "is_active": true,
+    "years_experience": 10,
+    "projects_count": 15,
+    "contributions_count": 234,
+    "position_order": 1,
+    "joined_date": "2018-01-15T00:00:00.000Z",
+    "created_at": "2026-03-09T11:02:30.000Z",
+    "updated_at": "2026-03-09T17:23:48.000Z",
+    "last_active": "2024-01-16T07:25:00.000Z",
+    "first_name": "HAROUNA IDRISSA",
+    "last_name": "Salihou",
+    "email": "membre@example.com",
+    "phone": "+227 00 00 00 00",
+    "department": "Développement",
+    "specialization": "Full Stack & Architecture",
+    "profile_image": "https://res.cloudinary.com/dwgbrbcf7/image/upload/WhatsApp_Image_2026-01-18_at_16.25.38-modified_wqvt1l.png",
+    "quote": "Le code est comme l'art, il n'y a pas de bonne ou de mauvaise façon de le faire, mais il y a des façons plus élégantes.",
+    "availability": "full-time",
+    "achievements": []
+   },
+   {
+    "id": 2,
+    "role": "Developpeur Web",
+    "bio": "Je suis développeur web.",
+    "social_links": {},
+    "badges": [],
+    "expertise": [
+     "React",
+     "Tailwindcss",
+     "Nextjs"
+    ],
+    "languages": [
+     "Haoussa",
+     "Français"
+    ],
+    "is_lead": true,
+    "is_active": true,
+    "years_experience": 2,
+    "projects_count": 1,
+    "contributions_count": 150,
+    "position_order": 1,
+    "joined_date": "2026-05-02T00:00:00.000Z",
+    "created_at": "2026-05-16T08:25:41.931Z",
+    "updated_at": "2026-07-10T13:54:35.020Z",
+    "last_active": "2024-01-15T17:25:00.000Z",
+    "first_name": "Abdoul Rachid",
+    "last_name": "Awal Aboubacar",
+    "nickname": "",
+    "email": "membre@example.com",
+    "phone": "+227 00 00 00 00",
+    "department": "Developpement",
+    "specialization": "web",
+    "profile_image": "https://res.cloudinary.com/duathyzaj/image/upload/v1783691953/IMG_0210_miabqy.jpg",
+    "cover_image": "https://res.cloudinary.com/duathyzaj/image/upload/v1778957145/teams/covers/blob_pzn8wh.jpg",
+    "quote": "",
+    "availability": "full-time",
+    "achievements": [
+     {
+      "id": 4,
+      "title": "Premier Accomplissement",
+      "description": "Un tres grand projet.",
+      "achievement_date": "2026-05-15",
+      "category": "Projet",
+      "icon": "",
+      "color": "red"
+     }
+    ]
+   },
+   {
+    "id": 3,
+    "role": "Fondateur & Administrateur",
+    "bio": "Passionné de médias et de lutte traditionnelle nigérienne, Birgui Hamadou Abdoul Karim est le fondateur de Kokowa TV, une plateforme numérique dédiée à la promotion, à la valorisation et à la préservation de la lutte traditionnelle.\n\nÀ travers son engagement, il œuvre à rapprocher les passionnés des arènes en proposant une couverture médiatique innovante : actualités, retransmissions en direct, interviews, analyses et archivage des grandes compétitions.\n\nSa vision est de faire de Kokowa TV la référence numérique de la lutte traditionnelle en Afrique, en mettant les nouvelles technologies au service du patrimoine culturel et sportif du Niger.",
+    "social_links": {},
+    "badges": [
+     "Fondateur",
+     "Administrateur"
+    ],
+    "expertise": [
+     "Médias numériques",
+     "Lutte traditionnelle",
+     "Communication"
+    ],
+    "languages": [
+     "Français"
+    ],
+    "is_lead": true,
+    "is_active": true,
+    "years_experience": 0,
+    "projects_count": 0,
+    "contributions_count": 0,
+    "position_order": 1,
+    "joined_date": "2026-07-11T00:00:00.000Z",
+    "created_at": "2026-07-11T15:18:33.177Z",
+    "updated_at": "2026-07-11T15:18:33.177Z",
+    "first_name": "Birgui Hamadou",
+    "last_name": "Abdoul Karim",
+    "email": "membre@example.com",
+    "phone": "+227 00 00 00 00",
+    "department": "Administration",
+    "specialization": "Médias numériques et lutte traditionnelle",
+    "profile_image": "https://res.cloudinary.com/dwgbrbcf7/image/upload/v1783784351/742586751_2949393592070559_1906373967493995238ww_n_unrhra.jpg",
+    "quote": "Faire de Kokowa TV la référence numérique de la lutte traditionnelle en Afrique.",
+    "availability": "full-time",
+    "achievements": []
+   }
+  ],
+  "summary": {
+   "total": 3,
+   "leads": 3,
+   "developers": 1,
+   "designers": 0,
+   "managers": 0,
+   "total_experience": 12,
+   "total_projects": 16,
+   "total_contributions": 384
+  }
+ },
+ "message": "Équipe récupérée avec succès"
+}

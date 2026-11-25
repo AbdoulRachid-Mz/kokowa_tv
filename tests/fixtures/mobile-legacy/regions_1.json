@@ -1,0 +1,90 @@
+{
+ "success": true,
+ "data": {
+  "region": {
+   "id": 1,
+   "name": "Niamey",
+   "code": "NIM",
+   "stadiumName": "Arène de Niamey",
+   "description": "Région de la capitale",
+   "totalChampions": 1,
+   "flagImage": "https://res.cloudinary.com/dwgbrbcf7/image/upload/niamey_bsl5ms.png",
+   "stadiumImage": "https://res.cloudinary.com/dwgbrbcf7/image/upload/v1778764369/Ar%C3%A8ne_niamey_hhlnor.jpg",
+   "totalFighters": 16,
+   "likes": "0",
+   "isMyFavorite": false,
+   "coachId": 1,
+   "coachFirstName": "Harouna",
+   "coachLastName": "Mamane",
+   "coachProfileImage": null,
+   "editions": [
+    {
+     "id": 26,
+     "year": 2027,
+     "editionNumber": 1,
+     "competitionName": "Competition de Test",
+     "regionName": "Niamey"
+    },
+    {
+     "id": 27,
+     "year": 2026,
+     "editionNumber": 6,
+     "competitionName": "Coupe Airtel",
+     "regionName": "Niamey"
+    },
+    {
+     "id": 30,
+     "year": 2026,
+     "editionNumber": 2,
+     "competitionName": "Sabre National",
+     "regionName": "Niamey"
+    }
+   ],
+   "fighters": [
+    {
+     "id": 143,
+     "firstName": "Zaneydou",
+     "lastName": "Siddo",
+     "nickname": "",
+     "profileImage": null
+    },
+    {
+     "id": 45,
+     "firstName": "Hafissou",
+     "lastName": "Ayouba",
+     "nickname": "",
+     "profileImage": "https://cloudinary.com/kokowa/fighters/profile3.jpg"
+    },
+    {
+     "id": 46,
+     "firstName": "Abba",
+     "lastName": "Ibrahim",
+     "nickname": "",
+     "profileImage": "https://cloudinary.com/kokowa/fighters/profile1.jpg"
+    }
+   ],
+   "transfers": [],
+   "achievements": [],
+   "stats": {
+    "totalMatches": 0,
+    "wins": 0,
+    "losses": 0,
+    "winRate": 0,
+    "totalFighters": 16,
+    "champions": 0,
+    "totalAchievements": 0
+   },
+   "summary": {
+    "totalFighters": 16,
+    "totalEditions": 7,
+    "totalTransfers": 0,
+    "totalAchievements": 0,
+    "liveMatches": 0,
+    "wins": 0,
+    "losses": 0
+   }
+  },
+  "timestamp": "2026-11-25T17:48:35.727Z"
+ },
+ "message": "Données de la région récupérées avec succès"
+}

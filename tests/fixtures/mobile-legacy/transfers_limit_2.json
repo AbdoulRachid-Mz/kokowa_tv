@@ -1,0 +1,46 @@
+{
+ "success": true,
+ "data": {
+  "transfers": [
+   {
+    "id": 5,
+    "transferDate": "2026-02-07T00:00:00.000Z",
+    "transferReason": "Pour des raisons personnelles",
+    "transferFee": null,
+    "contractDuration": null,
+    "isPermanent": true,
+    "status": "pending",
+    "fighter": {
+     "id": 78,
+     "firstName": "Ousman",
+     "lastName": "Hassan",
+     "nickname": "",
+     "profileImage": "https://res.cloudinary.com/dwgbrbcf7/image/upload/v1770124333/karim_idrissa_io5apq.jpg",
+     "currentRegionId": 4
+    },
+    "fromRegion": {
+     "id": 2,
+     "name": "Dosso",
+     "flagImage": "https://res.cloudinary.com/dwgbrbcf7/image/upload/dosso_ukhato.png"
+    },
+    "toRegion": {
+     "id": 8,
+     "name": "Diffa",
+     "flagImage": "https://res.cloudinary.com/dwgbrbcf7/image/upload/diffa_znkgh2.png"
+    },
+    "approvedBy": null
+   }
+  ],
+  "pagination": {
+   "total": 1,
+   "limit": 2,
+   "offset": 0,
+   "hasMore": false
+  },
+  "filters": {
+   "status": null
+  },
+  "timestamp": "2026-11-25T17:48:46.272Z"
+ },
+ "message": "Transferts récupérés avec succès"
+}
