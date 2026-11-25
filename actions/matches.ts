@@ -1028,7 +1028,7 @@ export async function sendMatchPush(matchId: number, description?: string, title
     'live',
     title || '🔥 Match en direct',
     description || 'Un match est en direct !',
-    { matchId: matchId.toString() }
+    { type: 'match', matchId }
   );
 }
 
@@ -1105,7 +1105,7 @@ export async function updateMatchStatus(id: number, status: string) {
         'live',
         '🔥 Match en direct !',
         'Le match vient de commencer',
-        { matchId: id.toString() }
+        { type: 'match', matchId: id }
       );
     }
 
@@ -1114,7 +1114,7 @@ export async function updateMatchStatus(id: number, status: string) {
         'results',
         '✅ Match terminé',
         'Le match est terminé, découvrez le résultat',
-        { matchId: id.toString() }
+        { type: 'match', matchId: id }
       );
     }
 

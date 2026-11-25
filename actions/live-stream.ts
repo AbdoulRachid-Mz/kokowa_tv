@@ -140,8 +140,8 @@ export async function startEditionLive(
         "live",
         "🔴 Kokowa TV en direct",
         liveTitle || "Le direct vient de commencer : regardez les combats en direct !",
-        // `url` : l'app ouvre directement le lecteur du direct au toucher
-        { editionId: editionId.toString(), route: `edition/${editionId}/live`, url: check.url },
+        // L'app ouvre directement le lecteur du direct au toucher
+        { type: "live", editionId, url: check.url },
       );
     }
 
