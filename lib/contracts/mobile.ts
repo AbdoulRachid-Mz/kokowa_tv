@@ -124,6 +124,8 @@ export const Edition = z.looseObject({
   liveUrl: optText,
   liveTitle: optText,
   liveStartedAt: optDate,
+  /** État aujourd'hui (heure du Niger) : live, ongoing, upcoming, finished, unknown. */
+  currentStatus: z.enum(["live", "ongoing", "upcoming", "finished", "unknown"]).nullish(),
 });
 
 export const EditionRegionStanding = z.looseObject({
