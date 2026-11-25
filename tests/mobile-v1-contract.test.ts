@@ -72,7 +72,16 @@ const call = async (path: string, routeModule: string, params: Record<string, st
     headers: { "x-app-id": "mobile-client" },
   });
   const res: Response = await mod.GET(req, { params: Promise.resolve(params) });
-  return { status: res.status, body: res.status === 304 ? null : await res.json(), headers: res.headers };
+  const body = res.status === 304 ? null : await res.json();
+  // DUMP_V1_FIXTURES=<dossier> : enregistre les réponses v1 (fixtures des tests de l'app Flutter)
+  const dumpDir = process.env.DUMP_V1_FIXTURES;
+  if (dumpDir && res.status === 200) {
+    const { writeFileSync, mkdirSync } = await import("node:fs");
+    mkdirSync(dumpDir, { recursive: true });
+    const name = path.split("?")[0].replace(/\//g, "_");
+    writeFileSync(`${dumpDir}/${name}.json`, JSON.stringify(body, null, 1));
+  }
+  return { status: res.status, body, headers: res.headers };
 };
 
 const cases: Array<[string, string, Record<string, string>, any]> = [
