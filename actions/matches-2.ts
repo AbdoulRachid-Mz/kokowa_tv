@@ -266,6 +266,27 @@ export async function updateMatch(
   return freshMatch;
 }
 
+/**
+ * Variante de updateMatch pour les écrans de pilotage : renvoie le message
+ * d'erreur au lieu de le lancer. En production, Next.js masque le message des
+ * exceptions levées dans une Server Action ; ici l'arbitre voit la vraie cause.
+ */
+export async function updateMatchWithResult(
+  matchId: number,
+  updates: MatchUpdate
+): Promise<{ match: Match | null; error?: string }> {
+  try {
+    return { match: await updateMatch(matchId, updates) };
+  } catch (error: any) {
+    console.error(`updateMatchWithResult(${matchId}) a échoué :`, error);
+    const code = error?.code ? ` [${error.code}]` : "";
+    return {
+      match: null,
+      error: `${error?.message || "Erreur inconnue"}${code}`,
+    };
+  }
+}
+
 // export async function updateMatch(
 //   matchId: number, 
 //   updates: MatchUpdate

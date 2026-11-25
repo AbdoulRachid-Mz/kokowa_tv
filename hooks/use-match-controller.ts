@@ -5,7 +5,7 @@ import { useEffect, useCallback, useRef, useState } from "react";
 import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { useMatchTimer } from "./use-match-timer-2";
-import { getMatchById, updateMatch } from "@/actions/matches-2";
+import { getMatchById, updateMatchWithResult } from "@/actions/matches-2";
 import { MatchUpdate } from "@/lib/services/match-update.service";
 import { updateSubGroup } from "@/actions/sub-groups";
 import { sendMatchPush } from "@/actions/matches";
@@ -131,12 +131,16 @@ export function useMatchController({
         isUpdatingRef.current = true;
         setIsUpdating(true);
         try {
-          const res = await updateMatch(matchId, updates);
+          const res = await updateMatchWithResult(matchId, updates);
+          if (res.error) throw new Error(res.error);
           queryClient.invalidateQueries({ queryKey: ["match", matchId] });
-          return res;
+          return res.match;
         } catch (e) {
           console.error("updateMatch error:", e);
-          toast.error("Erreur lors de la synchronisation");
+          // Afficher la vraie cause (verrou, droits, base…) pour pouvoir agir
+          toast.error("Erreur lors de la synchronisation", {
+            description: e instanceof Error ? e.message : String(e),
+          });
           queryClient.invalidateQueries({ queryKey: ["match", matchId] });
           throw e;
         } finally {

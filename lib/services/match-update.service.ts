@@ -499,6 +499,10 @@ export async function updateMatchAndRecompute(
     dlog(`BEGIN matchId=${matchId}`);
     await client.query("SET lock_timeout = '5s'");
     await client.query("SET statement_timeout = '30s'");
+    // Si la fonction serverless est interrompue au milieu de la transaction,
+    // PostgreSQL la coupe au bout de 15 s : le verrou global des démarrages
+    // ne reste pas bloqué indéfiniment (sinon plus aucun combat ne démarre).
+    await client.query("SET idle_in_transaction_session_timeout = '15s'");
     await client.query("BEGIN");
     transactionStarted = true;
     dlog("after BEGIN");
