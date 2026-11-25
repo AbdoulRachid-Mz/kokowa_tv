@@ -1,5 +1,5 @@
 import { getMobileAdvertisementById } from "@/actions/mobile/advertisements";
-import { publicHandler, ApiContext } from "@/lib/api-handler";
+import { publicHandler, ApiContext } from '@/lib/server/api-handler';
 import { NextRequest } from "next/server";
 
 //api/pubs/[id]
@@ -27,4 +27,4 @@ export const GET = publicHandler(async (request: NextRequest, context: ApiContex
     }
 
     return Response.json(result);
-}, ['GET']);
+}, { allowedMethods: ['GET'] });

@@ -253,26 +253,7 @@ async function getCardsForMatch(matchId: number) {
 //       r.stadium_image as "stadiumImage",
 //       r.total_fighters as "totalFighters",
 
-//       -- Compter le nombre de likes
-//       COALESCE((
-//         SELECT COUNT(*)
-//         FROM interactions i
-//         WHERE i.entity_type = 'region'
-//           AND i.entity_id = r.id
-//           AND i.interaction_type = 'like'
-//       ), 0) as "likes",
 
-//       -- Vérifier si l'utilisateur a liké cette région
-//       ${userId ? `
-//       EXISTS(
-//         SELECT 1
-//         FROM interactions i
-//         WHERE i.entity_type = 'region'
-//           AND i.entity_id = r.id
-//           AND i.interaction_type = 'like'
-//           AND i.user_id = $2
-//       ) as "isMyFavorite"
-//       ` : 'FALSE as "isMyFavorite"' }
 
 //     FROM regions r
 //     WHERE r.id = $1

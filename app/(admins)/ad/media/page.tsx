@@ -159,17 +159,6 @@ export default function MediaPage() {
 
   // Filtres disponibles pour les médias
   const availableFilters = [
-    // {
-    //   key: "file_type",
-    //   label: "Type de fichier",
-    //   options: [
-    //     { value: "all", label: "Tous" },
-    //     { value: "image", label: "Images" },
-    //     { value: "video", label: "Vidéos" },
-    //     { value: "document", label: "Documents" },
-    //     { value: "audio", label: "Audio" },
-    //   ],
-    // },
     {
       key: "is_featured",
       label: "En vedette",

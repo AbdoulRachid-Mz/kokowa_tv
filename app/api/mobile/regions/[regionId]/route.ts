@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getMobileRegionById2 } from '@/actions/mobile/regions';
-import { publicHandler, ApiContext } from '@/lib/api-handler';
+import { publicHandler, ApiContext } from '@/lib/server/api-handler';
 import { getUserIdFromAuthId } from '@/actions/users';
 async function handler(request: NextRequest, context: ApiContext) {
   const { params } = context;
@@ -52,4 +52,4 @@ async function handler(request: NextRequest, context: ApiContext) {
   return NextResponse.json(result);
 }
 
-export const GET = publicHandler(handler, ['GET']);
+export const GET = publicHandler(handler, { allowedMethods: ['GET'] });

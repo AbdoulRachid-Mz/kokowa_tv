@@ -7,16 +7,6 @@ import { api } from "@/lib/api";
 import { number } from "zod";
 import { Region } from "@/types";
 
-// interface Region {
-//   id: number;
-//   name: string;
-//   code?: string;
-//   description?: string;
-//   flag_image?: string;
-//   stadium_image?: string;
-//   stadium_name?: string;
-//   color?: string;
-// }
 
 export default function EditRegionPage() {
   const router = useRouter();

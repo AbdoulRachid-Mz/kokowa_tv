@@ -1,6 +1,6 @@
 import { NextRequest } from 'next/server';
 import { getMobileEditionById } from '@/actions/mobile/editions';
-import { publicHandler, ApiContext } from '@/lib/api-handler';
+import { publicHandler, ApiContext } from '@/lib/server/api-handler';
 
 export const GET = publicHandler(async (request: NextRequest, context: ApiContext) => {
   const { editionId } = await context.params!;
@@ -26,4 +26,4 @@ export const GET = publicHandler(async (request: NextRequest, context: ApiContex
   }
 
   return Response.json(result);
-}, ['GET']);
+}, { allowedMethods: ['GET'] });

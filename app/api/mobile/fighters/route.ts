@@ -2,7 +2,7 @@
 import { NextRequest } from 'next/server';
 
 import { getMobileFighters } from '@/actions/mobile/fighters';
-import { publicHandler } from '@/lib/api-handler';
+import { publicHandler } from '@/lib/server/api-handler';
 
 export const GET = publicHandler(async (request: NextRequest) => {
   // Extract query parameters
@@ -28,4 +28,4 @@ export const GET = publicHandler(async (request: NextRequest) => {
   }
 
   return Response.json(result);
-}, ['GET']);
+}, { allowedMethods: ['GET'] });

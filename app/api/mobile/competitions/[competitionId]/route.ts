@@ -1,6 +1,6 @@
 import { NextRequest } from 'next/server';
 import { getMobileCompetitionById } from '@/actions/mobile/competitions';
-import { publicHandler, ApiContext } from '@/lib/api-handler';
+import { publicHandler, ApiContext } from '@/lib/server/api-handler';
 
 export const GET = publicHandler(async (request: NextRequest, context: ApiContext) => {
   const { competitionId } = await context.params!;
@@ -31,4 +31,4 @@ export const GET = publicHandler(async (request: NextRequest, context: ApiContex
   }
 
   return Response.json(result);
-}, ['GET']);
+}, { allowedMethods: ['GET'] });
