@@ -163,3 +163,13 @@ describe("API mobile v1 — règles du contrat", () => {
     expect((await res.json()).error.code).toBe("UNAUTHORIZED");
   });
 });
+
+describe("Documentation OpenAPI", () => {
+  it("décrit chaque route v1 et se génère sans erreur", async () => {
+    const { buildMobileOpenApi } = await import("@/lib/contracts/openapi");
+    const doc = buildMobileOpenApi();
+    expect(doc.openapi).toBe("3.1.0");
+    expect(Object.keys(doc.paths).length).toBeGreaterThanOrEqual(25);
+    expect((doc.paths["/messages"] as any).post.security).toEqual([{ firebase: [] }]);
+  });
+});
