@@ -726,7 +726,7 @@ export async function setMatchDraw(id: number) {
       end_time: new Date().toTimeString().slice(0, 8)
     };
 
-    const result = await updateMatch(id, updates);
+    const result = await updateMatchFromApi(id, updates);
 
     await emitMatchEvent(id, 'match_draw', {
       matchId: id,
@@ -1095,7 +1095,7 @@ export async function updateMatchStatus(id: number, status: string) {
 
     // Émettre l'événement de changement de statut
     await emitMatchEvent(id, 'match_status_changed', {
-      match: updateMatch,
+      match: { id, status }, // auparavant la fonction updateMatch elle-même était envoyée
       previousStatus: 'live', // Vous pourriez vouloir stocker l'ancien statut
       newStatus: status
     });
