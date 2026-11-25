@@ -244,9 +244,14 @@ export async function team(): Promise<MobileResult> {
       expertise: m.expertise,
       languages: m.languages,
       socialLinks: m.socialLinks,
+      yearsExperience: m.yearsExperience,
+      projectsCount: m.projectsCount,
+      joinedDate: m.joinedDate,
+      achievements: m.achievements,
+      badges: m.badges,
     }),
   );
-  return { data: members, cache: "static" };
+  return { data: members, meta: { summary: camelizeKeys(data.summary) }, cache: "static" };
 }
 
 export async function referees(q: {
@@ -257,7 +262,10 @@ export async function referees(q: {
   sortBy?: "experience" | "matches" | "name";
 }): Promise<MobileResult> {
   const data = unwrap(await getMobileReferees({ ...q, isActive: true }));
-  return { data: toDtoList(C.Referee, data.referees, "referees"), meta: pageMetaFrom(data.pagination, q) };
+  return {
+    data: toDtoList(C.Referee, data.referees, "referees"),
+    meta: { ...pageMetaFrom(data.pagination, q), summary: data.summary },
+  };
 }
 
 export async function referee(refereeId: number): Promise<MobileResult> {

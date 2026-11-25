@@ -258,6 +258,12 @@ export const TeamMember = z.object({
   expertise: z.array(z.string()).nullish(),
   languages: z.array(z.string()).nullish(),
   socialLinks: z.record(z.string(), z.unknown()).nullish(),
+  yearsExperience: optCount,
+  projectsCount: optCount,
+  joinedDate: optDate,
+  // Texte simple ou objet { name, icon… } selon la saisie dans l'admin
+  achievements: z.array(z.unknown()).nullish(),
+  badges: z.array(z.unknown()).nullish(),
 });
 
 /** Réglages publics de l'app, en objet clé -> valeur typée. */
