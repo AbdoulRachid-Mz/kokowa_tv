@@ -22,3 +22,20 @@ describe("Notifications — format des données", () => {
     for (const v of Object.values(pushData({ type: "edition", editionId: 29 }))) expect(typeof v).toBe("string");
   });
 });
+
+describe("PUSH_DISABLED", () => {
+  it("n'envoie rien quand PUSH_DISABLED=true (site local branché sur la production)", async () => {
+    const sent: unknown[] = [];
+    mock.module("@/lib/push/firebase-admin", () => ({ default: { messaging: () => ({ send: async (m: unknown) => sent.push(m) }) } }));
+    process.env.PUSH_DISABLED = "true";
+    try {
+      const { sendPushToCategory, sendPushToTopic } = await import("@/lib/push");
+      const r = await sendPushToCategory("live", "Combat", "Test", { type: "match", matchId: 1 });
+      await sendPushToTopic("global", "Test", "Test");
+      expect(r).toMatchObject({ skipped: true });
+      expect(sent.length).toBe(0);
+    } finally {
+      delete process.env.PUSH_DISABLED;
+    }
+  });
+});

@@ -60,12 +60,25 @@ export function pushData(target: PushTarget): Record<string, string> {
   }
 }
 
+/**
+ * PUSH_DISABLED=true (dans .env) coupe tout envoi de notification : à utiliser en
+ * local quand le site est branché sur la base et le Firebase de production, pour
+ * qu'un essai (démarrer un combat, lancer un direct) ne prévienne pas tous les
+ * utilisateurs. Les envois sont alors seulement journalisés.
+ */
+function pushDisabled(what: string): boolean {
+  if (process.env.PUSH_DISABLED !== 'true') return false;
+  console.info(`🔕 Notification non envoyée (PUSH_DISABLED) : ${what}`);
+  return true;
+}
+
 export async function sendPushNotification(
   fcmToken: string,
   title: string,
   body: string,
   data: Record<string, string> = {}
 ) {
+  if (pushDisabled(`appareil : ${title}`)) return { success: true, skipped: true };
   try {
     const message = {
       token: fcmToken,
@@ -106,6 +119,7 @@ export async function sendPushToTopic(
   body: string,
   data: Record<string, string> = {}
 ) {
+  if (pushDisabled(`sujet ${topic} : ${title}`)) return { success: true, skipped: true };
   try {
     // Nettoyer le topic (pas de caractères spéciaux)
     const cleanTopic = topic.replace(/[^a-zA-Z0-9-_.]/g, '_');
@@ -166,6 +180,7 @@ export async function sendPushToCategory(
   body: string,
   target: PushTarget,
 ) {
+  if (pushDisabled(`catégorie ${category} : ${title}`)) return { success: true, skipped: true };
   const data = pushData(target);
   const condition =
     `'${category}' in topics || ('global' in topics && !('${PREFS_MARKER_TOPIC}' in topics))`;
