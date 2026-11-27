@@ -165,8 +165,8 @@ export default function PhaseGroupsPage() {
         // Ensure group_id is always a number to match SubGroup type
         return <SubGroupCard item={{ 
           ...adaptedItem, group_id: adaptedItem.group_id ?? 0 }} 
-          onView={() => router.push(`/ad/sub_groups/${adaptedItem.id}`)} 
-          onEdit={() => router.push(`/ad/sub_groups/${adaptedItem.id}/edit`)} 
+          onView={() => router.push(`/ad/phase-groups/${adaptedItem.id}`)} 
+          onEdit={() => router.push(`/ad/phase-groups/${adaptedItem.id}/edit`)} 
           viewMode={viewMode} />;
       }}
     />

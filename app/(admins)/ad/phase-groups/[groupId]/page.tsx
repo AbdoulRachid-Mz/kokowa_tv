@@ -201,7 +201,9 @@ export default function PhaseGroupDetailPage() {
           </Button>
           <div>
             <Typography variant="h5" weight="bold" animated>
-              {group.name}{group.date && ` • ${group.date}`}
+              {group.name}
+              {/* Date brute (2026-11-24T23:00:00.000Z) affichée au format du Niger : 25/11/2026 */}
+              {group.date && ` • ${new Date(group.date).toLocaleDateString("fr-FR", { timeZone: "Africa/Niamey" })}`}
             </Typography>
             <Typography variant="body-sm" theme="muted">
               {group.phase?.name} • Édition{" "}
