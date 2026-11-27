@@ -319,7 +319,17 @@ export function useMatchController({
 
       persist(updates);
 
-      notifyMatch(matchId, `Combat entre ${match.fighter1?.first_name} ${match.fighter1?.last_name} et ${match.fighter2?.first_name} ${match.fighter2?.last_name} est terminé.`, "Combat terminé");
+      // Notification de fin : préciser le vainqueur (et le perdant ou le forfait).
+      const fullName = (f?: { first_name?: string; last_name?: string } | null) =>
+        `${f?.first_name ?? ""} ${f?.last_name ?? ""}`.trim() || "un lutteur";
+      const winner = isWinnerFighter1 ? fullName(match.fighter1) : fullName(match.fighter2);
+      const loser = isWinnerFighter1 ? fullName(match.fighter2) : fullName(match.fighter1);
+      const duration = formatSecondsToDuration(finalDuration);
+      const body =
+        loserId && loserId !== -1
+          ? `${winner} remporte le combat face à ${loser} (durée ${duration}).`
+          : `${winner} remporte le combat par forfait face à ${loser}.`;
+      notifyMatch(matchId, body, `🏆 Victoire de ${winner}`);
     },
     [match, timer, persist],
   );
