@@ -8,11 +8,27 @@ import { useMatchTimer } from "./use-match-timer-2";
 import { getMatchById, updateMatchWithResult } from "@/actions/matches-2";
 import { MatchUpdate } from "@/lib/services/match-update.service";
 import { updateSubGroup } from "@/actions/sub-groups";
-import { sendMatchPush } from "@/actions/matches";
-
 /** Une notification qui échoue ne doit pas bloquer l'arbitrage, mais doit laisser une trace. */
 function logPushError(error: unknown) {
   console.error("Notification de combat non envoyée :", error);
+}
+
+/**
+ * Notification d'un combat, envoyée EN MÊME TEMPS que l'enregistrement.
+ * Une Server Action attendrait la fin de l'enregistrement (Next.js les exécute
+ * une par une) ; une requête fetch vers /api/matches/[id]/push part tout de suite.
+ */
+function notifyMatch(matchId: number, body: string, title: string) {
+  void fetch(`/api/matches/${matchId}/push`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ title, body }),
+    keepalive: true, // l'envoi continue même si l'admin quitte la page
+  })
+    .then(async (res) => {
+      if (!res.ok) logPushError(`${res.status} ${await res.text().catch(() => "")}`);
+    })
+    .catch(logPushError);
 }
 import type { RealtimeMatchDocument } from "@/types/realtime";
 
@@ -205,9 +221,9 @@ export function useMatchController({
 
     const wasPaused = match.status === "round_break" || match.status === "reclamation";
     if (wasPaused) {
-      sendMatchPush(matchId, `Reprise de combat entre ${match.fighter1?.first_name} ${match.fighter1?.last_name} et ${match.fighter2?.first_name} ${match.fighter2?.last_name}.`, "Combat repris").catch(logPushError);
+      notifyMatch(matchId, `Reprise de combat entre ${match.fighter1?.first_name} ${match.fighter1?.last_name} et ${match.fighter2?.first_name} ${match.fighter2?.last_name}.`, "Combat repris");
     } else {
-      sendMatchPush(matchId, `Combat entre ${match.fighter1?.first_name} ${match.fighter1?.last_name} et ${match.fighter2?.first_name} ${match.fighter2?.last_name} en direct !`, "Combat en direct").catch(logPushError);
+      notifyMatch(matchId, `Combat entre ${match.fighter1?.first_name} ${match.fighter1?.last_name} et ${match.fighter2?.first_name} ${match.fighter2?.last_name} en direct !`, "Combat en direct");
     }
   }, [match, timer, persist, matchId]);
 
@@ -224,7 +240,7 @@ export function useMatchController({
       break_count: (match.break_count ?? 0) + 1,
     });
 
-    sendMatchPush(matchId, `Combat entre ${match.fighter1?.first_name} ${match.fighter1?.last_name} et ${match.fighter2?.first_name} ${match.fighter2?.last_name} en pause.`, "Combat en pause").catch(logPushError);
+    notifyMatch(matchId, `Combat entre ${match.fighter1?.first_name} ${match.fighter1?.last_name} et ${match.fighter2?.first_name} ${match.fighter2?.last_name} en pause.`, "Combat en pause");
   }, [match, timer, persist, matchId]);
 
   const reclamation = useCallback(() => {
@@ -237,7 +253,7 @@ export function useMatchController({
       total_duration: formatSecondsToDuration(currentDuration),
     });
 
-    sendMatchPush(matchId, `Combat entre ${match.fighter1?.first_name} ${match.fighter1?.last_name} et ${match.fighter2?.first_name} ${match.fighter2?.last_name} en réclamation.`, "Réclamation").catch(logPushError);
+    notifyMatch(matchId, `Combat entre ${match.fighter1?.first_name} ${match.fighter1?.last_name} et ${match.fighter2?.first_name} ${match.fighter2?.last_name} en réclamation.`, "Réclamation");
   }, [match, timer, persist, matchId]);
 
   const resumeMatch = useCallback(() => {
@@ -301,7 +317,7 @@ export function useMatchController({
 
       persist(updates);
 
-      sendMatchPush(matchId, `Combat entre ${match.fighter1?.first_name} ${match.fighter1?.last_name} et ${match.fighter2?.first_name} ${match.fighter2?.last_name} est terminé.`, "Combat terminé").catch(logPushError);
+      notifyMatch(matchId, `Combat entre ${match.fighter1?.first_name} ${match.fighter1?.last_name} et ${match.fighter2?.first_name} ${match.fighter2?.last_name} est terminé.`, "Combat terminé");
     },
     [match, timer, persist],
   );
@@ -322,7 +338,7 @@ export function useMatchController({
       end_time: new Date().toTimeString().slice(0, 8),
     });
 
-    sendMatchPush(matchId, `Combat entre ${match.fighter1?.first_name} ${match.fighter1?.last_name} et ${match.fighter2?.first_name} ${match.fighter2?.last_name} déclaré nul.`, "Combat nul").catch(logPushError);
+    notifyMatch(matchId, `Combat entre ${match.fighter1?.first_name} ${match.fighter1?.last_name} et ${match.fighter2?.first_name} ${match.fighter2?.last_name} déclaré nul.`, "Combat nul");
   }, [match, timer, persist, matchId]);
 
   const resetMatch = useCallback(() => {

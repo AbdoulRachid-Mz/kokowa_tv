@@ -9,7 +9,7 @@ import { revalidatePath, cacheTag, revalidateTag, cacheLife } from 'next/cache';
 import { Match, MatchFilters, PaginatedResponse } from '@/types';
 import { z } from 'zod';
 import { sendPushToCategory } from '@/lib/push';
-import { isMatchPushEnabled } from '@/actions/app-settings';
+import { isMatchPushEnabledCached } from '@/lib/server/push-settings';
 import { PoolClient } from 'pg';
 
 import { emitMatchEvent, emitRealtimeEvent } from './realtime';
@@ -1025,8 +1025,8 @@ export async function createMatch(
 
 export async function sendMatchPush(matchId: number, description?: string, title?: string) {
   await requireStaff(); // accès contrôlé côté serveur
-  // Réglage « send_match_push » (Paramètres de l'admin)
-  const enabled = await isMatchPushEnabled().catch(() => true);
+  // Réglage mis en cache 30 s (évite une requête à la base à chaque notification)
+  const enabled = await isMatchPushEnabledCached();
   if (!enabled) return;
   const result = await sendPushToCategory(
     'live',
