@@ -3,6 +3,7 @@
 import { getUserByAuthId } from '@/actions/users';
 import { query, queryOne } from '@/lib/db/neon-client';
 import { UserDocument } from '@/types/user';
+import { AccountConflictError } from '@/lib/server/account-errors';
 import { User } from 'firebase/auth';
 
 
@@ -181,10 +182,6 @@ export async function checkUserPermissions(
   }
 }
 
-/** Conflit de compte (e-mail déjà pris, compte désactivé) : message lisible par l'app. */
-export class AccountConflictError extends Error {
-  readonly status = 409;
-}
 
 const USER_COLUMNS =
   "id, auth_id, username, email, role, first_name, last_name, profile_picture, is_active, is_verified, created_at";

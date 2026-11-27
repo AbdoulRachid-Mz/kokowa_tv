@@ -332,7 +332,7 @@ async function getRegionFighters(regionId: number) {
       f.profile_image as "profileImage",
       f.is_champion as "isChampion",
       f.is_active as "isActive",
-      f.birth_date as "birthDate",
+      to_char(f.birth_date, 'YYYY-MM-DD') as "birthDate",
       f.height,
       f.weight,
       f.debut_year as "debutYear",
