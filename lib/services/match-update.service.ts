@@ -1,6 +1,7 @@
 // lib/services/match-update.service.ts - Version améliorée
 
 import { sendMatchPush } from "@/actions/matches";
+import { after } from "next/server";
 import { pool, query } from "../db/neon-client";
 import type { PoolClient } from "pg";
 import { emitMatchEvent } from "@/actions/realtime";
@@ -692,7 +693,10 @@ export async function updateMatchAndRecompute(
       );
     }
 
-    void Promise.allSettled(postCommitTasks).then((results) => {
+    // Vercel gèle une promesse non attendue dès que la réponse est partie :
+    // after() garde la fonction active jusqu'à la fin de la synchro temps réel.
+    after(async () => {
+      const results = await Promise.allSettled(postCommitTasks);
       results.forEach((result) => {
         if (result.status === "rejected") {
           console.error("Post-commit realtime sync failed:", result.reason);
