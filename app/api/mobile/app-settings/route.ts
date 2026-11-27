@@ -21,6 +21,10 @@ export const GET = publicHandler(
         testMode: map.test_mode ?? false,
         sendMatchPush: map.send_match_push ?? true,
         appUpdateUrl: map.app_update_url ?? "",
+        // Utilisés par l'app pour l'écran « Maintenance » / « Mise à jour nécessaire »
+        maintenanceMessage: map.maintenance_message ?? "",
+        minAppVersion: map.min_app_version ?? "",
+        forceUpdate: map.force_update ?? false,
       };
       return Response.json({ success: true, data });
     } catch (error) {
