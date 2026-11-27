@@ -9,6 +9,7 @@ import { revalidatePath, cacheTag, revalidateTag, cacheLife } from 'next/cache';
 import { Match, MatchFilters, PaginatedResponse } from '@/types';
 import { z } from 'zod';
 import { sendPushToCategory } from '@/lib/push';
+import { isMatchPushEnabled } from '@/actions/app-settings';
 import { PoolClient } from 'pg';
 
 import { emitMatchEvent, emitRealtimeEvent } from './realtime';
@@ -1024,12 +1025,19 @@ export async function createMatch(
 
 export async function sendMatchPush(matchId: number, description?: string, title?: string) {
   await requireStaff(); // accès contrôlé côté serveur
-  await sendPushToCategory(
+  // Réglage « send_match_push » (Paramètres de l'admin)
+  const enabled = await isMatchPushEnabled().catch(() => true);
+  if (!enabled) return;
+  const result = await sendPushToCategory(
     'live',
-    title || '🔥 Match en direct',
-    description || 'Un match est en direct !',
+    title || 'Combat en direct',
+    description || 'Un combat est en direct !',
     { type: 'match', matchId }
   );
+  // Remonter l'échec à l'admin (console du navigateur) au lieu de l'ignorer.
+  if (!result.success) {
+    throw new Error("La notification n'a pas pu être envoyée (voir les journaux du serveur).");
+  }
 }
 
 

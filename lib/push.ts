@@ -169,10 +169,13 @@ export async function sendPushToTopic(
 
 /**
  * Envoie une notification d'une catégorie donnée en respectant les choix de
- * l'utilisateur, sans couper les anciennes versions de l'app :
- *  - app récente (abonnée à `prefs_v2`) : reçue seulement si la catégorie est activée ;
- *  - ancienne app (abonnée seulement à `global`) : reçue comme avant.
- * FCM n'envoie qu'une fois par appareil même si plusieurs sujets correspondent.
+ * l'utilisateur, sans couper les anciennes versions de l'app.
+ *
+ * DEUX envois en parallèle (mesuré le 28/11 sur un vrai téléphone : une
+ * « condition » FCM met 19 à 67 s à arriver, un sujet seul ~4 s) :
+ *  1. sujet `category` seul (ex. « live ») -> apps récentes : RAPIDE ;
+ *  2. condition « global ET PAS prefs_v2 » -> anciennes apps (abonnées seulement
+ *     à `global`). Une app récente est abonnée à `prefs_v2` : pas de doublon.
  */
 export async function sendPushToCategory(
   category: PushCategory,
@@ -182,23 +185,40 @@ export async function sendPushToCategory(
 ) {
   if (pushDisabled(`catégorie ${category} : ${title}`)) return { success: true, skipped: true };
   const data = pushData(target);
-  const condition =
-    `'${category}' in topics || ('global' in topics && !('${PREFS_MARKER_TOPIC}' in topics))`;
-  try {
-    const response = await admin.messaging().send({
-      condition,
-      notification: { title, body },
-      data: { ...data, category },
-      android: {
-        priority: 'high',
-        notification: { channelId: ANDROID_CHANNEL_ID, sound: 'default' },
-      },
-      apns: { payload: { aps: { sound: 'default' } } },
-    });
-    console.log(`📤 Push ${category} envoyée`, { type: data.type, id: data.id, response });
-    return { success: true, response };
-  } catch (error) {
-    console.error(`❌ Erreur push catégorie ${category}:`, { type: data.type, id: data.id, error });
-    return { success: false, error };
+  // Un même combat (direct, pause, reprise, carton, fin) remplace sa notification
+  // précédente au lieu de s'empiler.
+  const tag = data.matchId ? `match-${data.matchId}` : data.editionId ? `edition-${data.editionId}` : undefined;
+  const payload = {
+    notification: { title, body },
+    data: { ...data, category },
+    android: {
+      priority: 'high' as const,
+      // Une alerte de combat en direct n'a plus de sens des heures après :
+      // si le téléphone était hors ligne, elle expire au bout d'1 heure.
+      ...(category === 'live' ? { ttl: 60 * 60 * 1000 } : {}),
+      notification: { channelId: ANDROID_CHANNEL_ID, sound: 'default', ...(tag ? { tag } : {}) },
+    },
+    apns: { payload: { aps: { sound: 'default' } } },
+  };
+
+  const [fast, legacy] = await Promise.allSettled([
+    admin.messaging().send({ topic: category, ...payload }),
+    admin.messaging().send({ condition: `'global' in topics && !('${PREFS_MARKER_TOPIC}' in topics)`, ...payload }),
+  ]);
+
+  if (legacy.status === 'rejected') {
+    console.error(`❌ Push ${category} (anciennes apps) non envoyée :`, { title, error: legacy.reason });
   }
+  if (fast.status === 'rejected') {
+    console.error(`❌ Erreur push catégorie ${category}:`, { title, type: data.type, id: data.id, error: fast.reason });
+    return { success: false, error: fast.reason };
+  }
+  // Trace dans les journaux Vercel : permet de vérifier qu'un envoi est bien parti.
+  console.log(`📤 Push ${category} envoyée : ${title}`, {
+    type: data.type,
+    id: data.id,
+    response: fast.value,
+    anciennesApps: legacy.status === 'fulfilled' ? 'ok' : 'échec',
+  });
+  return { success: true, response: fast.value };
 }
