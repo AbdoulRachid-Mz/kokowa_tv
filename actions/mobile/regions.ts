@@ -317,15 +317,39 @@ async function getRegionInfo(regionId: number, userId?: number) {
   return result[0] || null;
 }
 
+/**
+ * Effectif d'une région, avec de quoi remplir la carte d'un lutteur dans
+ * l'app : profil (âge, taille, poids, débuts, champion) et bilan en carrière
+ * (combats terminés, victoires, défaites), calculé en une seule requête.
+ */
 async function getRegionFighters(regionId: number) {
   const sql = `
-    SELECT 
+    SELECT
       f.id,
       f.first_name as "firstName",
       f.last_name as "lastName",
       f.nickname,
-      f.profile_image as "profileImage"
+      f.profile_image as "profileImage",
+      f.is_champion as "isChampion",
+      f.is_active as "isActive",
+      f.birth_date as "birthDate",
+      f.height,
+      f.weight,
+      f.debut_year as "debutYear",
+      f.ranking,
+      COALESCE(s.total, 0)::int as "totalMatches",
+      COALESCE(s.wins, 0)::int as "wins",
+      COALESCE(s.losses, 0)::int as "losses"
     FROM fighters f
+    LEFT JOIN LATERAL (
+      SELECT
+        COUNT(*) as total,
+        COUNT(*) FILTER (WHERE m.winner_fighter_id = f.id) as wins,
+        COUNT(*) FILTER (WHERE m.winner_fighter_id IS NOT NULL AND m.winner_fighter_id <> f.id) as losses
+      FROM matches m
+      WHERE (m.fighter1_id = f.id OR m.fighter2_id = f.id)
+        AND m.status = 'completed'
+    ) s ON TRUE
     WHERE f.region_id = $1
     ORDER BY f.nickname ASC
   `;
