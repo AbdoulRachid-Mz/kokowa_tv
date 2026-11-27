@@ -35,7 +35,8 @@ export default function NotificationFormPage() {
   const params = useParams();
   const router = useRouter();
   const notificationId = params.notificationId as string;
-  const isEditMode = notificationId !== "create";
+  // Sur /create il n'y a pas d'identifiant dans l'adresse (undefined) : mode création.
+  const isEditMode = Boolean(notificationId) && notificationId !== "create";
 
   const [loading, setLoading] = useState(false);
   const [users, setUsers] = useState<any[]>([]);

@@ -1,5 +1,6 @@
 "use client";
 
+import { safeImageSrc } from "@/lib/safe-image-src";
 import { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { Typography } from "@/components/ui/typography";
@@ -402,7 +403,7 @@ export default function VideoDetailPage() {
                   <div className="relative w-full h-full">
                     {video.thumbnail_url ? (
                       <Image
-                        src={video.thumbnail_url}
+                        src={safeImageSrc(video.thumbnail_url)}
                         alt={video.title}
                         fill
                         className="object-cover"

@@ -1,6 +1,7 @@
 // components/ui/advanced-upload.tsx
 "use client";
 
+import { safeImageSrc } from "@/lib/safe-image-src";
 // import type React from "react";
 import React, { useState, useRef, useCallback, useEffect, useMemo } from "react";
 import { Upload, X, ImageIcon, Loader2, Grid3X3, Search } from "lucide-react";
@@ -324,7 +325,7 @@ export function AdvancedUpload({
               isRounded ? "rounded-full" : "rounded-t-lg"
             )}>
               <Image
-                src={value || "/placeholder.svg"}
+                src={safeImageSrc(value)}
                 alt="Image uploadée"
                 fill
                 className={cn(

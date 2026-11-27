@@ -27,7 +27,8 @@ export default function VideoFormPage() {
   const params = useParams();
   const router = useRouter();
   const videoId = params.videoId as string;
-  const isEditMode = videoId !== "create";
+  // Sur /create il n'y a pas d'identifiant dans l'adresse (undefined) : mode création.
+  const isEditMode = Boolean(videoId) && videoId !== "create";
 
   const [loading, setLoading] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);

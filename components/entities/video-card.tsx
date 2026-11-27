@@ -1,3 +1,4 @@
+import { safeImageSrc } from "@/lib/safe-image-src";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -147,7 +148,7 @@ export function VideoCard({
           <div className="w-full h-full rounded-md overflow-hidden bg-muted relative">
             {video.thumbnail_url ? (
               <Image
-                src={video.thumbnail_url}
+                src={safeImageSrc(video.thumbnail_url)}
                 alt={video.title}
                 fill
                 className="object-cover group-hover:scale-105 transition-transform duration-500"

@@ -230,7 +230,8 @@ export function AchievementForm({
 
       if (isEditMode) {
         try {
-          const response = await fetch(`/api/achievements/${achievementId}`);
+          // /api/achievements/[id] n'existe pas : le palmarès est servi par /api/archives/[id]
+          const response = await fetch(`/api/archives/${achievementId}?with_fighter=true&with_region=true`);
           if (response.ok) {
             const data = await response.json();
             form.reset({

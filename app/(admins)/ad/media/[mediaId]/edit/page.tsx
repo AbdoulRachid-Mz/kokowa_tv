@@ -29,7 +29,8 @@ export default function MediaFormPage() {
   const params = useParams();
   const router = useRouter();
   const mediaId = params.mediaId as string;
-  const isEditMode = mediaId !== "create";
+  // Sur /create il n'y a pas d'identifiant dans l'adresse (undefined) : mode création.
+  const isEditMode = Boolean(mediaId) && mediaId !== "create";
 
   const [loading, setLoading] = useState(false);
   const [uploading, setUploading] = useState(false);
