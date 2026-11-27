@@ -181,51 +181,119 @@ export async function checkUserPermissions(
   }
 }
 
-export async function getOrCreateUserFromFirebase(
-  firebaseUser: { uid: string; email?: string; displayName?: string; photoURL?: string; emailVerified?: boolean }
-): Promise<UserDocument> {
-  // 1. Rechercher l'utilisateur existant
-  let user = await queryOne<UserDocument>(
-    `SELECT id, auth_id, username, email, role, first_name, last_name, profile_picture, is_active, is_verified, created_at
-     FROM users WHERE auth_id = $1 AND is_active = true`,
-    [firebaseUser.uid]
-  );
+/** Conflit de compte (e-mail déjà pris, compte désactivé) : message lisible par l'app. */
+export class AccountConflictError extends Error {
+  readonly status = 409;
+}
 
-  if (user) {
-    // Mettre à jour last_login
-    await query(`UPDATE users SET last_login = CURRENT_TIMESTAMP WHERE id = $1`, [user.id!]);
-    return user;
+const USER_COLUMNS =
+  "id, auth_id, username, email, role, first_name, last_name, profile_picture, is_active, is_verified, created_at";
+
+/** « Hama Abdou » -> « hama_abdou » (lettres, chiffres et _ seulement, 40 car. max). */
+function slugUsername(raw: string): string {
+  return raw
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .toLowerCase()
+    .replace(/^@+/, "")
+    .replace(/[^a-z0-9_]+/g, "_")
+    .replace(/^_+|_+$/g, "")
+    .slice(0, 40);
+}
+
+/** Nom d'utilisateur libre : le souhaité, sinon suffixé (« @abdoul_4821 »). */
+async function availableUsername(wanted: string, uid: string): Promise<string> {
+  const base = slugUsername(wanted) || `user_${uid.slice(0, 8).toLowerCase()}`;
+  for (let attempt = 0; attempt < 6; attempt++) {
+    const candidate =
+      attempt === 0 ? `@${base}` : `@${base.slice(0, 40)}_${Math.floor(1000 + Math.random() * 9000)}`;
+    const taken = await queryOne<{ id: number }>(`SELECT id FROM users WHERE username = $1`, [candidate]);
+    if (!taken) return candidate;
+  }
+  return `@user_${uid.slice(0, 12).toLowerCase()}`;
+}
+
+/**
+ * Retrouve ou crée l'utilisateur de la base à partir du compte Firebase.
+ * - même compte Firebase (auth_id) : renvoyé tel quel ;
+ * - e-mail déjà en base sous un autre compte : relié seulement si Firebase a
+ *   vérifié l'e-mail (sinon n'importe qui pourrait prendre le compte d'un autre) ;
+ * - nouveau : nom d'utilisateur rendu unique au lieu de faire échouer l'insertion.
+ */
+export async function getOrCreateUserFromFirebase(firebaseUser: {
+  uid: string;
+  email?: string;
+  displayName?: string;
+  photoURL?: string;
+  emailVerified?: boolean;
+  username?: string;
+  firstName?: string;
+  lastName?: string;
+}): Promise<UserDocument> {
+  // 1. Même compte Firebase
+  const existing = await queryOne<UserDocument>(`SELECT ${USER_COLUMNS} FROM users WHERE auth_id = $1`, [
+    firebaseUser.uid,
+  ]);
+  if (existing) {
+    if (existing.is_active === false) {
+      throw new AccountConflictError("Ce compte a été désactivé. Contactez le support KOKOWA TV.");
+    }
+    await query(`UPDATE users SET last_login = CURRENT_TIMESTAMP WHERE id = $1`, [existing.id!]);
+    return existing;
   }
 
-  // 2. Créer un nouvel utilisateur
-  const firstName = firebaseUser.displayName?.split(' ')[0] || '';
-  const lastName = firebaseUser.displayName?.split(' ').slice(1).join(' ') || '';
-  // Clean and join all parts of first and last name to avoid spaces in username
-  const cleanFirstName = firstName.replace(/\s+/g, '_');
-  const cleanLastName = lastName.replace(/\s+/g, '_');
-  const baseUsername = [cleanFirstName, cleanLastName].filter(Boolean).join('_').toLowerCase() || `user_${firebaseUser.uid.slice(0, 8)}`;
-  const username = `@${baseUsername}`;
-  const insertResult = await query<UserDocument>(
-    `INSERT INTO users (auth_id, email, username, password_hash, role, first_name, last_name, profile_picture, is_active, is_verified)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
-     RETURNING id, auth_id, username, email, role, first_name, last_name, profile_picture, is_active, is_verified, created_at`,
-    [
-      firebaseUser.uid,
-      firebaseUser.email || null,
-      username,
-      'firebase_auth',
-      'user',
-      firstName,
-      lastName,
-      firebaseUser.photoURL || null,
-      true,
-      firebaseUser.emailVerified || false,
-    ]
-  );
-
-  if (!insertResult || insertResult.length === 0) {
-    throw new Error('Erreur création utilisateur');
+  const email = firebaseUser.email?.trim().toLowerCase() || null;
+  if (!email) {
+    throw new AccountConflictError("Une adresse e-mail est nécessaire pour créer un compte.");
   }
 
-  return insertResult[0];
+  // 2. E-mail déjà utilisé par un autre compte
+  const byEmail = await queryOne<UserDocument>(`SELECT ${USER_COLUMNS} FROM users WHERE lower(email) = $1`, [email]);
+  if (byEmail) {
+    if (!firebaseUser.emailVerified) {
+      throw new AccountConflictError(
+        "Cet e-mail est déjà associé à un compte KOKOWA TV. Connectez-vous avec ce compte ou utilisez une autre adresse.",
+      );
+    }
+    const relinked = await query<UserDocument>(
+      `UPDATE users SET auth_id = $1, is_active = true, last_login = CURRENT_TIMESTAMP WHERE id = $2 RETURNING ${USER_COLUMNS}`,
+      [firebaseUser.uid, byEmail.id!],
+    );
+    return relinked[0];
+  }
+
+  // 3. Nouveau compte
+  const nameParts = (firebaseUser.displayName || "").trim().split(/\s+/).filter(Boolean);
+  const firstName = firebaseUser.firstName?.trim() || nameParts[0] || "";
+  const lastName = firebaseUser.lastName?.trim() || nameParts.slice(1).join(" ") || "";
+  const wanted = firebaseUser.username || [firstName, lastName].filter(Boolean).join("_");
+
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const username = await availableUsername(wanted, firebaseUser.uid);
+    try {
+      const inserted = await query<UserDocument>(
+        `INSERT INTO users (auth_id, email, username, password_hash, role, first_name, last_name, profile_picture, is_active, is_verified)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+         RETURNING ${USER_COLUMNS}`,
+        [
+          firebaseUser.uid,
+          email,
+          username,
+          "firebase_auth",
+          "user",
+          firstName,
+          lastName,
+          firebaseUser.photoURL || null,
+          true,
+          firebaseUser.emailVerified || false,
+        ],
+      );
+      if (inserted?.[0]) return inserted[0];
+    } catch (error: any) {
+      // Course entre deux inscriptions sur le même nom : on réessaie avec un autre.
+      if (error?.code === "23505" && String(error?.constraint || error?.detail || "").includes("username")) continue;
+      throw error;
+    }
+  }
+  throw new Error("Erreur création utilisateur");
 }

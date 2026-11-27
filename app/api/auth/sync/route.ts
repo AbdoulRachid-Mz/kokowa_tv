@@ -1,7 +1,7 @@
 // app/api/auth/sync/route.ts
 import { NextRequest } from "next/server";
 import { apiHandler, ApiContext } from "@/lib/server/api-handler";
-import { getOrCreateUserFromFirebase } from "@/lib/server/auth-utils";
+import { AccountConflictError, getOrCreateUserFromFirebase } from "@/lib/server/auth-utils";
 import { cookies } from "next/headers";
 import { adminAuth } from "@/lib/firebase-admin";
 
@@ -54,17 +54,31 @@ export const POST = (request: NextRequest, context: ApiContext) =>
     context,
     async (req, ctx) => {
       const body = await request.json().catch(() => ({}));
-      const { displayName, photoURL } = body || {};
+      const { displayName, photoURL, username, firstName, lastName } = body || {};
 
       // Sécurité : l'UID et l'email proviennent obligatoirement du token Firebase vérifié
       const firebaseUser = ctx.firebaseUser!;
-      const dbUser = await getOrCreateUserFromFirebase({
-        uid: firebaseUser.uid,
-        email: firebaseUser.email,
-        displayName: displayName ?? firebaseUser.name,
-        photoURL: photoURL ?? firebaseUser.picture,
-        emailVerified: firebaseUser.email_verified ?? false,
-      });
+      let dbUser;
+      try {
+        dbUser = await getOrCreateUserFromFirebase({
+          uid: firebaseUser.uid,
+          email: firebaseUser.email,
+          displayName: displayName ?? firebaseUser.name,
+          photoURL: photoURL ?? firebaseUser.picture,
+          emailVerified: firebaseUser.email_verified ?? false,
+          username: typeof username === "string" ? username : undefined,
+          firstName: typeof firstName === "string" ? firstName : undefined,
+          lastName: typeof lastName === "string" ? lastName : undefined,
+        });
+      } catch (error) {
+        if (error instanceof AccountConflictError) {
+          return Response.json(
+            { success: false, error: { code: 409, message: error.message, timestamp: new Date().toISOString() } },
+            { status: 409 },
+          );
+        }
+        throw error;
+      }
 
       await refreshSessionCookie(request, firebaseUser.uid);
 
