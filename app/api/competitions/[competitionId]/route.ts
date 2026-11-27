@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getCompetitionById, updateCompetition, deleteCompetition } from '@/actions/competitions';
+import { getCompetitionById, getCompetitionIdBySlug, updateCompetition, deleteCompetition } from '@/actions/competitions';
 import { competitionSchema } from '@/validation/schemas';
 import z from 'zod';
 
@@ -12,7 +12,10 @@ interface RouteParams {
 export async function GET(request: NextRequest, { params }: RouteParams) {
   try {
     const {competitionId} = await params
-    const id = parseInt(competitionId);
+    // Numéro (« 20 ») ou slug (« competition-test », utilisé par les liens du site)
+    const id = /^\d+$/.test(competitionId)
+      ? parseInt(competitionId)
+      : (await getCompetitionIdBySlug(competitionId)) ?? NaN;
     
     if (isNaN(id)) {
       return NextResponse.json(
@@ -27,7 +30,7 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
     
     return NextResponse.json(competition);
   } catch (error) {
-    console.error(`API Error GET /api/competitions/${"params.id"}:`, error);
+    console.error("API Error GET /api/competitions/[competitionId]:", error);
     
     if (error instanceof Error && error.message === 'Compétition non trouvée') {
       return NextResponse.json(

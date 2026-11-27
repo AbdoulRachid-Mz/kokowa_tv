@@ -4,11 +4,12 @@ import CompetitionDetailPage from '@/components/pages/competitions/competition-d
 
 interface PageProps {
   params: Promise<{
-    competitionId: string
+    slug: string
   }>
 }
 
 export default async function CompetitionDetailRoute({ params }: PageProps) {
-    const {competitionId} = await params
-  return <CompetitionDetailPage competitionId={competitionId} />
+  // Le dossier s'appelle [slug] : la valeur est un slug ou un numéro de compétition
+  const { slug } = await params
+  return <CompetitionDetailPage competitionId={decodeURIComponent(slug)} />
 }

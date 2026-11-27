@@ -414,60 +414,36 @@ export async function deleteAdvertisement(id: number) {
 
 export async function getAdvertisementStats(): Promise<AdvertisementStats> {
   try {
+    // Totaux + répartition par position et par type de média, en une ligne.
     const sql = `
-      SELECT 
-        COUNT(*) as total_ads,
-        COUNT(*) FILTER (WHERE is_active = true) as active_ads,
-        SUM(click_count) as total_clicks,
-        SUM(impression_count) as total_impressions,
+      SELECT
+        COUNT(*) AS total_ads,
+        COUNT(*) FILTER (WHERE is_active = true) AS active_ads,
+        COALESCE(SUM(click_count), 0) AS total_clicks,
+        COALESCE(SUM(impression_count), 0) AS total_impressions,
         ROUND(
-          CASE 
-            WHEN SUM(impression_count) > 0 
-            THEN (SUM(click_count)::DECIMAL / SUM(impression_count) * 100)::DECIMAL
-            ELSE 0 
+          CASE WHEN SUM(impression_count) > 0
+            THEN SUM(click_count)::DECIMAL / SUM(impression_count) * 100
+            ELSE 0
           END, 2
-        ) as avg_ctr,
-        
-        -- Statistiques par position
-        JSON_OBJECT_AGG(
-          position,
-          JSON_BUILD_OBJECT(
-            'impressions', COALESCE(position_stats.impressions, 0),
-            'clicks', COALESCE(position_stats.clicks, 0)
-          )
-        ) FILTER (WHERE position_stats.position IS NOT NULL) as by_position,
-        
-        -- Statistiques par type de média
-        JSON_OBJECT_AGG(
-          media_type,
-          JSON_BUILD_OBJECT(
-            'impressions', COALESCE(media_stats.impressions, 0),
-            'clicks', COALESCE(media_stats.clicks, 0)
-          )
-        ) FILTER (WHERE media_stats.media_type IS NOT NULL) as by_media_type
-        
-      FROM advertisements a
-      CROSS JOIN LATERAL (
-        SELECT 
-          a.position,
-          SUM(impression_count) as impressions,
-          SUM(click_count) as clicks
-        FROM advertisements 
-        WHERE position = a.position
-        GROUP BY position
-      ) position_stats
-      CROSS JOIN LATERAL (
-        SELECT 
-          a.media_type,
-          SUM(impression_count) as impressions,
-          SUM(click_count) as clicks
-        FROM advertisements 
-        WHERE media_type = a.media_type
-        GROUP BY media_type
-      ) media_stats
-      GROUP BY position_stats.position, media_stats.media_type
+        ) AS avg_ctr,
+        (
+          SELECT JSON_OBJECT_AGG(position, JSON_BUILD_OBJECT('impressions', impressions, 'clicks', clicks))
+          FROM (
+            SELECT position, COALESCE(SUM(impression_count), 0) AS impressions, COALESCE(SUM(click_count), 0) AS clicks
+            FROM advertisements WHERE position IS NOT NULL GROUP BY position
+          ) p
+        ) AS by_position,
+        (
+          SELECT JSON_OBJECT_AGG(media_type, JSON_BUILD_OBJECT('impressions', impressions, 'clicks', clicks))
+          FROM (
+            SELECT media_type, COALESCE(SUM(impression_count), 0) AS impressions, COALESCE(SUM(click_count), 0) AS clicks
+            FROM advertisements WHERE media_type IS NOT NULL GROUP BY media_type
+          ) m
+        ) AS by_media_type
+      FROM advertisements
     `;
-    
+
     const result = await queryOne<any>(sql);
     
     return {

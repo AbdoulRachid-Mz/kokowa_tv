@@ -38,7 +38,7 @@ export default function CompetitionDetailPage({ competitionId }: CompetitionDeta
   const { isLargeScreen } = useScreenSize()
   const [activeTab, setActiveTab] = useState('editions')
   
-  const { data: competition, isLoading, error } = useCompetition("11")
+  const { data: competition, isLoading, error } = useCompetition(competitionId)
   const editions = competition?.editions || [];
   const editionsLoading = false
 //   const { editions, isLoading: editionsLoading } = useEditions({

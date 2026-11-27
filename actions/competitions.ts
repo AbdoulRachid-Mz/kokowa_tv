@@ -93,7 +93,13 @@ export async function getCompetitions(options: CompetitionFilters) {
             'id', ce2.id,
             'edition_number', ce2.edition_number,
             'year', ce2.year,
-            'status', ce2.status
+            -- competition_editions n'a pas de colonne status : on la déduit des dates
+            'status', CASE
+              WHEN ce2.start_date IS NOT NULL AND CURRENT_DATE < ce2.start_date THEN 'upcoming'
+              WHEN ce2.end_date IS NOT NULL AND CURRENT_DATE > ce2.end_date THEN 'completed'
+              WHEN ce2.start_date IS NOT NULL THEN 'ongoing'
+              ELSE 'upcoming'
+            END
           ))
           FROM competition_editions ce2
           WHERE ce2.competition_id = c.id
@@ -199,6 +205,12 @@ if (with_matches) {
   return { total, data };
 }
 
+
+/** Identifiant d'une compétition à partir de son slug (« competition-test »), ou null. */
+export async function getCompetitionIdBySlug(slug: string): Promise<number | null> {
+  const row = await queryOne<{ id: number }>('SELECT id FROM competitions WHERE slug = $1 LIMIT 1', [slug]);
+  return row?.id ?? null;
+}
 
 export async function getCompetitionById(id: number, options: { 
   with_relations?: boolean 
