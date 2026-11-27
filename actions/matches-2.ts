@@ -5,6 +5,8 @@ import { requireStaff } from "@/lib/server/action-guard";
 import { pool, query, queryOne } from '@/lib/db/neon-client';
 import { revalidatePath, cacheTag, revalidateTag, cacheLife } from 'next/cache';
 import { sendPushToTopic } from '@/lib/push';
+import { after } from 'next/server';
+import { notifyFighterCard } from '@/lib/server/match-push';
 import { Match } from '@/types/match';
 import { PoolClient } from 'pg';
 import { MatchUpdate, updateMatchAndRecompute } from '@/lib/services/match-update.service';
@@ -584,6 +586,14 @@ export async function addFighterCard(
     card: result,
     fighterId
   });
+
+  // Notification du carton, envoyée après la réponse (after garde la fonction
+  // active sur Vercel jusqu'à la fin de l'envoi).
+  after(() =>
+    notifyFighterCard(matchId, fighterId, cardType, minuteGiven).catch((error) =>
+      console.error('❌ Notification du carton non envoyée :', error),
+    ),
+  );
 
   revalidatePath(`/ad/sub-groups/*/matches/${matchId}`);
   revalidateTag("matches", {});

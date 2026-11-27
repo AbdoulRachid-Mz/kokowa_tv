@@ -267,7 +267,9 @@ export function useMatchController({
       status: "live",
       start_time2: new Date().toISOString(),
     });
-  }, [match, timer, persist]);
+
+    notifyMatch(matchId, `Reprise du combat entre ${match.fighter1?.first_name} ${match.fighter1?.last_name} et ${match.fighter2?.first_name} ${match.fighter2?.last_name}.`, "Combat repris");
+  }, [match, timer, persist, matchId]);
 
   const completeMatch = useCallback(
     (winnerId: number, loserId?: number) => {
