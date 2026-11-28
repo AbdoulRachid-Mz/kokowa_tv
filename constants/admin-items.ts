@@ -19,7 +19,7 @@ import {
   Layers,
   Activity,
   Bell,
-  Radio,
+  Radio, Flag
 } from "lucide-react";
 
 // export const menuItems = [
@@ -213,6 +213,7 @@ export const contentItems = [
 
 export const communicationItems = [
   { title: "Messages", url: "/ad/messages", icon: MessageSquare, description: "Messagerie et commentaires" },
+  { title: "Signalements", url: "/ad/messages/reports", icon: Flag, description: "Commentaires signalés depuis l'app" },
   { title: "Notifications", url: "/ad/notifications", icon: Bell, description: "Alertes et notifications" },
   { title: "Publicités", url: "/ad/advertisements", icon: Bell, description: "Gestion des publicités" },
 ]

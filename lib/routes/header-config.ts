@@ -3,7 +3,7 @@ import {
   BarChart3, Globe, Users, Award, Repeat, Shield, Trophy, Calendar,
   Activity, Swords, Newspaper, FileImage, Video, MessageSquare, Bell,
   Database, Settings, UserCog, Home, Trophy as TrophyIcon, Swords as SwordsIcon,
-  MapPin, CalendarDays, Film, FileText, HelpCircle, Info, Mail
+  MapPin, CalendarDays, Film, FileText, HelpCircle, Info, Mail, Flag
 } from "lucide-react";
 
 // Configuration des menus de navigation groupés
@@ -120,6 +120,7 @@ export const adminMenuGroups: HeaderMenuGroup[] = [
     title: "Communication",
     items: [
       { title: "Messages", url: "/ad/messages", icon: MessageSquare, description: "Messagerie et commentaires", requiresAdmin: true },
+      { title: "Signalements", url: "/ad/messages/reports", icon: Flag, description: "Commentaires signalés depuis l'app", requiresAdmin: true },
       { title: "Notifications", url: "/ad/notifications", icon: Bell, description: "Alertes et notifications", requiresAdmin: true },
     ]
   },
@@ -181,6 +182,7 @@ export const getRouteIcon = (path: string) => {
     '/ad/media': FileImage,
     '/ad/videos': Video,
     '/ad/messages': MessageSquare,
+    '/ad/messages/reports': Flag,
     '/ad/notifications': Bell,
     '/ad/database': Database,
     '/ad/settings': Settings,

@@ -1,6 +1,6 @@
 // @/actions/messages.ts
 'use server';
-import { requireUser } from "@/lib/server/action-guard";
+import { ActionAuthError, STAFF_ROLES, requireUser } from "@/lib/server/action-guard";
 
 import { query, queryOne } from '@/lib/db/neon-client';
 import { messageSchema } from '@/validation/schemas';
@@ -396,11 +396,20 @@ export async function updateMessage(id: number, formData: FormData) {
 }
 
 export async function deleteMessage(id: number) {
-  await requireUser(); // accès contrôlé côté serveur
+  const user = await requireUser(); // accès contrôlé côté serveur
   try {
     const existing = await getMessageById(id, { with_relations: false });
     if (!existing) {
       throw new Error('Message non trouvé');
+    }
+
+    // Seuls l'auteur du message et l'équipe peuvent le supprimer
+    // (avant : n'importe quel utilisateur connecté pouvait supprimer n'importe quel message).
+    const role = String(user.role || '').trim().toLowerCase();
+    const isStaff = (STAFF_ROLES as readonly string[]).includes(role);
+    const isAuthor = user.user_id != null && Number((existing as any).author_id) === Number(user.user_id);
+    if (!isStaff && !isAuthor) {
+      throw new ActionAuthError("Vous ne pouvez supprimer que vos propres messages.");
     }
 
     // Pour les messages avec des réponses, on marque comme supprimé au lieu de supprimer
@@ -424,6 +433,7 @@ export async function deleteMessage(id: number) {
       message: 'Message supprimé avec succès'
     };
   } catch (error) {
+    if (error instanceof ActionAuthError) throw error;
     console.error('Error in deleteMessage:', error);
     throw new Error('Erreur lors de la suppression du message');
   }
