@@ -1,7 +1,7 @@
 // app/api/mobile/app-settings/route.ts
 import { NextRequest } from "next/server";
 import { getPublicAppSettings } from "@/actions/app-settings";
-import { publicHandler } from "@/lib/api-handler";
+import { publicHandler } from "@/lib/server/api-handler";
 
 export const GET = publicHandler(
   async (_request: NextRequest) => {
@@ -16,6 +16,7 @@ export const GET = publicHandler(
         testMessage: map.test_message ?? "",
         latestAppVersion: map.latest_app_version ?? "1.0.0",
         isUnderMaintenance: map.is_under_maintenance ?? false,
+        maintenanceMessage: map.maintenance_message ?? "",
         isUpdateRequired: map.is_update_required ?? false,
         testMode: map.test_mode ?? false,
         sendMatchPush: map.send_match_push ?? true,
