@@ -1,6 +1,6 @@
 import { NextRequest } from 'next/server';
 import { getMobileFighterById } from '@/actions/mobile/fighters';
-import { publicHandler, ApiContext } from '@/lib/api-handler';
+import { publicHandler, ApiContext } from '@/lib/server/api-handler';
 import { getUserIdFromAuthId } from '@/actions/users';
 
 export const GET = publicHandler(async (request: NextRequest, context: ApiContext) => {
@@ -32,4 +32,4 @@ export const GET = publicHandler(async (request: NextRequest, context: ApiContex
   }
 
   return Response.json(result);
-}, ['GET']);
+}, { allowedMethods: ['GET'] });

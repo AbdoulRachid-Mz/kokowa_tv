@@ -8,8 +8,7 @@
 
 import { getCurrentUser, type CurrentUser } from "@/lib/auth";
 
-/** Rôles de l'équipe autorisés dans l'administration (mêmes que le layout /ad).
- *  Le rôle "admin" est explicitement inclus et dispose d'un accès complet. */
+/** Rôles de l'équipe autorisés dans l'administration (mêmes que le layout /ad). */
 export const STAFF_ROLES = ["admin", "editor", "moderator", "fighter_manager"] as const;
 
 export class ActionAuthError extends Error {
@@ -19,6 +18,11 @@ export class ActionAuthError extends Error {
   }
 }
 
+/** Rôle normalisé (la base peut contenir « Admin », « admin  »…). */
+function normalizedRole(user: CurrentUser | null): string {
+  return String(user?.role ?? "").trim().toLowerCase();
+}
+
 /** Exige un utilisateur connecté (n'importe quel rôle). */
 export async function requireUser(): Promise<CurrentUser> {
   const user = await getCurrentUser();
@@ -26,15 +30,14 @@ export async function requireUser(): Promise<CurrentUser> {
   return user;
 }
 
-/** Exige un membre de l'équipe (admin, éditeur, modérateur, gestionnaire de lutteurs).
- *  Le rôle administrateur dispose d'un accès complet à toutes les opérations. */
+/** Exige un membre de l'équipe (admin, éditeur, modérateur, gestionnaire de lutteurs). */
 export async function requireStaff(): Promise<CurrentUser> {
   const user = await getCurrentUser();
   if (!user) {
+    // Pas de cookie de session valide : il suffit de recharger la page (ou de se reconnecter)
     throw new ActionAuthError("Session expirée : rechargez la page ou reconnectez-vous.");
   }
-  const role = String(user.role || "").trim().toLowerCase();
-  if (!STAFF_ROLES.map((r) => r.toLowerCase()).includes(role)) {
+  if (!(STAFF_ROLES as readonly string[]).includes(normalizedRole(user))) {
     throw new ActionAuthError("Accès refusé : réservé à l'équipe Kokowa TV.");
   }
   return user;
@@ -43,7 +46,10 @@ export async function requireStaff(): Promise<CurrentUser> {
 /** Exige un administrateur. */
 export async function requireAdmin(): Promise<CurrentUser> {
   const user = await getCurrentUser();
-  if (!user || (user.role || "").toLowerCase().trim() !== "admin") {
+  if (!user) {
+    throw new ActionAuthError("Session expirée : rechargez la page ou reconnectez-vous.");
+  }
+  if (normalizedRole(user) !== "admin") {
     throw new ActionAuthError("Accès refusé : privilèges administrateur requis.");
   }
   return user;

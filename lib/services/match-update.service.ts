@@ -1,7 +1,7 @@
 // lib/services/match-update.service.ts - Version améliorée
 
+import { sendMatchPush } from "@/actions/matches";
 import { after } from "next/server";
-import { sendPushToCategory } from "@/lib/push";
 import { pool, query } from "../db/neon-client";
 import type { PoolClient } from "pg";
 import { emitMatchEvent } from "@/actions/realtime";
@@ -13,7 +13,6 @@ import {
 import { dlog } from "./match-update.debug";
 import { RealtimeLiveMatchInfo } from "@/types/realtime";
 import { syncMatchOfficialAchievements } from "@/actions/achievements";
-import { isMatchPushEnabled } from "@/actions/app-settings";
 
 export interface MatchUpdate {
   sub_group_id?: number;
@@ -167,7 +166,7 @@ class MatchStateCalculator {
     match: any,
     fighterRegionMap: Map<number, number>,
   ) {
-    // Combat nul
+    // Match nul
     if (match.match_result === "draw") {
       state.sub_group.nulls += 1;
 
@@ -501,6 +500,9 @@ export async function updateMatchAndRecompute(
     dlog(`BEGIN matchId=${matchId}`);
     await client.query("SET lock_timeout = '5s'");
     await client.query("SET statement_timeout = '30s'");
+    // Si la fonction serverless est interrompue au milieu de la transaction,
+    // PostgreSQL la coupe au bout de 15 s : le verrou global des démarrages
+    // ne reste pas bloqué indéfiniment (sinon plus aucun combat ne démarre).
     await client.query("SET idle_in_transaction_session_timeout = '15s'");
     await client.query("BEGIN");
     transactionStarted = true;
@@ -691,11 +693,8 @@ export async function updateMatchAndRecompute(
       );
     }
 
-    // IMPORTANT (Vercel) : une promesse lancée sans être attendue est gelée dès
-    // que la réponse est renvoyée à l'admin ; elle ne repart qu'à la requête
-    // suivante. C'est ce qui retardait les notifications et la synchro temps
-    // réel. after() garde la fonction active jusqu'à la fin de ces tâches, sans
-    // ralentir la réponse.
+    // Vercel gèle une promesse non attendue dès que la réponse est partie :
+    // after() garde la fonction active jusqu'à la fin de la synchro temps réel.
     after(async () => {
       const results = await Promise.allSettled(postCommitTasks);
       results.forEach((result) => {
@@ -705,7 +704,6 @@ export async function updateMatchAndRecompute(
       });
     });
 
-    const oldStatus = oldMatch.status;
     return updatedMatch;
   } catch (error) {
     if (transactionStarted && !transactionCommitted) {

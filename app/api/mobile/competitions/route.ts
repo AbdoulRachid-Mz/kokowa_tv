@@ -1,7 +1,7 @@
 import { NextRequest } from 'next/server';
 
 import { getMobileCompetitions } from '@/actions/mobile/competitions';
-import { publicHandler } from '@/lib/api-handler';
+import { publicHandler } from '@/lib/server/api-handler';
 
 export const GET = publicHandler(async (request: NextRequest) => {
   const { searchParams } = new URL(request.url);

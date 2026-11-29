@@ -32,6 +32,7 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
 
 # vercel
 .vercel
@@ -60,3 +61,6 @@ database/*firebase-adminsdk*.json
 # Clés de compte de service Firebase
 *firebase-adminsdk*.json
 *-service-account*.json
+
+# Paquet de corrections envoyé à part (décompressé localement)
+/corrections_kokowa_admin/

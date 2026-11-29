@@ -43,12 +43,3 @@ export async function GET(request: NextRequest) {
 //     const formData = await request.formData();
 //     const result = await createAppSetting(formData);
     
-//     return NextResponse.json(result);
-//   } catch (error: any) {
-//     console.error('API Error POST /api/app-settings:', error);
-//     return NextResponse.json(
-//       { error: error.message || 'Erreur lors de la création du paramètre' },
-//       { status: 500 }
-//     );
-//   }
-// }

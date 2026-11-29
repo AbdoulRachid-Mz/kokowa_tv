@@ -1,0 +1,61 @@
+{
+ "success": true,
+ "data": {
+  "fighters": [
+   {
+    "id": 103,
+    "firstName": "Roufay",
+    "lastName": "Goga",
+    "nickname": "",
+    "birthDate": "1993-07-21T00:00:00.000Z",
+    "birthPlace": "Zinder",
+    "regionId": 6,
+    "height": "1.90",
+    "weight": "96.00",
+    "profileImage": "https://cloudinary.com/kokowa/fighters/profile4.jpg",
+    "debutYear": 2011,
+    "isActive": true,
+    "isChampion": false,
+    "regionName": "Zinder",
+    "regionFlagImage": "https://res.cloudinary.com/dwgbrbcf7/image/upload/zinder_ebghq6.png",
+    "likes": "0"
+   },
+   {
+    "id": 100,
+    "firstName": "Magagi",
+    "lastName": "Houdou",
+    "nickname": "",
+    "birthDate": "1992-07-21T00:00:00.000Z",
+    "birthPlace": "Zinder",
+    "regionId": 6,
+    "height": "1.88",
+    "weight": "94.00",
+    "profileImage": "https://cloudinary.com/kokowa/fighters/profile3.jpg",
+    "debutYear": 2010,
+    "isActive": true,
+    "isChampion": false,
+    "regionName": "Zinder",
+    "regionFlagImage": "https://res.cloudinary.com/dwgbrbcf7/image/upload/zinder_ebghq6.png",
+    "likes": "0"
+   }
+  ],
+  "count": 2,
+  "total": 125,
+  "stats": {
+   "total": 117,
+   "actifs": 117,
+   "champions": 0,
+   "ageMoyen": "0.0"
+  },
+  "pagination": {
+   "page": 1,
+   "limit": 2,
+   "total": 125,
+   "totalPages": 63,
+   "hasNext": true,
+   "hasPrev": false
+  },
+  "timestamp": "2026-11-25T17:48:29.478Z"
+ },
+ "message": "Lutteurs récupérés avec succès"
+}

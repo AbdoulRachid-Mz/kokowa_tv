@@ -1,0 +1,40 @@
+{
+ "success": true,
+ "data": {
+  "regions": [
+   {
+    "id": 7,
+    "name": "Agadez",
+    "code": "AGA",
+    "description": "Région d'Agadez",
+    "flagImage": "https://res.cloudinary.com/dwgbrbcf7/image/upload/agadez_alkmdc.png"
+   },
+   {
+    "id": 8,
+    "name": "Diffa",
+    "code": "DIF",
+    "description": "Région de Diffa.",
+    "flagImage": "https://res.cloudinary.com/dwgbrbcf7/image/upload/diffa_znkgh2.png"
+   },
+   {
+    "id": 2,
+    "name": "Dosso",
+    "code": "DOS",
+    "description": "Région de Dosso",
+    "flagImage": "https://res.cloudinary.com/dwgbrbcf7/image/upload/dosso_ukhato.png"
+   }
+  ],
+  "count": 8,
+  "total": 8,
+  "pagination": {
+   "page": 1,
+   "limit": 20,
+   "total": 8,
+   "totalPages": 1,
+   "hasNext": false,
+   "hasPrev": false
+  },
+  "timestamp": "2026-11-25T17:48:34.222Z"
+ },
+ "message": "Régions récupérées avec succès"
+}

@@ -1,0 +1,136 @@
+{
+ "success": true,
+ "data": {
+  "edition": {
+   "id": 29,
+   "theme": "Nouveaux-reglements",
+   "year": 2026,
+   "startDate": "2026-10-20T00:00:00.000Z",
+   "endDate": "2026-10-25T00:00:00.000Z",
+   "isActive": true,
+   "competitionName": "Nouvelle competition",
+   "competitionId": 19,
+   "totalRegions": "8",
+   "totalFighters": "27",
+   "totalUnbeatenFighters": "19"
+  },
+  "regions": [
+   {
+    "regionId": 1,
+    "regionName": "Niamey",
+    "regionCode": "NIM",
+    "flagImage": "https://res.cloudinary.com/dwgbrbcf7/image/upload/niamey_bsl5ms.png",
+    "isEliminated": false,
+    "stats": {
+     "totalFighters": 6,
+     "championFighters": 0,
+     "unbeatenFighters": 5,
+     "totalWins": 4,
+     "totalLosses": 1,
+     "winRate": 80,
+     "totalDraws": 0
+    },
+    "unbeatenRatio": 83.3,
+    "rank": 1
+   },
+   {
+    "regionId": 5,
+    "regionName": "Maradi",
+    "regionCode": "MAR",
+    "flagImage": "https://res.cloudinary.com/dwgbrbcf7/image/upload/maradi_rog0hu.png",
+    "isEliminated": false,
+    "stats": {
+     "totalFighters": 3,
+     "championFighters": 0,
+     "unbeatenFighters": 3,
+     "totalWins": 1,
+     "totalLosses": 0,
+     "winRate": 100,
+     "totalDraws": 0
+    },
+    "unbeatenRatio": 100,
+    "rank": 2
+   },
+   {
+    "regionId": 3,
+    "regionName": "Tahoua",
+    "regionCode": "TAH",
+    "flagImage": "https://res.cloudinary.com/dwgbrbcf7/image/upload/tahoua_ae74kx.png",
+    "isEliminated": false,
+    "stats": {
+     "totalFighters": 3,
+     "championFighters": 0,
+     "unbeatenFighters": 3,
+     "totalWins": 1,
+     "totalLosses": 0,
+     "winRate": 100,
+     "totalDraws": 0
+    },
+    "unbeatenRatio": 100,
+    "rank": 3
+   }
+  ],
+  "fighters": [
+   {
+    "fighterId": 78,
+    "firstName": "Ousman",
+    "lastName": "Hassan",
+    "nickname": "",
+    "profileImage": "https://res.cloudinary.com/dwgbrbcf7/image/upload/v1770124333/karim_idrissa_io5apq.jpg",
+    "regionId": 4,
+    "regionName": "Tillabéri",
+    "isChampion": false,
+    "totalMatches": 1,
+    "wins": 1,
+    "losses": 0,
+    "draws": 0,
+    "yellowCards": 0,
+    "redCards": 0,
+    "winRate": 100
+   },
+   {
+    "fighterId": 68,
+    "firstName": "Tsahirou Zabeirou",
+    "lastName": "Kalgo",
+    "nickname": "",
+    "profileImage": "https://cloudinary.com/kokowa/fighters/profile3.jpg",
+    "regionId": 3,
+    "regionName": "Tahoua",
+    "isChampion": false,
+    "totalMatches": 1,
+    "wins": 1,
+    "losses": 0,
+    "draws": 0,
+    "yellowCards": 1,
+    "redCards": 0,
+    "winRate": 100
+   },
+   {
+    "fighterId": 52,
+    "firstName": "Zayanou",
+    "lastName": "Sala",
+    "nickname": "",
+    "profileImage": "https://cloudinary.com/kokowa/fighters/profile5.jpg",
+    "regionId": 1,
+    "regionName": "Niamey",
+    "isChampion": false,
+    "totalMatches": 1,
+    "wins": 1,
+    "losses": 0,
+    "draws": 0,
+    "yellowCards": 2,
+    "redCards": 0,
+    "winRate": 100
+   }
+  ],
+  "summary": {
+   "totalRegions": "8",
+   "totalFighters": "27",
+   "totalUnbeatenFighters": "19",
+   "eliminatedRegions": 0,
+   "activeRegions": 8
+  },
+  "timestamp": "2026-11-25T17:48:24.484Z"
+ },
+ "message": "Données de l'édition récupérées avec succès"
+}

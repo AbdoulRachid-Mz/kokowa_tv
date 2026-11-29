@@ -1,8 +1,16 @@
 {
-  "regions": ["iad1"],
+  "regions": [
+    "iad1"
+  ],
   "functions": {
     "app/api/**/*.ts": {
       "maxDuration": 30
     }
-  }
+  },
+  "crons": [
+    {
+      "path": "/api/cron/realtime-reconcile",
+      "schedule": "0 4 * * *"
+    }
+  ]
 }

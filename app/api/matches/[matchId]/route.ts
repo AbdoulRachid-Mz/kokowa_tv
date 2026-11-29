@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getMatchById, updateMatch, deleteMatch } from '@/actions/matches';
+import { getMatchById, updateMatchFromApi, deleteMatch } from '@/actions/matches';
 
 export async function GET(
   request: NextRequest,
@@ -75,7 +75,7 @@ export async function PUT(
     }
 
     const body = await request.json();
-    const result = await updateMatch(id, body);
+    const result = await updateMatchFromApi(id, body);
 
     return NextResponse.json(result);
 

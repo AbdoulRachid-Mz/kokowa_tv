@@ -99,28 +99,6 @@ export default function PhasesPage() {
         { value: "phase_type", label: "Type" },
       ],
     },
-    // {
-    //   key: 'phase_type',
-    //   label: 'Type de Phase',
-    //   options: [
-    //     { value: 'all', label: 'Tous' },
-    //     { value: 'qualification', label: 'Qualification' },
-    //     { value: 'group', label: 'Groupe' },
-    //     { value: 'knockout', label: 'Élimination directe' },
-    //     { value: 'quarterfinal', label: 'Quart de finale' },
-    //     { value: 'semifinal', label: 'Demi-finale' },
-    //     { value: 'final', label: 'Finale' },
-    //   ],
-    // },
-    // {
-    //   key: 'is_completed',
-    //   label: 'Statut',
-    //   options: [
-    //     { value: 'all', label: 'Tous' },
-    //     { value: 'true', label: 'Terminé' },
-    //     { value: 'false', label: 'En cours' },
-    //   ],
-    // },
   ];
 
   return (

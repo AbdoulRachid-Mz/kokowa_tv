@@ -5,14 +5,6 @@ import { Suspense } from "react";
 import { PageSkeleton } from "@/components/ui/page-skeleton";
 import FighterForm from "@/components/lutteurs/figther-form";
 
-// async function getRegion(id: string): Promise<Region | undefined> {
-//   try {
-//     const region = await getRegionById(parseInt(id, 10));
-//     return region;
-//   } catch {
-//     return undefined;
-//   }
-// }
 
 export default async function CreateFighterPage() {
 

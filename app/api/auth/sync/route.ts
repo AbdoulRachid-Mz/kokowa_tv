@@ -1,12 +1,52 @@
 // app/api/auth/sync/route.ts
 import { NextRequest } from "next/server";
-import { cookies } from "next/headers";
 import { apiHandler, ApiContext } from "@/lib/server/api-handler";
 import { getOrCreateUserFromFirebase } from "@/lib/server/auth-utils";
+import { cookies } from "next/headers";
 import { adminAuth } from "@/lib/firebase-admin";
 
-const FIVE_DAYS_MS = 5 * 24 * 60 * 60 * 1000;
-const FIVE_DAYS_SEC = 5 * 24 * 60 * 60;
+const SESSION_COOKIE = "firebase_session";
+const SESSION_MS = 5 * 24 * 60 * 60 * 1000; // 5 jours (maximum Firebase : 14)
+
+/**
+ * Garde le cookie de session web à jour.
+ *
+ * L'interface admin vérifie le rôle avec le jeton Firebase du navigateur, mais
+ * les Server Actions (requireStaff…) ne voient que ce cookie. Il n'était créé
+ * qu'à la connexion par formulaire et expirait au bout de 5 jours, alors que la
+ * session Firebase du navigateur dure : un admin voyait l'interface mais toutes
+ * ses actions étaient refusées. On le (re)crée ici à chaque chargement si besoin.
+ */
+async function refreshSessionCookie(request: NextRequest, uid: string) {
+  if (!adminAuth) return;
+  const cookieStore = await cookies();
+  const existing = cookieStore.get(SESSION_COOKIE)?.value;
+  if (existing) {
+    try {
+      const decoded = await adminAuth.verifySessionCookie(existing, false);
+      // Encore valable plus d'un jour pour le même utilisateur : rien à faire
+      if (decoded.uid === uid && decoded.exp * 1000 - Date.now() > 24 * 3600 * 1000) {
+        return;
+      }
+    } catch {
+      // cookie expiré ou invalide : on le remplace
+    }
+  }
+  const idToken = request.headers.get("authorization")?.replace(/^Bearer\s+/i, "").trim();
+  if (!idToken) return;
+  try {
+    const sessionCookie = await adminAuth.createSessionCookie(idToken, { expiresIn: SESSION_MS });
+    cookieStore.set(SESSION_COOKIE, sessionCookie, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      path: "/",
+      maxAge: SESSION_MS / 1000,
+    });
+  } catch (error) {
+    console.error("Renouvellement du cookie de session impossible :", error);
+  }
+}
 
 export const POST = (request: NextRequest, context: ApiContext) =>
   apiHandler(
@@ -26,51 +66,7 @@ export const POST = (request: NextRequest, context: ApiContext) =>
         emailVerified: firebaseUser.email_verified ?? false,
       });
 
-      // Rafraîchissement du cookie de session Firebase pour les Server Actions
-      try {
-        const cookieStore = await cookies();
-        const existing = cookieStore.get("firebase_session")?.value;
-        let needsRefresh = true;
-        // 'adminAuth' is possibly 'null'. We need to check if it's not null.
-        if (!adminAuth) {
-          throw new Error("Firebase Admin Auth non initialisé");
-        }
-        
-        if (existing && adminAuth.verifySessionCookie !== undefined) {
-          try {
-            const decoded = await adminAuth.verifySessionCookie(existing, false);
-            const expiresAt = (decoded as any).exp ? (decoded as any).exp * 1000 : 0;
-            const sameUid = decoded.uid === firebaseUser.uid;
-            const moreThan24h = expiresAt - Date.now() > 24 * 60 * 60 * 1000;
-            if (sameUid && moreThan24h) {
-              needsRefresh = false;
-            }
-          } catch {
-            needsRefresh = true;
-          }
-        }
-
-        if (needsRefresh) {
-          // Récupérer l'ID token depuis l'en-tête Authorization (Bearer)
-          const authHeader = request.headers.get("authorization") || "";
-          const bearer = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : "";
-          const idToken = bearer || (request.headers.get("x-firebase-token") ?? "");
-          if (idToken) {
-            const sessionCookie = await adminAuth.createSessionCookie(idToken, {
-              expiresIn: FIVE_DAYS_MS,
-            });
-            cookieStore.set("firebase_session", sessionCookie, {
-              httpOnly: true,
-              secure: process.env.NODE_ENV === "production",
-              sameSite: "lax",
-              path: "/",
-              maxAge: FIVE_DAYS_SEC,
-            });
-          }
-        }
-      } catch (err) {
-        console.error("Erreur rafraîchissement cookie firebase_session:", err);
-      }
+      await refreshSessionCookie(request, firebaseUser.uid);
 
       return Response.json({
         success: true,

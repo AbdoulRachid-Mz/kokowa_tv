@@ -1,6 +1,6 @@
 import { NextRequest } from 'next/server';
 import { getMobileRegions } from '@/actions/mobile/regions';
-import { publicHandler } from '@/lib/api-handler';
+import { publicHandler } from '@/lib/server/api-handler';
 
 export const GET = publicHandler(
   async (request: NextRequest) => {

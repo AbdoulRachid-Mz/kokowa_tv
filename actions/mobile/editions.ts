@@ -4,6 +4,7 @@ import { query } from "@/lib/db/neon-client";
 import { formatDateTime, formatDuration } from "@/utils/duration";
 import { getCardsForMatches } from "@/utils/match-utils";
 import { getEditionLiveStream } from "@/actions/live-stream";
+import { CURRENT_EDITION_SQL, editionTimeline } from "@/lib/editions/current";
 
 export async function getMobileEditionById(editionId: number) {
   try {
@@ -44,6 +45,12 @@ export async function getMobileEditionById(editionId: number) {
           liveUrl: liveStream?.liveUrl ?? null,
           liveTitle: liveStream?.liveTitle ?? null,
           liveStartedAt: liveStream?.liveStartedAt ?? null,
+          // live / ongoing / upcoming / finished : bandeau d'état de l'accueil
+          currentStatus: editionTimeline(
+            editionInfo.startDate,
+            editionInfo.endDate,
+            Boolean(liveMatch),
+          ),
         },
       },
       message: "Édition récupérée avec succès",
@@ -63,30 +70,9 @@ export async function getMobileEditionById(editionId: number) {
 
 export async function getMobileLatestEdition() {
   try {
-    // Récupérer la dernière édition active avec les nouveaux champs
-    const latestEditionSql = `
-      SELECT 
-        ce.id,
-        ce.edition_number as "editionNumber",
-        ce.year,
-        ce.theme,
-        ce.start_date as "startDate",
-        ce.end_date as "endDate",
-        ce.is_active as "isActive",
-        c.name as "competitionName",
-        r.name as "regionName",
-        r.stadium_name as "stadiumName",
-        -- Statistiques des participants
-        (SELECT COUNT(*) FROM edition_fighters ef WHERE ef.edition_id = ce.id AND ef.is_champion = TRUE) as "championCount",
-        (SELECT COUNT(*) FROM edition_fighters ef WHERE ef.edition_id = ce.id AND ef.is_eliminated = TRUE) as "eliminatedFightersCount",
-        (SELECT COUNT(*) FROM edition_regions er WHERE er.edition_id = ce.id AND er.is_eliminated = TRUE) as "eliminatedRegionsCount"
-      FROM competition_editions ce
-      JOIN competitions c ON ce.competition_id = c.id
-      LEFT JOIN regions r ON ce.region_id = r.id
-      WHERE ce.is_active = TRUE
-      ORDER BY ce.created_at DESC
-      LIMIT 1
-    `;
+    // Édition à afficher à l'accueil : celle en cours (combat en direct, puis
+    // dates du jour, puis la prochaine, puis la dernière terminée)
+    const latestEditionSql = CURRENT_EDITION_SQL;
 
     const latestResult = await query(latestEditionSql);
 

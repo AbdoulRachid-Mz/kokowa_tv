@@ -1,7 +1,7 @@
 // app/api/mobile/achievements/route.ts
 import { NextRequest } from 'next/server';
 import { getMobileAchievements } from '@/actions/mobile/achievements';
-import { publicHandler } from '@/lib/api-handler';
+import { publicHandler } from '@/lib/server/api-handler';
 
 export const GET = publicHandler(
   async (request: NextRequest) => {

@@ -1,6 +1,6 @@
 //api/regions/[regionId]/matches
 import { NextRequest } from "next/server";
-import { publicHandler, ApiContext } from "@/lib/api-handler";
+import { publicHandler, ApiContext } from '@/lib/server/api-handler';
 import { getRegionMatches } from "@/actions/mobile/regions";
 
 export const GET = publicHandler(
@@ -46,5 +46,5 @@ export const GET = publicHandler(
 
     return Response.json({ ...result });
   },
-  ["GET"],
+  { allowedMethods: ["GET"] },
 );

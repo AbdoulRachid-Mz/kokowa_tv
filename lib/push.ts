@@ -16,12 +16,69 @@ export type PushCategory = 'live' | 'results' | 'news' | 'transfers';
  */
 const PREFS_MARKER_TOPIC = 'prefs_v2';
 
+/** Tous les sujets FCM utilisés (l'app s'y abonne selon les choix de l'utilisateur). */
+export const PUSH_TOPICS = {
+  global: 'global',
+  prefsMarker: PREFS_MARKER_TOPIC,
+  live: 'live',
+  results: 'results',
+  news: 'news',
+  transfers: 'transfers',
+} as const;
+
+/**
+ * Ce qu'ouvre une notification dans l'app. Les données envoyées ont toujours la
+ * forme { type, id, route, category } ; route = écran de l'app à ouvrir.
+ * Les anciennes clés (matchId, editionId, url) restent pour les versions déjà
+ * installées de l'app.
+ */
+export type PushTarget =
+  | { type: 'match'; matchId: number }
+  | { type: 'live'; editionId: number; url: string }
+  | { type: 'edition'; editionId: number }
+  | { type: 'article'; articleId: number }
+  | { type: 'transfer'; transferId: number };
+
+export function pushData(target: PushTarget): Record<string, string> {
+  switch (target.type) {
+    case 'match':
+      return { type: 'match', id: String(target.matchId), route: `match/${target.matchId}`, matchId: String(target.matchId) };
+    case 'live':
+      return {
+        type: 'live',
+        id: String(target.editionId),
+        route: `edition/${target.editionId}/live`,
+        editionId: String(target.editionId),
+        url: target.url,
+      };
+    case 'edition':
+      return { type: 'edition', id: String(target.editionId), route: `edition/${target.editionId}`, editionId: String(target.editionId) };
+    case 'article':
+      return { type: 'article', id: String(target.articleId), route: `article/${target.articleId}` };
+    case 'transfer':
+      return { type: 'transfer', id: String(target.transferId), route: 'transfers' };
+  }
+}
+
+/**
+ * PUSH_DISABLED=true (dans .env) coupe tout envoi de notification : à utiliser en
+ * local quand le site est branché sur la base et le Firebase de production, pour
+ * qu'un essai (démarrer un combat, lancer un direct) ne prévienne pas tous les
+ * utilisateurs. Les envois sont alors seulement journalisés.
+ */
+function pushDisabled(what: string): boolean {
+  if (process.env.PUSH_DISABLED !== 'true') return false;
+  console.info(`🔕 Notification non envoyée (PUSH_DISABLED) : ${what}`);
+  return true;
+}
+
 export async function sendPushNotification(
   fcmToken: string,
   title: string,
   body: string,
   data: Record<string, string> = {}
 ) {
+  if (pushDisabled(`appareil : ${title}`)) return { success: true, skipped: true };
   try {
     const message = {
       token: fcmToken,
@@ -62,6 +119,7 @@ export async function sendPushToTopic(
   body: string,
   data: Record<string, string> = {}
 ) {
+  if (pushDisabled(`sujet ${topic} : ${title}`)) return { success: true, skipped: true };
   try {
     // Nettoyer le topic (pas de caractères spéciaux)
     const cleanTopic = topic.replace(/[^a-zA-Z0-9-_.]/g, '_');
@@ -120,8 +178,10 @@ export async function sendPushToCategory(
   category: PushCategory,
   title: string,
   body: string,
-  data: Record<string, string> = {}
+  target: PushTarget,
 ) {
+  if (pushDisabled(`catégorie ${category} : ${title}`)) return { success: true, skipped: true };
+  const data = pushData(target);
   const condition =
     `'${category}' in topics || ('global' in topics && !('${PREFS_MARKER_TOPIC}' in topics))`;
   try {
@@ -135,9 +195,10 @@ export async function sendPushToCategory(
       },
       apns: { payload: { aps: { sound: 'default' } } },
     });
+    console.log(`📤 Push ${category} envoyée`, { type: data.type, id: data.id, response });
     return { success: true, response };
   } catch (error) {
-    console.error(`❌ Erreur push catégorie ${category}:`, error);
+    console.error(`❌ Erreur push catégorie ${category}:`, { type: data.type, id: data.id, error });
     return { success: false, error };
   }
 }

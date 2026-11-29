@@ -1,6 +1,6 @@
 import { NextRequest } from 'next/server';
 import { getMobileLatestEdition } from '@/actions/mobile/editions';
-import { publicHandler } from '@/lib/api-handler';
+import { publicHandler } from '@/lib/server/api-handler';
 
 export const GET = publicHandler(async (request: NextRequest) => {
   const result = await getMobileLatestEdition();

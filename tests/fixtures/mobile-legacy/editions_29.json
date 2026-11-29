@@ -1,0 +1,677 @@
+{
+ "success": true,
+ "data": {
+  "edition": {
+   "id": 29,
+   "editionNumber": 1,
+   "year": 2026,
+   "theme": "Nouveaux-reglements",
+   "regionName": "Tahoua",
+   "startDate": "2026-10-20T00:00:00.000Z",
+   "endDate": "2026-10-25T00:00:00.000Z",
+   "competition": {
+    "id": 19,
+    "name": "Nouvelle competition"
+   },
+   "winner": null,
+   "phases": [
+    {
+     "id": 39,
+     "name": "tour 1",
+     "phaseOrder": 1,
+     "phaseType": "knockout",
+     "isActive": true,
+     "startDate": "2026-10-20T00:00:00.000Z",
+     "endDate": "2026-10-21T00:00:00.000Z",
+     "isCompleted": false,
+     "groups": [
+      {
+       "id": 53,
+       "name": "tour 1",
+       "groupOrder": 1,
+       "isActive": true,
+       "date": "2026-10-20T00:00:00.000Z",
+       "isCompleted": true,
+       "subGroups": [
+        {
+         "id": 154,
+         "name": "Diffa vs Niamey",
+         "subGroupOrder": 1,
+         "period": "matin",
+         "scoreRegion1": 0,
+         "scoreRegion2": 1,
+         "nulls": 0,
+         "status": "completed",
+         "region1Id": 8,
+         "region2Id": 1,
+         "region1Name": "Diffa",
+         "region2Name": "Niamey",
+         "region1FlagImage": "https://res.cloudinary.com/dwgbrbcf7/image/upload/diffa_znkgh2.png",
+         "region2FlagImage": "https://res.cloudinary.com/dwgbrbcf7/image/upload/niamey_bsl5ms.png",
+         "beltRegion1Color": null,
+         "beltRegion2Color": null,
+         "isCompleted": true,
+         "isActive": true,
+         "matches": [
+          {
+           "id": 421,
+           "matchNumber": 1,
+           "status": "completed",
+           "startTime": "2026-11-14T13:30:53.496Z",
+           "totalDuration": "04:24:37",
+           "videoUrl": null,
+           "breakCount": 14,
+           "notes": null,
+           "fighters": {
+            "fighter1": {
+             "id": 120,
+             "firstName": "Moutari",
+             "lastName": "Miko",
+             "nickname": "",
+             "profileImage": "https://cloudinary.com/kokowa/fighters/profile4.jpg",
+             "regionName": "Diffa",
+             "initialState": "not_eliminated"
+            },
+            "fighter2": {
+             "id": 52,
+             "firstName": "Zayanou",
+             "lastName": "Sala",
+             "nickname": "",
+             "profileImage": "https://cloudinary.com/kokowa/fighters/profile5.jpg",
+             "regionName": "Niamey",
+             "initialState": "not_eliminated"
+            }
+           },
+           "result": {
+            "winnerId": 52,
+            "loserId": 120
+           },
+           "allCards": [
+            {
+             "fighterId": 120,
+             "minuteGiven": "231:03"
+            },
+            {
+             "fighterId": 52,
+             "minuteGiven": "231:15"
+            },
+            {
+             "fighterId": 52,
+             "minuteGiven": "234:49"
+            }
+           ]
+          }
+         ],
+         "scores": {
+          "region1": 0,
+          "region2": 1,
+          "nulls": 0
+         },
+         "matchStatus": "completed"
+        },
+        {
+         "id": 155,
+         "name": "Dosso vs Diffa",
+         "subGroupOrder": 2,
+         "period": "matin",
+         "scoreRegion1": 0,
+         "scoreRegion2": 1,
+         "nulls": 0,
+         "status": "completed",
+         "region1Id": 2,
+         "region2Id": 8,
+         "region1Name": "Dosso",
+         "region2Name": "Diffa",
+         "region1FlagImage": "https://res.cloudinary.com/dwgbrbcf7/image/upload/dosso_ukhato.png",
+         "region2FlagImage": "https://res.cloudinary.com/dwgbrbcf7/image/upload/diffa_znkgh2.png",
+         "beltRegion1Color": null,
+         "beltRegion2Color": null,
+         "isCompleted": true,
+         "isActive": true,
+         "matches": [
+          {
+           "id": 422,
+           "matchNumber": 2,
+           "status": "completed",
+           "startTime": "2026-11-14T14:01:41.596Z",
+           "totalDuration": "04:19:25",
+           "videoUrl": "https://www.youtube.com/live/Uoh44gxLW7s?si=42LneS_zbJYAJIVi",
+           "breakCount": 6,
+           "notes": null,
+           "fighters": {
+            "fighter1": {
+             "id": 57,
+             "firstName": "Ali",
+             "lastName": "Seyni",
+             "nickname": "",
+             "profileImage": "https://cloudinary.com/kokowa/fighters/profile3.jpg",
+             "regionName": "Dosso",
+             "initialState": "not_eliminated"
+            },
+            "fighter2": {
+             "id": 121,
+             "firstName": "Mansour",
+             "lastName": "Issa",
+             "nickname": "",
+             "profileImage": "https://cloudinary.com/kokowa/fighters/profile1.jpg",
+             "regionName": "Diffa",
+             "initialState": "not_eliminated"
+            }
+           },
+           "result": {
+            "winnerId": 121,
+            "loserId": 57
+           },
+           "allCards": [
+            {
+             "fighterId": 121,
+             "minuteGiven": "183:41"
+            },
+            {
+             "fighterId": 57,
+             "minuteGiven": "245:52"
+            },
+            {
+             "fighterId": 121,
+             "minuteGiven": "247:57"
+            }
+           ]
+          }
+         ],
+         "scores": {
+          "region1": 0,
+          "region2": 1,
+          "nulls": 0
+         },
+         "matchStatus": "completed"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": 41,
+     "name": "PHASE 1",
+     "phaseOrder": 2,
+     "phaseType": "knockout",
+     "isActive": true,
+     "startDate": "2026-11-05T00:00:00.000Z",
+     "endDate": "2026-11-12T00:00:00.000Z",
+     "isCompleted": false,
+     "groups": [
+      {
+       "id": 60,
+       "name": "Tour 2",
+       "groupOrder": 1,
+       "isActive": true,
+       "date": null,
+       "isCompleted": false,
+       "subGroups": [
+        {
+         "id": 185,
+         "name": "Agadez vs Niamey",
+         "subGroupOrder": 1,
+         "period": "matin",
+         "scoreRegion1": 0,
+         "scoreRegion2": 1,
+         "nulls": 0,
+         "status": "completed",
+         "region1Id": 7,
+         "region2Id": 1,
+         "region1Name": "Agadez",
+         "region2Name": "Niamey",
+         "region1FlagImage": "https://res.cloudinary.com/dwgbrbcf7/image/upload/agadez_alkmdc.png",
+         "region2FlagImage": "https://res.cloudinary.com/dwgbrbcf7/image/upload/niamey_bsl5ms.png",
+         "beltRegion1Color": null,
+         "beltRegion2Color": null,
+         "isCompleted": true,
+         "isActive": true,
+         "matches": [
+          {
+           "id": 454,
+           "matchNumber": 1,
+           "status": "completed",
+           "startTime": "2026-11-14T14:27:44.297Z",
+           "totalDuration": "00:00:46",
+           "videoUrl": null,
+           "breakCount": 1,
+           "notes": null,
+           "fighters": {
+            "fighter1": {
+             "id": 108,
+             "firstName": "Hassan",
+             "lastName": "Adamou",
+             "nickname": "",
+             "profileImage": "https://cloudinary.com/kokowa/fighters/profile5.jpg",
+             "regionName": "Agadez",
+             "initialState": "not_eliminated"
+            },
+            "fighter2": {
+             "id": 47,
+             "firstName": "Abdoul Rachid",
+             "lastName": "Aminou",
+             "nickname": "",
+             "profileImage": "https://cloudinary.com/kokowa/fighters/profile2.jpg",
+             "regionName": "Niamey",
+             "initialState": "not_eliminated"
+            }
+           },
+           "result": {
+            "winnerId": 47,
+            "loserId": 108
+           },
+           "allCards": []
+          }
+         ],
+         "scores": {
+          "region1": 0,
+          "region2": 1,
+          "nulls": 0
+         },
+         "matchStatus": "completed"
+        },
+        {
+         "id": 186,
+         "name": "Maradi vs Tillabéri",
+         "subGroupOrder": 2,
+         "period": "matin",
+         "scoreRegion1": 1,
+         "scoreRegion2": 0,
+         "nulls": 0,
+         "status": "completed",
+         "region1Id": 5,
+         "region2Id": 4,
+         "region1Name": "Maradi",
+         "region2Name": "Tillabéri",
+         "region1FlagImage": "https://res.cloudinary.com/dwgbrbcf7/image/upload/maradi_rog0hu.png",
+         "region2FlagImage": "https://res.cloudinary.com/dwgbrbcf7/image/upload/tillab%C3%A9ri_noad3j.png",
+         "beltRegion1Color": null,
+         "beltRegion2Color": null,
+         "isCompleted": true,
+         "isActive": true,
+         "matches": [
+          {
+           "id": 455,
+           "matchNumber": 2,
+           "status": "completed",
+           "startTime": "2026-11-14T14:30:08.688Z",
+           "totalDuration": "00:01:22",
+           "videoUrl": null,
+           "breakCount": 1,
+           "notes": null,
+           "fighters": {
+            "fighter1": {
+             "id": 84,
+             "firstName": "Aybo",
+             "lastName": "Hassan",
+             "nickname": "",
+             "profileImage": "https://cloudinary.com/kokowa/fighters/profile5.jpg",
+             "regionName": "Maradi",
+             "initialState": "not_eliminated"
+            },
+            "fighter2": {
+             "id": 76,
+             "firstName": "Mawane",
+             "lastName": "Maman Bello",
+             "nickname": "",
+             "profileImage": "https://res.cloudinary.com/dwgbrbcf7/image/upload/v1770124332/ibrahim_yacouba_wojqcl.jpg",
+             "regionName": "Tillabéri",
+             "initialState": "not_eliminated"
+            }
+           },
+           "result": {
+            "winnerId": 84,
+            "loserId": 76
+           },
+           "allCards": [
+            {
+             "fighterId": 76,
+             "minuteGiven": "00:16"
+            }
+           ]
+          }
+         ],
+         "scores": {
+          "region1": 1,
+          "region2": 0,
+          "nulls": 0
+         },
+         "matchStatus": "completed"
+        },
+        {
+         "id": 187,
+         "name": "Niamey vs Tillabéri",
+         "subGroupOrder": 3,
+         "period": "matin",
+         "scoreRegion1": 0,
+         "scoreRegion2": 1,
+         "nulls": 0,
+         "status": "completed",
+         "region1Id": 1,
+         "region2Id": 4,
+         "region1Name": "Niamey",
+         "region2Name": "Tillabéri",
+         "region1FlagImage": "https://res.cloudinary.com/dwgbrbcf7/image/upload/niamey_bsl5ms.png",
+         "region2FlagImage": "https://res.cloudinary.com/dwgbrbcf7/image/upload/tillab%C3%A9ri_noad3j.png",
+         "beltRegion1Color": null,
+         "beltRegion2Color": null,
+         "isCompleted": true,
+         "isActive": true,
+         "matches": [
+          {
+           "id": 456,
+           "matchNumber": 3,
+           "status": "completed",
+           "startTime": "2026-11-23T19:34:06.053Z",
+           "totalDuration": "00:07:01",
+           "videoUrl": null,
+           "breakCount": 2,
+           "notes": null,
+           "fighters": {
+            "fighter1": {
+             "id": 45,
+             "firstName": "Hafissou",
+             "lastName": "Ayouba",
+             "nickname": "",
+             "profileImage": "https://cloudinary.com/kokowa/fighters/profile3.jpg",
+             "regionName": "Niamey",
+             "initialState": "not_eliminated"
+            },
+            "fighter2": {
+             "id": 78,
+             "firstName": "Ousman",
+             "lastName": "Hassan",
+             "nickname": "",
+             "profileImage": "https://res.cloudinary.com/dwgbrbcf7/image/upload/v1770124333/karim_idrissa_io5apq.jpg",
+             "regionName": "Tillabéri",
+             "initialState": "not_eliminated"
+            }
+           },
+           "result": {
+            "winnerId": 78,
+            "loserId": 45
+           },
+           "allCards": [
+            {
+             "fighterId": 45,
+             "minuteGiven": "03:19"
+            },
+            {
+             "fighterId": 45,
+             "minuteGiven": "03:27"
+            }
+           ]
+          }
+         ],
+         "scores": {
+          "region1": 0,
+          "region2": 1,
+          "nulls": 0
+         },
+         "matchStatus": "completed"
+        }
+       ]
+      },
+      {
+       "id": 61,
+       "name": "Tour 3",
+       "groupOrder": 2,
+       "isActive": true,
+       "date": null,
+       "isCompleted": true,
+       "subGroups": [
+        {
+         "id": 189,
+         "name": "Tahoua vs Dosso",
+         "subGroupOrder": 1,
+         "period": "matin",
+         "scoreRegion1": 1,
+         "scoreRegion2": 0,
+         "nulls": 0,
+         "status": "completed",
+         "region1Id": 3,
+         "region2Id": 2,
+         "region1Name": "Tahoua",
+         "region2Name": "Dosso",
+         "region1FlagImage": "https://res.cloudinary.com/dwgbrbcf7/image/upload/tahoua_ae74kx.png",
+         "region2FlagImage": "https://res.cloudinary.com/dwgbrbcf7/image/upload/dosso_ukhato.png",
+         "beltRegion1Color": null,
+         "beltRegion2Color": null,
+         "isCompleted": true,
+         "isActive": true,
+         "matches": [
+          {
+           "id": 458,
+           "matchNumber": 1,
+           "status": "completed",
+           "startTime": "2026-11-14T16:03:21.434Z",
+           "totalDuration": "02:02:05",
+           "videoUrl": null,
+           "breakCount": 2,
+           "notes": null,
+           "fighters": {
+            "fighter1": {
+             "id": 68,
+             "firstName": "Tsahirou Zabeirou",
+             "lastName": "Kalgo",
+             "nickname": "",
+             "profileImage": "https://cloudinary.com/kokowa/fighters/profile3.jpg",
+             "regionName": "Tahoua",
+             "initialState": "not_eliminated"
+            },
+            "fighter2": {
+             "id": 55,
+             "firstName": "Abana",
+             "lastName": "Issoufou",
+             "nickname": "",
+             "profileImage": "https://cloudinary.com/kokowa/fighters/profile2.jpg",
+             "regionName": "Dosso",
+             "initialState": "not_eliminated"
+            }
+           },
+           "result": {
+            "winnerId": 68,
+            "loserId": 55
+           },
+           "allCards": [
+            {
+             "fighterId": 55,
+             "minuteGiven": "120:25"
+            },
+            {
+             "fighterId": 68,
+             "minuteGiven": "121:31"
+            }
+           ]
+          }
+         ],
+         "scores": {
+          "region1": 1,
+          "region2": 0,
+          "nulls": 0
+         },
+         "matchStatus": "completed"
+        },
+        {
+         "id": 190,
+         "name": "Zinder vs Niamey",
+         "subGroupOrder": 2,
+         "period": "matin",
+         "scoreRegion1": 0,
+         "scoreRegion2": 1,
+         "nulls": 0,
+         "status": "completed",
+         "region1Id": 6,
+         "region2Id": 1,
+         "region1Name": "Zinder",
+         "region2Name": "Niamey",
+         "region1FlagImage": "https://res.cloudinary.com/dwgbrbcf7/image/upload/zinder_ebghq6.png",
+         "region2FlagImage": "https://res.cloudinary.com/dwgbrbcf7/image/upload/niamey_bsl5ms.png",
+         "beltRegion1Color": null,
+         "beltRegion2Color": null,
+         "isCompleted": true,
+         "isActive": true,
+         "matches": [
+          {
+           "id": 459,
+           "matchNumber": 2,
+           "status": "completed",
+           "startTime": "2026-11-14T16:05:23.361Z",
+           "totalDuration": "00:03:29",
+           "videoUrl": null,
+           "breakCount": 0,
+           "notes": null,
+           "fighters": {
+            "fighter1": {
+             "id": 100,
+             "firstName": "Magagi",
+             "lastName": "Houdou",
+             "nickname": "",
+             "profileImage": "https://cloudinary.com/kokowa/fighters/profile3.jpg",
+             "regionName": "Zinder",
+             "initialState": "not_eliminated"
+            },
+            "fighter2": {
+             "id": 51,
+             "firstName": "Nazifi",
+             "lastName": "Ibrahim",
+             "nickname": "",
+             "profileImage": "https://cloudinary.com/kokowa/fighters/profile3.jpg",
+             "regionName": "Niamey",
+             "initialState": "not_eliminated"
+            }
+           },
+           "result": {
+            "winnerId": 51,
+            "loserId": 100
+           },
+           "allCards": []
+          }
+         ],
+         "scores": {
+          "region1": 0,
+          "region2": 1,
+          "nulls": 0
+         },
+         "matchStatus": "completed"
+        },
+        {
+         "id": 191,
+         "name": "Diffa vs Niamey",
+         "subGroupOrder": 3,
+         "period": "matin",
+         "scoreRegion1": 0,
+         "scoreRegion2": 1,
+         "nulls": 0,
+         "status": "completed",
+         "region1Id": 8,
+         "region2Id": 1,
+         "region1Name": "Diffa",
+         "region2Name": "Niamey",
+         "region1FlagImage": "https://res.cloudinary.com/dwgbrbcf7/image/upload/diffa_znkgh2.png",
+         "region2FlagImage": "https://res.cloudinary.com/dwgbrbcf7/image/upload/niamey_bsl5ms.png",
+         "beltRegion1Color": null,
+         "beltRegion2Color": null,
+         "isCompleted": true,
+         "isActive": true,
+         "matches": [
+          {
+           "id": 460,
+           "matchNumber": 3,
+           "status": "completed",
+           "startTime": "2026-11-25T16:56:06.326Z",
+           "totalDuration": "00:06:35",
+           "videoUrl": null,
+           "breakCount": 8,
+           "notes": null,
+           "fighters": {
+            "fighter1": {
+             "id": 121,
+             "firstName": "Mansour",
+             "lastName": "Issa",
+             "nickname": "",
+             "profileImage": "https://cloudinary.com/kokowa/fighters/profile1.jpg",
+             "regionName": "Diffa",
+             "initialState": "not_eliminated"
+            },
+            "fighter2": {
+             "id": 44,
+             "firstName": "Sabbo",
+             "lastName": "Abdoulaye",
+             "nickname": "",
+             "profileImage": "https://cloudinary.com/kokowa/fighters/profile2.jpg",
+             "regionName": "Niamey",
+             "initialState": "not_eliminated"
+            }
+           },
+           "result": {
+            "winnerId": 44,
+            "loserId": 121
+           },
+           "allCards": [
+            {
+             "fighterId": 44,
+             "minuteGiven": "03:33"
+            }
+           ]
+          }
+         ],
+         "scores": {
+          "region1": 0,
+          "region2": 1,
+          "nulls": 0
+         },
+         "matchStatus": "completed"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "liveMatch": {
+    "id": 457,
+    "matchNumber": 4,
+    "status": "round_break",
+    "startTime": "2026-11-25T16:43:49.583Z",
+    "totalDuration": "02:02:04",
+    "breakCount": 3,
+    "audienceCount": null,
+    "videoUrl": null,
+    "notes": null,
+    "subGroupId": 188,
+    "fighters": {
+     "fighter1": {
+      "id": 91,
+      "firstName": "Lawali",
+      "lastName": "Moussa",
+      "nickname": "",
+      "profileImage": "https://res.cloudinary.com/dwgbrbcf7/image/upload/v1770124333/issa_souley_lbqfpr.jpg",
+      "regionName": "Maradi",
+      "regionFlagImage": "https://res.cloudinary.com/dwgbrbcf7/image/upload/maradi_rog0hu.png",
+      "initialState": null
+     },
+     "fighter2": {
+      "id": 98,
+      "firstName": "Kabirou",
+      "lastName": "Gali",
+      "nickname": "",
+      "profileImage": "https://cloudinary.com/kokowa/fighters/profile5.jpg",
+      "regionName": "Zinder",
+      "regionFlagImage": "https://res.cloudinary.com/dwgbrbcf7/image/upload/zinder_ebghq6.png",
+      "initialState": null
+     }
+    },
+    "editionId": 29,
+    "result": {
+     "winnerId": null,
+     "loserId": null
+    },
+    "allCards": []
+   },
+   "liveUrl": null,
+   "liveTitle": null,
+   "liveStartedAt": null
+  }
+ },
+ "message": "Édition récupérée avec succès"
+}

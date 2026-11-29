@@ -1,0 +1,41 @@
+{
+ "success": true,
+ "data": {
+  "articles": [
+   {
+    "id": 2,
+    "title": "Kokowa TV au cœur de l'arène",
+    "type": "analyse",
+    "excerpt": "Analyse de la première journée de la Coupe du Ministre de la Jeunesse, des Sports et de la Culture.",
+    "featuredImage": "https://res.cloudinary.com/dwgbrbcf7/image/upload/v1783781015/742267081_1346243361045462_3117305368153429768_n_y2euss.jpg",
+    "viewCount": 936,
+    "shareCount": 15,
+    "publishedAt": "2024-02-20T12:00:00.000Z",
+    "authorName": "editor1",
+    "likes": "2"
+   },
+   {
+    "id": 1,
+    "title": "La relève est bien là !",
+    "type": "news",
+    "excerpt": "Le premier enseignement de cette première journée de la Coupe du Ministre de la Jeunesse, des Sports et de la Culture est sans appel : la nouvelle génération a répondu présente.",
+    "featuredImage": "https://res.cloudinary.com/dwgbrbcf7/image/upload/v1783780414/746472247_2537246210056454_2830388059683408259_n_hquvbv.jpg\n",
+    "viewCount": 1601,
+    "shareCount": 23,
+    "publishedAt": "2024-02-15T10:00:00.000Z",
+    "authorName": "editor1",
+    "likes": "3"
+   }
+  ],
+  "pagination": {
+   "page": 1,
+   "limit": 2,
+   "total": 2,
+   "totalPages": 1,
+   "hasNext": false,
+   "hasPrev": false
+  },
+  "timestamp": "2026-11-25T17:48:44.914Z"
+ },
+ "message": "Articles récupérés avec succès"
+}

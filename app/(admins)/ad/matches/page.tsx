@@ -138,8 +138,13 @@ export default function MatchesPage() {
         }}
         onAdd={() => {}}
         onViewModeChange={setViewMode}
-        renderCard={(match) => (
-          <MatchCard item={match} onView={(m: any) => router.push(`/ad/matches/${m.id}`)} />
+        renderCard={(match, viewMode) => (
+          <MatchCard
+            item={match}
+            viewMode={viewMode}
+            // Clic sur la carte -> page de détail / pilotage du combat
+            onView={(m) => router.push(`/ad/matches/${m.id}`)}
+          />
         )}
         availableFilters={availableFilters}
       />

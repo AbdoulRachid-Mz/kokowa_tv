@@ -1,0 +1,76 @@
+{
+ "success": true,
+ "data": {
+  "competitions": [
+   {
+    "id": 19,
+    "name": "Nouvelle competition",
+    "description": "Créez une nouvelle compétition sans édition automatique",
+    "status": "upcoming",
+    "featuredImage": null,
+    "totalEditions": "1",
+    "editions": [
+     {
+      "id": 29,
+      "editionNumber": 1,
+      "year": 2026,
+      "theme": "Nouveaux-reglements",
+      "regionName": "Tahoua",
+      "startDate": "2026-10-20T00:00:00.000Z",
+      "endDate": "2026-10-25T00:00:00.000Z",
+      "winnerFirstName": null,
+      "winnerLastName": null,
+      "winnerNickname": null
+     }
+    ]
+   },
+   {
+    "id": 18,
+    "name": "Coupe du Ministre",
+    "description": null,
+    "status": "upcoming",
+    "featuredImage": null,
+    "totalEditions": "1",
+    "editions": [
+     {
+      "id": 28,
+      "editionNumber": 1,
+      "year": 2026,
+      "theme": null,
+      "regionName": "Tahoua",
+      "startDate": "2026-07-10T00:00:00.000Z",
+      "endDate": "2026-07-12T00:00:00.000Z",
+      "winnerFirstName": null,
+      "winnerLastName": null,
+      "winnerNickname": null
+     }
+    ]
+   },
+   {
+    "id": 17,
+    "name": "Competition de Test",
+    "description": "Identifiant unique pour l'URL. Laissé vide pour génération automatique.",
+    "status": "upcoming",
+    "featuredImage": null,
+    "totalEditions": "1",
+    "editions": [
+     {
+      "id": 26,
+      "editionNumber": 1,
+      "year": 2027,
+      "theme": "Edition du teste",
+      "regionName": "Tahoua",
+      "startDate": "2026-05-25T00:00:00.000Z",
+      "endDate": "2026-05-30T00:00:00.000Z",
+      "winnerFirstName": null,
+      "winnerLastName": null,
+      "winnerNickname": null
+     }
+    ]
+   }
+  ],
+  "count": 6,
+  "timestamp": "2026-11-25T17:48:40.288Z"
+ },
+ "message": "Compétitions récupérées avec succès"
+}

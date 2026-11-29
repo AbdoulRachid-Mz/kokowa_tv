@@ -660,21 +660,3 @@ export async function getPhasesByEdition(editionId: number) {
 //       }
 
 //       await client.query('COMMIT');
-
-//       revalidatePath('/editions');
-//       revalidatePath('/phases');
-//       return { 
-//         success: true, 
-//         message: 'Ordre des phases mis à jour avec succès' 
-//       };
-//     } catch (error) {
-//       await client.query('ROLLBACK');
-//       throw error;
-//     } finally {
-//       client.release();
-//     }
-//   } catch (error) {
-//     console.error('Error in updatePhaseOrder:', error);
-//     throw new Error('Erreur lors de la mise à jour de l\'ordre des phases');
-//   }
-// }

@@ -1,0 +1,41 @@
+{
+ "success": true,
+ "data": [
+  {
+   "id": 4,
+   "setting_key": "is_under_maintenance",
+   "setting_value": "false",
+   "setting_type": "boolean",
+   "category": "system",
+   "description": "Application en maintenance",
+   "is_public": true,
+   "is_editable": true,
+   "created_at": "2026-11-25T17:18:57.123Z",
+   "updated_at": "2026-11-25T17:18:57.123Z"
+  },
+  {
+   "id": 7,
+   "setting_key": "is_update_required",
+   "setting_value": "false",
+   "setting_type": "boolean",
+   "category": "system",
+   "description": "Mise a jour obligatoire",
+   "is_public": true,
+   "is_editable": true,
+   "created_at": "2026-11-25T17:18:57.123Z",
+   "updated_at": "2026-11-25T17:18:57.123Z"
+  },
+  {
+   "id": 6,
+   "setting_key": "latest_app_version",
+   "setting_value": "1.0.0",
+   "setting_type": "string",
+   "category": "general",
+   "description": "Derniere version disponible",
+   "is_public": true,
+   "is_editable": true,
+   "created_at": "2026-11-25T17:18:57.123Z",
+   "updated_at": "2026-11-25T17:18:57.123Z"
+  }
+ ]
+}

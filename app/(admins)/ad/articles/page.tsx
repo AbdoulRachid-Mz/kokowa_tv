@@ -133,26 +133,6 @@ export default function ArticlesPage() {
 
   // Filtres disponibles pour les articles
   const availableFilters = [
-    // {
-    //   key: "status",
-    //   label: "Statut",
-    //   options: [
-    //     { value: "all", label: "Tous" },
-    //     { value: "published", label: "Publiés" },
-    //     { value: "draft", label: "Brouillons" },
-    //     { value: "archived", label: "Archivés" },
-    //   ],
-    // },
-    // {
-    //   key: "language",
-    //   label: "Langue",
-    //   options: [
-    //     { value: "all", label: "Toutes" },
-    //     { value: "fr", label: "Français" },
-    //     { value: "ha", label: "Hausa" },
-    //     { value: "en", label: "Anglais" },
-    //   ],
-    // },
     {
       key: "sort",
       label: "Trier par",

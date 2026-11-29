@@ -1,7 +1,7 @@
 // app/api/mobile/matches/[matchId]/route.ts
 import { NextRequest } from 'next/server';
 import { getMobileMatchById } from '@/actions/mobile/matches';
-import { publicHandler, ApiContext } from '@/lib/api-handler';
+import { publicHandler, ApiContext } from '@/lib/server/api-handler';
 
 export const GET = publicHandler(async (request: NextRequest, context: ApiContext) => {
   const { matchId } = await context.params!;
@@ -27,4 +27,4 @@ export const GET = publicHandler(async (request: NextRequest, context: ApiContex
   }
 
   return Response.json(result);
-}, ['GET']);
+}, { allowedMethods: ['GET'] });

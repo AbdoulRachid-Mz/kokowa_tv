@@ -1,0 +1,98 @@
+{
+ "success": true,
+ "data": {
+  "subGroup": {
+   "id": 188,
+   "name": "Maradi vs Zinder",
+   "period": "matin",
+   "status": "ongoing",
+   "videoUrl": null,
+   "region1Id": 5,
+   "region2Id": 6,
+   "region1Name": "Maradi",
+   "region1FlagImage": "https://res.cloudinary.com/dwgbrbcf7/image/upload/maradi_rog0hu.png",
+   "region2Name": "Zinder",
+   "region2FlagImage": "https://res.cloudinary.com/dwgbrbcf7/image/upload/zinder_ebghq6.png",
+   "isCompleted": false,
+   "isActive": true,
+   "scores": {
+    "region1": null,
+    "region2": null,
+    "nulls": null
+   },
+   "belts": {
+    "region1": null,
+    "region2": null
+   },
+   "referee": null
+  },
+  "liveMatch": {
+   "id": 457,
+   "matchNumber": 4,
+   "status": "round_break",
+   "startTime": "2026-11-25T16:43:49.583Z",
+   "totalDuration": "02:02:04",
+   "videoUrl": null,
+   "breakCount": 3,
+   "notes": null,
+   "subGroupId": 188,
+   "editionId": 29,
+   "fighters": {
+    "fighter1": {
+     "id": 91,
+     "firstName": "Lawali",
+     "lastName": "Moussa",
+     "nickname": "",
+     "profileImage": "https://res.cloudinary.com/dwgbrbcf7/image/upload/v1770124333/issa_souley_lbqfpr.jpg",
+     "regionName": "Maradi",
+     "initialState": "not_eliminated",
+     "falls": 0,
+     "isInRace": null,
+     "totalMatches": 0,
+     "winRatio": 0
+    },
+    "fighter2": {
+     "id": 98,
+     "firstName": "Kabirou",
+     "lastName": "Gali",
+     "nickname": "",
+     "profileImage": "https://cloudinary.com/kokowa/fighters/profile5.jpg",
+     "regionName": "Zinder",
+     "initialState": "not_eliminated",
+     "falls": 0,
+     "isInRace": null,
+     "totalMatches": 0,
+     "winRatio": 0
+    }
+   },
+   "result": {
+    "winnerId": null,
+    "loserId": null
+   },
+   "allCards": []
+  },
+  "matches": {
+   "all": []
+  },
+  "pagination": {
+   "page": 1,
+   "limit": 20,
+   "total": 0,
+   "totalPages": 0,
+   "hasNext": false,
+   "hasPrev": false
+  },
+  "summary": {
+   "total": 1,
+   "live": 0,
+   "round_break": 1,
+   "scheduled": 0,
+   "completed": 0,
+   "cancelled": 0,
+   "postponed": 0,
+   "reclamation": 0
+  },
+  "timestamp": "2026-11-25T17:48:26.191Z"
+ },
+ "message": "Matchs du sous-groupe récupérés avec succès"
+}

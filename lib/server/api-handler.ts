@@ -72,7 +72,7 @@ function getRateLimiter(config?: {
 const BASE_CORS_HEADERS = {
   "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, PATCH, OPTIONS",
   "Access-Control-Allow-Headers":
-    "Content-Type, Authorization, X-App-Id, X-Requested-With, X-Request-Id",
+    "Content-Type, Authorization, X-App-Id, X-App-Version, X-Requested-With, X-Request-Id, If-None-Match",
   "Access-Control-Max-Age": "86400",
   "Access-Control-Allow-Credentials": "true",
   // Headers de sécurité supplémentaires
@@ -120,7 +120,18 @@ export interface ApiContext {
   user?: any;
   firebaseUser?: AuthUser;
   appId?: string;
+  /** Identifiant de la requête (renvoyé dans X-Request-Id et dans les erreurs v1). */
+  requestId?: string;
+  /** Version de l'app mobile (en-tête X-App-Version), si fournie. */
+  appVersion?: string;
 }
+
+/**
+ * Format des erreurs :
+ * - "legacy" : { success: false, error: { code: <statut>, message, timestamp } } (API historique)
+ * - "v1"     : { error: { code: "<CODE_TEXTE>", message, requestId } } (API mobile /v1)
+ */
+export type ErrorFormat = "legacy" | "v1";
 
 export interface ApiHandlerOptions {
   requireAuth?: boolean;
@@ -137,6 +148,8 @@ export interface ApiHandlerOptions {
    * Ne jamais l'utiliser pour une réponse contenant des données utilisateur.
    */
   cacheControl?: string;
+  /** Format des réponses d'erreur produites par le gestionnaire (défaut : legacy). */
+  errorFormat?: ErrorFormat;
 }
 
 export async function apiHandler(
@@ -158,7 +171,12 @@ export async function apiHandler(
       rateLimit,
       skipAppIdValidation = false,
       cacheControl,
+      errorFormat = "legacy",
     } = options;
+    context.requestId = requestId;
+    context.appVersion = request.headers.get("x-app-version") || undefined;
+    const sendError = (status: number, message: string, headers: Record<string, string>) =>
+      buildErrorResponse(errorFormat, status, message, headers, requestId);
 
     // Construire les headers CORS dynamiquement
     const corsOrigin = getCorsOrigin(request);
@@ -256,22 +274,10 @@ export async function apiHandler(
       recordStage("rateLimit", performance.now() - tRateLimitStart);
 
       if (!rateLimitResult.success) {
-        const response = NextResponse.json(
-          {
-            success: false,
-            error: {
-              code: rateLimitResult.statusCode,
-              message: rateLimitResult.message,
-              timestamp: new Date().toISOString(),
-            },
-          },
-          {
-            status: rateLimitResult.statusCode,
-            headers: {
-              ...corsHeaders,
-              ...rateLimitResult.headers,
-            },
-          },
+        const response = sendError(
+          rateLimitResult.statusCode ?? 429,
+          rateLimitResult.message ?? "Trop de requêtes",
+          { ...corsHeaders, ...rateLimitResult.headers },
         );
         logPerf(perf, response.status);
         return response;
@@ -436,26 +442,37 @@ export async function apiHandler(
   });
 }
 
+/** Code texte stable associé à un statut HTTP (format v1). */
+export function errorCodeForStatus(status: number): string {
+  switch (status) {
+    case 400: return "BAD_REQUEST";
+    case 401: return "UNAUTHORIZED";
+    case 403: return "FORBIDDEN";
+    case 404: return "NOT_FOUND";
+    case 405: return "METHOD_NOT_ALLOWED";
+    case 409: return "CONFLICT";
+    case 422: return "VALIDATION_ERROR";
+    case 429: return "RATE_LIMITED";
+    default: return status >= 500 ? "INTERNAL" : "ERROR";
+  }
+}
+
 // Helper pour envoyer des erreurs formatées
-function sendError(
+function buildErrorResponse(
+  format: ErrorFormat,
   status: number,
   message: string,
   headers: Record<string, string>,
+  requestId: string,
 ): NextResponse {
-  return NextResponse.json(
-    {
-      success: false,
-      error: {
-        code: status,
-        message,
-        timestamp: new Date().toISOString(),
-      },
-    },
-    {
-      status,
-      headers,
-    },
-  );
+  const body =
+    format === "v1"
+      ? { error: { code: errorCodeForStatus(status), message, requestId } }
+      : {
+          success: false,
+          error: { code: status, message, timestamp: new Date().toISOString() },
+        };
+  return NextResponse.json(body, { status, headers });
 }
 
 // Helpers pour les handlers (inchangés)

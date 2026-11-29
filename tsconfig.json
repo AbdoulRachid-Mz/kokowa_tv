@@ -39,6 +39,7 @@
     ".next\\dev/types/**/*.ts"
 , "server/websocket-server.js"  ],
   "exclude": [
-    "node_modules"
+    "node_modules",
+    "corrections_kokowa_admin"
   ]
 }

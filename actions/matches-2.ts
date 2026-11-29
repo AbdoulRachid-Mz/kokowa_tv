@@ -267,35 +267,26 @@ export async function updateMatch(
 }
 
 /**
- * Variante de updateMatch qui ne lève pas d'exception : renvoie { match, error }.
- * Permet d'afficher la cause précise côté client (prod masque les messages).
+ * Variante de updateMatch pour les écrans de pilotage : renvoie le message
+ * d'erreur au lieu de le lancer. En production, Next.js masque le message des
+ * exceptions levées dans une Server Action ; ici l'arbitre voit la vraie cause.
  */
 export async function updateMatchWithResult(
   matchId: number,
   updates: MatchUpdate
 ): Promise<{ match: Match | null; error?: string }> {
   try {
-    const match = await updateMatch(matchId, updates);
-    return { match };
-  } catch (e: any) {
-    const code = e?.code ? ` (code ${e.code})` : "";
-    const message = e?.message ? `${e.message}${code}` : `Erreur inconnue${code}`;
-    return { match: null, error: message };
+    return { match: await updateMatch(matchId, updates) };
+  } catch (error: any) {
+    console.error(`updateMatchWithResult(${matchId}) a échoué :`, error);
+    const code = error?.code ? ` [${error.code}]` : "";
+    return {
+      match: null,
+      error: `${error?.message || "Erreur inconnue"}${code}`,
+    };
   }
 }
 
-// export async function updateMatch(
-//   matchId: number, 
-//   updates: MatchUpdate
-// ): Promise<Match> {
-//   // Vérifier que le sous-groupe n'est pas terminé
-//   const checkSql = `
-//     SELECT sg.is_completed
-//     FROM matches m
-//     JOIN sub_groups sg ON m.sub_group_id = sg.id
-//     WHERE m.id = $1
-//   `;
-//   const checkResult = await queryOne<{ is_completed: boolean }>(checkSql, [matchId]);
 
 //   if (checkResult?.is_completed) {
 //     throw new Error('Ce sous-groupe est terminé. Aucune modification autorisée.');
@@ -312,14 +303,6 @@ export async function updateMatchWithResult(
 //     'audience_count', 'video_url', 'live_stream_url', 'notes', 'end_time'
 //   ];
 
-//   for (const field of allowedFields) {
-// // actions/matches.ts
-//     if (field in updates) {
-//       fields.push(`${String(field)} = $${index}`);
-//       values.push(updates[field as keyof MatchUpdate] ?? null);
-//       index++;
-//     }
-//   }
 
 //   if (fields.length === 0) {
 //     throw new Error('Aucune donnée à mettre à jour');
@@ -678,42 +661,10 @@ export async function removeFighterCard(cardId: number) {
 
 // ========== UTILS ==========
 
-// async function emitMatchEvent(matchId: number, type: string, data: any) {
-//   try {
-//     // Récupérer l'édition pour broadcast
-//     const editionInfo = await queryOne<{ edition_id: number }>(`
-//       SELECT p.edition_id
-//       FROM matches m
-//       JOIN sub_groups sg ON m.sub_group_id = sg.id
-//       JOIN phase_groups pg ON sg.group_id = pg.id
-//       JOIN phases p ON pg.phase_id = p.id
-//       WHERE m.id = $1
-//     `, [matchId]);
 
 //     connectionManager.broadcastToMatch(matchId, type, data);
 
-//     if (editionInfo?.edition_id) {
-//       connectionManager.broadcastToEdition(editionInfo.edition_id, type, {
-//         matchId,
-//         ...data
-//       });
-//     }
-//   } catch (error) {
-//     console.error('❌ emitMatchEvent error:', error);
-//   }
-// }
 
-// export async function emitMatchEvent(matchId: number, type: string, data: any) {
-//   try {
-//     // Récupérer l'édition pour le broadcast
-//     const editionInfo = await queryOne<{ edition_id: number }>(`
-//       SELECT p.edition_id
-//       FROM matches m
-//       JOIN sub_groups sg ON m.sub_group_id = sg.id
-//       JOIN phase_groups pg ON sg.group_id = pg.id
-//       JOIN phases p ON pg.phase_id = p.id
-//       WHERE m.id = $1
-//     `, [matchId]);
 
 //     // Rendre l'objet 100% plain
 //     const safeData = JSON.parse(JSON.stringify(data));
@@ -721,17 +672,6 @@ export async function removeFighterCard(cardId: number) {
 //     // Émettre l'événement match
 //     await emitRealtimeEvent('match', matchId, type, safeData);
 
-//     // Émettre aussi pour l'édition si disponible
-//     if (editionInfo?.edition_id) {
-//       await emitRealtimeEvent('edition', editionInfo.edition_id, type, {
-//         matchId,
-//         ...safeData
-//       });
-//     }
-//   } catch (error) {
-//     console.error('❌ emitMatchEvent error:', error);
-//   }
-// }
 
 
 // actions/sub-groups.ts (ajout)

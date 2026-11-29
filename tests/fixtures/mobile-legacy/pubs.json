@@ -1,0 +1,33 @@
+{
+ "success": true,
+ "data": {
+  "advertisements": [
+   {
+    "id": 4,
+    "title": "Rimbo RTV",
+    "description": "Depuis 2003, nous vous rapprochons de vos proches ainsi que vos marchandises ( Voyages et Envois de colis ).",
+    "media": "https://res.cloudinary.com/dwgbrbcf7/image/upload/v1783782267/648186113_122103335571281343_3758560302570765516_n_bri151.jpg",
+    "linkUrl": "http://rimbortv.net",
+    "ctaText": "Découvrir ",
+    "position": "banner_top"
+   },
+   {
+    "id": 3,
+    "title": "Remerciement de Kokowa TV",
+    "description": "Il y a des chiffres qui représentent bien plus que des abonnés. Derrière chacun d'eux, il y a une personne qui croit en notre travail, qui partage nos publications, qui nous encourage et qui nous donne la force de continuer.\nAujourd'hui, notre famille grandit encore :\n• Kokowa TV : 22,7 k abonnés\n• Kokowa Media+ : 128,8 k abonnés\n• TikTok : 130,2 k abonnés\n• Chaîne WhatsApp : 64,7 k abonnés\nDu fond du cœur, merci.\nMerci à tous ceux qui nous suivent depuis le premier jour, à ceux qui nous ont rejoints en cours de route et à tous ceux qui continuent de croire en notre vision.\nKokowa TV n'est pas seulement une page. C'est une famille, une passion et une mission : faire rayonner la lutte traditionnelle et valoriser notre patrimoine.\nChaque partage, chaque commentaire, chaque vue et chaque mot d'encouragement nous rappellent que nous ne marchons pas seuls.\nCette réussite est la vôtre autant que la nôtre. Ensemble, nous écrivons une belle histoire, et avec votre soutien, les plus belles pages restent encore à écrire.\nMerci infiniment pour votre confiance. Vive la lutte traditionnelle, vive la famille Kokowa ",
+    "media": "https://res.cloudinary.com/dwgbrbcf7/image/upload/v1783780697/kokowatv_pub_adkcgk.jpg",
+    "linkUrl": null,
+    "ctaText": "Ouvrir",
+    "position": "banner_top"
+   }
+  ]
+ },
+ "pagination": {
+  "count": 2,
+  "total": 0,
+  "page": 1,
+  "limit": 10,
+  "totalPages": 1
+ },
+ "timestamp": "2026-11-25T17:48:43.809Z"
+}

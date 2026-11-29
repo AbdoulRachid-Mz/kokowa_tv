@@ -1,0 +1,47 @@
+{
+ "success": true,
+ "data": {
+  "referees": [
+   {
+    "id": 5,
+    "firstName": "Moussa",
+    "lastName": "Almoustapha",
+    "nickname": "Le Vétéran",
+    "profileImage": "moussa-almoustapha.jpg",
+    "licenseNumber": "REF005",
+    "certificationLevel": "International",
+    "experienceYears": 25,
+    "isActive": false,
+    "socialLinks": {},
+    "matchesCount": "0"
+   },
+   {
+    "id": 3,
+    "firstName": "Boubacar",
+    "lastName": "Harouna",
+    "nickname": "Le Sage",
+    "profileImage": "boubacar-harouna.jpg",
+    "licenseNumber": "REF003",
+    "certificationLevel": "International",
+    "experienceYears": 20,
+    "isActive": true,
+    "socialLinks": {},
+    "matchesCount": "306"
+   }
+  ],
+  "pagination": {
+   "page": 1,
+   "limit": 2,
+   "total": 5,
+   "totalPages": 3,
+   "hasNext": true,
+   "hasPrev": false
+  },
+  "summary": {
+   "total": 5,
+   "active": 4
+  },
+  "timestamp": "2026-11-25T17:48:48.567Z"
+ },
+ "message": "Arbitres récupérés avec succès"
+}

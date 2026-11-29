@@ -1,15 +1,14 @@
 // @/actions/matches.ts
 'use server';
 import { requireStaff } from "@/lib/server/action-guard";
+import { updateMatch as updateMatchCore } from './matches-2';
 
 import { pool, query, queryOne } from '@/lib/db/neon-client';
 import { matchSchema } from '@/validation/schemas';
 import { revalidatePath, cacheTag, revalidateTag, cacheLife } from 'next/cache';
 import { Match, MatchFilters, PaginatedResponse } from '@/types';
 import { z } from 'zod';
-import { updateMatchAndRecompute } from '@/lib/services/match-update.service';
 import { sendPushToCategory } from '@/lib/push';
-import { isMatchPushEnabled } from '@/actions/app-settings';
 import { PoolClient } from 'pg';
 
 import { emitMatchEvent, emitRealtimeEvent } from './realtime';
@@ -576,47 +575,8 @@ export async function getMatchById(id: number, options: {
   }
 }
 
-// Helper pour déterminer l'état initial d'un lutteur
-async function getFighterInitialState(editionId: number, fighterId: number | null): Promise<'eliminated' | 'not_eliminated'> {
-  if (!fighterId) return 'not_eliminated';
-
-  const result = await query<{ is_eliminated: boolean }>(`
-    SELECT is_eliminated 
-    FROM edition_fighters 
-    WHERE edition_id = $1 AND fighter_id = $2
-  `, [editionId, fighterId]);
-
-  return result[0]?.is_eliminated ? 'eliminated' : 'not_eliminated';
-}
-
-// Helper pour obtenir l'édition d'un match
-async function getMatchEditionId(matchId: number): Promise<number | null> {
-  const result = await query<{ edition_id: number }>(`
-    SELECT p.edition_id
-    FROM matches m
-    JOIN sub_groups sg ON m.sub_group_id = sg.id
-    JOIN phase_groups pg ON sg.group_id = pg.id
-    JOIN phases p ON pg.phase_id = p.id
-    WHERE m.id = $1
-  `, [matchId]);
-
-  return result[0]?.edition_id || null;
-}
 
 
-// Fonction utilitaire pour émettre des événements match
-// export async function emitMatchEvent(matchId: number, eventType: string, data: any) {
-//   try {
-//     // Récupérer les infos de l'édition pour broadcast
-//     const editionInfo = await query(`
-//       SELECT ce.id as edition_id
-//       FROM matches m
-//       JOIN sub_groups sg ON m.sub_group_id = sg.id
-//       JOIN phase_groups pg ON sg.group_id = pg.id
-//       JOIN phases p ON pg.phase_id = p.id
-//       JOIN competition_editions ce ON p.edition_id = ce.id
-//       WHERE m.id = $1
-//     `, [matchId]);
 
 //     const editionId = editionInfo[0]?.edition_id;
 
@@ -697,43 +657,35 @@ async function ensureEditionFightersQualified(editionId: number, fighterIds: num
   `, [editionId, fighterIds as any]);
 }
 
-// ✅ NOUVELLE FONCTION updateMatch avec recomputation
-export async function updateMatch(id: number, data: Record<string, any>) {
+/**
+ * Mise à jour d'un combat depuis l'API REST (PUT /api/matches/[id]).
+ * Ajoute la validation Zod et les règles de cohérence du résultat, puis délègue
+ * à l'unique implémentation `updateMatch` (actions/matches-2.ts) : transaction,
+ * recalcul, temps réel et revalidation ne sont écrits qu'à un seul endroit.
+ */
+export async function updateMatchFromApi(id: number, data: Record<string, any>) {
   await requireStaff(); // accès contrôlé côté serveur
   try {
-    // 1️⃣ Vérifier si le sous-groupe est déjà terminé
+    // Un sous-groupe terminé ne se modifie plus
     const subGroupCheck = await queryOne<{ is_completed: boolean }>(`
       SELECT sg.is_completed
       FROM matches m
       JOIN sub_groups sg ON m.sub_group_id = sg.id
       WHERE m.id = $1
     `, [id]);
-
     if (subGroupCheck?.is_completed) {
       throw new Error("Ce sous-groupe est terminé. Aucune modification n'est autorisée.");
     }
 
-    // Validation des données
-    const validatedData = matchSchema.partial().parse(data);
+    const updates: any = { ...matchSchema.partial().parse(data) };
 
-    // Préparer les mises à jour
-    const updates: any = { ...validatedData };
-
-    // Si on change le statut à 'completed', s'assurer qu'il y a un résultat
-    if (updates.status === 'completed') {
-      if (!updates.match_result && !updates.winner_fighter_id) {
-        throw new Error('Un match terminé doit avoir un résultat défini');
-      }
+    if (updates.status === 'completed' && !updates.match_result && !updates.winner_fighter_id) {
+      throw new Error('Un match terminé doit avoir un résultat défini');
     }
-
-    // Si on définit un résultat, s'assurer que le statut est 'completed'
     if (updates.match_result && updates.status !== 'completed') {
       updates.status = 'completed';
     }
-
-    // Si on définit un vainqueur/perdant, définir le résultat automatiquement
     if (updates.winner_fighter_id && updates.loser_fighter_id) {
-      // Déterminer quel fighter est le vainqueur
       const existing = await getMatchById(id, { with_relations: false });
       if (existing.fighter1_id === updates.winner_fighter_id) {
         updates.match_result = 'fighter1_win';
@@ -742,50 +694,17 @@ export async function updateMatch(id: number, data: Record<string, any>) {
       }
     }
 
-    // Obtenir l'édition pour déterminer les états initiaux
-    const editionId = await getMatchEditionId(id);
-    if (editionId) {
-      // Mettre à jour les états initiaux si les fighters changent
-      if (updates.fighter1_id !== undefined) {
-        updates.fighter1_initial_state = await getFighterInitialState(editionId, updates.fighter1_id);
-      }
-      if (updates.fighter2_id !== undefined) {
-        updates.fighter2_initial_state = await getFighterInitialState(editionId, updates.fighter2_id);
-      }
-    }
-
-    // Utiliser le nouveau service de mise à jour avec recomputation
-    const updatedMatch = await updateMatchAndRecompute(id, updates);
-
-    // Émettre l'événement de mise à jour (au match et au sous-groupe)
-    await emitMatchEvent(id, 'match_updated', {
-      match: updatedMatch,
-      changes: Object.keys(updates)
-    }, updatedMatch.sub_group_id);
-
-    // Revalidation des chemins
+    const match = await updateMatchCore(id, updates);
     revalidatePath('/matches');
     revalidatePath(`/matches/${id}`);
-    if (updatedMatch.sub_group_id) {
-      revalidatePath(`/ad/sub-groups/${updatedMatch.sub_group_id}`);
-      revalidatePath(`/ad/sub-groups/${updatedMatch.sub_group_id}/organisation`);
-    }
-    revalidateTag("matches", {});
-    revalidateTag(`match:${id}`, {});
 
-    return {
-      success: true,
-      message: 'Match mis à jour avec succès',
-      match: updatedMatch
-    };
+    return { success: true, message: 'Match mis à jour avec succès', match };
   } catch (error) {
-    console.error('❌ Error in updateMatch:', error);
-
+    console.error('❌ Error in updateMatchFromApi:', error);
     if (error instanceof z.ZodError) {
       const errorMessages = error.issues.map(issue => `${issue.path.join('.')}: ${issue.message}`).join(', ');
       throw new Error(`Erreur de validation: ${errorMessages}`);
     }
-
     throw error;
   }
 }
@@ -807,7 +726,7 @@ export async function setMatchDraw(id: number) {
       end_time: new Date().toTimeString().slice(0, 8)
     };
 
-    const result = await updateMatch(id, updates);
+    const result = await updateMatchFromApi(id, updates);
 
     await emitMatchEvent(id, 'match_draw', {
       matchId: id,
@@ -1105,13 +1024,11 @@ export async function createMatch(
 
 export async function sendMatchPush(matchId: number, description?: string, title?: string) {
   await requireStaff(); // accès contrôlé côté serveur
-  const enabled = await isMatchPushEnabled().catch(() => true);
-  if (!enabled) return;
   await sendPushToCategory(
     'live',
-    title || 'Combat en direct',
-    description || 'Un combat est en direct !',
-    { matchId: matchId.toString() }
+    title || '🔥 Match en direct',
+    description || 'Un match est en direct !',
+    { type: 'match', matchId }
   );
 }
 
@@ -1122,7 +1039,7 @@ export async function deleteMatch(id: number) {
   try {
     const existing = await getMatchById(id, { with_relations: false });
     if (!existing) {
-      throw new Error('Combat non trouvé');
+      throw new Error('Match non trouvé');
     }
 
     // Récupérer l'édition pour revalidation
@@ -1152,11 +1069,11 @@ export async function deleteMatch(id: number) {
 
     return {
       success: true,
-      message: 'Combat supprimé avec succès'
+      message: 'Match supprimé avec succès'
     };
   } catch (error) {
     console.error('Error in deleteMatch:', error);
-    throw new Error('Erreur lors de la suppression du combat');
+    throw new Error('Erreur lors de la suppression du match');
   }
 }
 
@@ -1178,7 +1095,7 @@ export async function updateMatchStatus(id: number, status: string) {
 
     // Émettre l'événement de changement de statut
     await emitMatchEvent(id, 'match_status_changed', {
-      match: updateMatch,
+      match: { id, status }, // auparavant la fonction updateMatch elle-même était envoyée
       previousStatus: 'live', // Vous pourriez vouloir stocker l'ancien statut
       newStatus: status
     });
@@ -1186,18 +1103,18 @@ export async function updateMatchStatus(id: number, status: string) {
     if (status === 'live') {
       await sendPushToCategory(
         'live',
-        'Combat en direct !',
-        'Le combat vient de commencer',
-        { matchId: id.toString() }
+        '🔥 Match en direct !',
+        'Le match vient de commencer',
+        { type: 'match', matchId: id }
       );
     }
 
     if (status === 'completed') {
       await sendPushToCategory(
         'results',
-        'Résultats du combat',
-        'Le combat est terminé, découvrez le résultat',
-        { matchId: id.toString() }
+        '✅ Match terminé',
+        'Le match est terminé, découvrez le résultat',
+        { type: 'match', matchId: id }
       );
     }
 
@@ -1208,15 +1125,15 @@ export async function updateMatchStatus(id: number, status: string) {
 
     return {
       success: true,
-      message: `Statut du combat mis à jour: ${status}`
+      message: `Statut du match mis à jour: ${status}`
     };
   } catch (error) {
     console.error('Error in updateMatchStatus:', error);
-    throw new Error('Erreur lors de la mise à jour du statut de combat');
+    throw new Error('Erreur lors de la mise à jour du statut');
   }
 }
 
-// NOUVELLE FONCTION pour les mises à jour en temps réel pendant les combats
+// NOUVELLE FONCTION pour les mises à jour en temps réel pendant les matches
 export async function updateLiveMatchData(id: number, updates: {
   status?: string;
   start_time?: string;
@@ -1272,12 +1189,12 @@ export async function updateLiveMatchData(id: number, updates: {
 
     return {
       success: true,
-      message: 'Données du combat mises à jour',
+      message: 'Données du match mises à jour',
       match: updatedMatch
     };
   } catch (error) {
     console.error('Error in updateLiveMatchData:', error);
-    throw new Error('Erreur lors de la mise à jour des données du combat');
+    throw new Error('Erreur lors de la mise à jour des données du match');
   }
 }
 
@@ -1312,7 +1229,7 @@ export async function createEliminationMatch(
 
     // A. Validation : au moins un lutteur requis
     if (!fighter1_id && !fighter2_id) {
-      throw new Error("Au moins un lutteur doit être sélectionné pour créer un combat");
+      throw new Error("Au moins un lutteur doit être sélectionné pour créer un match");
     }
 
     if (fighter1_id && fighter2_id && fighter1_id === fighter2_id) {
@@ -1388,7 +1305,7 @@ export async function createEliminationMatch(
 
     // 3. Vérifier la participation dans le groupe
     // En mode normal : interdire les doublons dans le tour
-    // En mode exceptionnel : autoriser les lutteurs même s'ils ont déjà un combat (ex: 3e place)
+    // En mode exceptionnel : autoriser les lutteurs même s'ils ont déjà un match (ex: 3e place)
     if (!is_exceptional && requestedFighterIds.length > 0) {
       const existingGroupMatchesSql = `
         SELECT m.id, m.match_number, m.fighter1_id, m.fighter2_id

@@ -5,7 +5,7 @@ import { useEffect, useCallback, useRef, useState } from "react";
 import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { useMatchTimer } from "./use-match-timer-2";
-import { getMatchById, updateMatch, updateMatchWithResult } from "@/actions/matches-2";
+import { getMatchById, updateMatchWithResult } from "@/actions/matches-2";
 import { MatchUpdate } from "@/lib/services/match-update.service";
 import { updateSubGroup } from "@/actions/sub-groups";
 import { sendMatchPush } from "@/actions/matches";
@@ -132,15 +132,14 @@ export function useMatchController({
         setIsUpdating(true);
         try {
           const res = await updateMatchWithResult(matchId, updates);
-          if (res.error) {
-            throw new Error(res.error);
-          }
+          if (res.error) throw new Error(res.error);
           queryClient.invalidateQueries({ queryKey: ["match", matchId] });
           return res.match;
         } catch (e) {
           console.error("updateMatch error:", e);
+          // Afficher la vraie cause (verrou, droits, base…) pour pouvoir agir
           toast.error("Erreur lors de la synchronisation", {
-            description: (e as any)?.message,
+            description: e instanceof Error ? e.message : String(e),
           });
           queryClient.invalidateQueries({ queryKey: ["match", matchId] });
           throw e;
@@ -199,12 +198,10 @@ export function useMatchController({
       total_duration: formatSecondsToDuration(current),
     });
 
-    const wasPaused = match.status === "round_break" || match.status === "reclamation";
-    if (wasPaused) {
-      sendMatchPush(matchId, `Reprise de combat entre ${match.fighter1?.first_name} ${match.fighter1?.last_name} et ${match.fighter2?.first_name} ${match.fighter2?.last_name}.`, "Combat repris").catch(() => {});
-    } else {
-      sendMatchPush(matchId, `Combat entre ${match.fighter1?.first_name} ${match.fighter1?.last_name} et ${match.fighter2?.first_name} ${match.fighter2?.last_name} en direct !`, "Combat en direct").catch(() => {});
-    }
+    sendMatchPush(
+      matchId,
+      `Match entre ${match.fighter1?.first_name} ${match.fighter1?.last_name} et ${match.fighter2?.first_name} ${match.fighter2?.last_name} debute !`,
+    ).catch(() => {});
   }, [match, timer, persist, matchId]);
 
   const pauseMatch = useCallback(() => {
@@ -219,9 +216,7 @@ export function useMatchController({
       total_duration: formatSecondsToDuration(currentDuration),
       break_count: (match.break_count ?? 0) + 1,
     });
-
-    sendMatchPush(matchId, `Combat entre ${match.fighter1?.first_name} ${match.fighter1?.last_name} et ${match.fighter2?.first_name} ${match.fighter2?.last_name} en pause.`, "Combat en pause").catch(() => {});
-  }, [match, timer, persist, matchId]);
+  }, [match, timer, persist]);
 
   const reclamation = useCallback(() => {
     if (!match) return;
@@ -294,10 +289,8 @@ export function useMatchController({
       }
 
       persist(updates);
-
-      sendMatchPush(matchId, `Combat entre ${match.fighter1?.first_name} ${match.fighter1?.last_name} et ${match.fighter2?.first_name} ${match.fighter2?.last_name} est terminé.`, "Combat terminé").catch(() => {});
     },
-    [match, timer, persist, matchId],
+    [match, timer, persist],
   );
 
   const setDraw = useCallback(() => {
@@ -315,9 +308,7 @@ export function useMatchController({
       break_count: match.break_count ?? 0,
       end_time: new Date().toTimeString().slice(0, 8),
     });
-
-    sendMatchPush(matchId, `Combat entre ${match.fighter1?.first_name} ${match.fighter1?.last_name} et ${match.fighter2?.first_name} ${match.fighter2?.last_name} déclaré nul.`, "Match nul").catch(() => {});
-  }, [match, timer, persist, matchId]);
+  }, [match, timer, persist]);
 
   const resetMatch = useCallback(() => {
     timer.reset();

@@ -7,8 +7,10 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { getRealtimeStats, forceSyncMatch, forceSyncSubGroup } from '@/actions/realtime';
+import { reconcileRealtimeNow } from '@/actions/realtime-reconcile';
 import {
   RefreshCw,
+  Wrench,
   Zap,
   ZapOff,
   CheckCircle2,
@@ -81,6 +83,30 @@ export default function RealtimeAdminPage() {
     }
   };
 
+  // Corrige les combats restés « en direct » ou « en pause » dans l'app par erreur
+  const handleReconcile = async () => {
+    setIsSyncing(true);
+    try {
+      const report = await reconcileRealtimeNow();
+      const fixed = report.fixedMatches.length + report.clearedLivePointers.length;
+      if (fixed === 0) {
+        toast.success(`Temps réel cohérent : ${report.checkedMatches} combat(s) en cours vérifié(s)`);
+      } else {
+        toast.success(`${fixed} écart(s) corrigé(s)`, {
+          description: report.fixedMatches
+            .map((f) => `Combat ${f.matchId} : ${f.rtdbStatus} → ${f.dbStatus ?? 'supprimé'}`)
+            .join(', '),
+        });
+      }
+    } catch (error) {
+      toast.error('Réconciliation impossible', {
+        description: error instanceof Error ? error.message : String(error),
+      });
+    } finally {
+      setIsSyncing(false);
+    }
+  };
+
   return (
     <div className="container mx-auto p-6 space-y-6">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
@@ -104,6 +130,11 @@ export default function RealtimeAdminPage() {
               <><ZapOff className="h-3 w-3" /> RTDB Déconnecté</>
             )}
           </Badge>
+
+          <Button size="sm" variant="outline" onClick={handleReconcile} disabled={isSyncing}>
+            <Wrench className="h-4 w-4 mr-2" />
+            Réparer le temps réel
+          </Button>
 
           <Button size="sm" onClick={loadStats} disabled={loading}>
             <RefreshCw className={`h-4 w-4 mr-2 ${loading ? 'animate-spin' : ''}`} />

@@ -40,6 +40,7 @@ import {
 import { Typography } from "../ui/typography";
 import { cn } from "@/lib/utils";
 import { createSubGroup, updateSubGroup } from "@/actions/sub-groups";
+import { getEditionRegions } from "@/actions/editions";
 import { PhaseGroup } from "@/types";
 import { toast } from "sonner";
 
@@ -153,11 +154,30 @@ export default function SubGroupForm({
   useEffect(() => {
     async function loadData() {
       try {
-        // Charger les régions
-        const regionsResponse = await fetch("/api/regions?is_active=true");
+        // Charger les régions : seulement celles inscrites à l'édition
+        // (comme à la création d'une rencontre), toutes si l'édition n'en a aucune.
+        const regionsResponse = await fetch("/api/regions?is_active=true&limit=1000");
         if (regionsResponse.ok) {
           const regionsResult = await regionsResponse.json();
-          setRegions(regionsResult.data || regionsResult || []);
+          const allRegions: any[] = regionsResult.data || regionsResult || [];
+          const editionId = group?.phase?.edition_id ?? group?.phase?.edition?.id;
+          const allowedIds = new Set<number>();
+          if (editionId) {
+            try {
+              const editionRegions = await getEditionRegions(Number(editionId), { with_region: true, limit: 100 });
+              for (const er of editionRegions.data || []) {
+                allowedIds.add(Number(er.region_id ?? er.region?.id));
+              }
+            } catch (error) {
+              console.error("Erreur chargement des régions de l'édition:", error);
+            }
+          }
+          const editionHasRegions = allowedIds.size > 0;
+          // Les régions déjà choisies restent visibles, même hors de l'édition
+          [subGroup?.region1_id, subGroup?.region2_id].forEach((id) => id && allowedIds.add(Number(id)));
+          setRegions(
+            editionHasRegions ? allRegions.filter((r) => allowedIds.has(Number(r.id))) : allRegions,
+          );
         }
 
         // Charger les ceintures

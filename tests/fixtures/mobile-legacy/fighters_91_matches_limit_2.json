@@ -1,0 +1,127 @@
+{
+ "success": true,
+ "data": {
+  "matches": {
+   "all": [
+    {
+     "id": 397,
+     "matchNumber": 3,
+     "status": "scheduled",
+     "totalDuration": "00:00:00",
+     "videoUrl": null,
+     "breakCount": 0,
+     "notes": null,
+     "subGroupId": 136,
+     "editionId": 26,
+     "fighters": {
+      "fighter1": {
+       "id": 91,
+       "firstName": "Lawali",
+       "lastName": "Moussa",
+       "nickname": "",
+       "profileImage": "https://res.cloudinary.com/dwgbrbcf7/image/upload/v1770124333/issa_souley_lbqfpr.jpg",
+       "regionName": "Maradi",
+       "initialState": "not_eliminated",
+       "falls": 0,
+       "isInRace": null,
+       "totalMatches": 0,
+       "winRatio": 0
+      },
+      "fighter2": {
+       "id": 58,
+       "firstName": "Habibou",
+       "lastName": "Moussa",
+       "nickname": "",
+       "profileImage": "https://cloudinary.com/kokowa/fighters/profile2.jpg",
+       "regionName": "Dosso",
+       "initialState": "not_eliminated",
+       "falls": 0,
+       "isInRace": null,
+       "totalMatches": 0,
+       "winRatio": 0
+      }
+     },
+     "result": {
+      "winnerId": null,
+      "loserId": null
+     },
+     "allCards": []
+    },
+    {
+     "id": 376,
+     "matchNumber": 3,
+     "status": "completed",
+     "startTime": "2026-06-10T10:04:20.998Z",
+     "totalDuration": "00:00:12",
+     "videoUrl": null,
+     "breakCount": 1,
+     "notes": null,
+     "subGroupId": 110,
+     "editionId": 26,
+     "fighters": {
+      "fighter1": {
+       "id": 66,
+       "firstName": "Idrissa Ibrahim",
+       "lastName": "Yaro",
+       "nickname": "",
+       "profileImage": "https://cloudinary.com/kokowa/fighters/profile2.jpg",
+       "regionName": "Tahoua",
+       "initialState": "not_eliminated",
+       "falls": 0,
+       "isInRace": null,
+       "totalMatches": 0,
+       "winRatio": 0
+      },
+      "fighter2": {
+       "id": 91,
+       "firstName": "Lawali",
+       "lastName": "Moussa",
+       "nickname": "",
+       "profileImage": "https://res.cloudinary.com/dwgbrbcf7/image/upload/v1770124333/issa_souley_lbqfpr.jpg",
+       "regionName": "Maradi",
+       "initialState": "not_eliminated",
+       "falls": 0,
+       "isInRace": null,
+       "totalMatches": 0,
+       "winRatio": 0
+      }
+     },
+     "result": {
+      "winnerId": 91,
+      "loserId": 66
+     },
+     "allCards": [
+      {
+       "fighterId": 91,
+       "minuteGiven": "00:06:00"
+      },
+      {
+       "fighterId": 91,
+       "minuteGiven": "00:12:00"
+      }
+     ]
+    }
+   ]
+  },
+  "pagination": {
+   "page": 1,
+   "limit": 2,
+   "total": 2,
+   "totalPages": 1,
+   "hasNext": false,
+   "hasPrev": false
+  },
+  "summary": {
+   "total": 2,
+   "live": 0,
+   "scheduled": 1,
+   "completed": 1,
+   "cancelled": 0,
+   "postponed": 0,
+   "reclamation": 0,
+   "wins": 1,
+   "losses": 0
+  }
+ },
+ "message": "Matchs du lutteur récupérés avec succès"
+}
