@@ -10,6 +10,8 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Users, Swords, Trophy, Clock } from "lucide-react";
 import { CardStats } from "@/components/entities/card-stats";
 import { StatsCarousel } from "@/components/shared/stats-carousel";
+import { useRouter } from "next/navigation";
+
 
 export default function SubGroupsPage() {
   const {
@@ -35,6 +37,8 @@ export default function SubGroupsPage() {
     entityType: "sub-groups",
     withRelations: ['group', 'matches'],
   });
+
+  const router = useRouter();
 
   // Statistiques pour les sous-groupes
   const renderStats = () => {
@@ -100,8 +104,8 @@ export default function SubGroupsPage() {
         <EntityCards.SubGroup
           item={subGroup}
           viewMode={viewMode}
-          onEdit={onEdit}
-          onView={onView}
+          onEdit={(sg) => router.push(`/ad/sub-groups/${sg.id}/edit`)}
+          onView={(sg) => router.push(`/ad/sub-groups/${sg.id}`)}
         />
       )}
     />
