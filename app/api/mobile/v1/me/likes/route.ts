@@ -1,5 +1,4 @@
 // /api/mobile/v1/me/likes
-// « J'aime » de l'utilisateur connecté (liste et bascule).
 import { z } from "zod";
 import { mobileRoute, readJsonBody, zId, zPagination } from "@/lib/server/mobile-route";
 import * as mobile from "@/lib/services/mobile";

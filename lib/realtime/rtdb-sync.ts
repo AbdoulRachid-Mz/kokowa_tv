@@ -2,7 +2,7 @@
 import { getAdminRTDB } from "./rtdb-admin";
 import { buildRealtimeMatchPayload } from "./builders/match-builder";
 import { buildRealtimeSubGroupPayload } from "./builders/subgroup-builder";
-import { RealtimeLiveMatchInfo } from "@/types/realtime";
+import { REALTIME_NODES, RealtimeLiveMatchInfo } from "@/types/realtime";
 import { rtdbPaths, RTDB_SCHEMA_VERSION } from "./paths";
 
 /**
