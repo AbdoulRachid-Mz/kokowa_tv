@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useState, useEffect } from "react";
 import {
   Card,
@@ -13,14 +14,42 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { AlertCircle, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { CompetitionChart } from "./charts/competition-chart";
-import { FighterChart } from "./charts/fighter-chart";
-import { RegionChart } from "./charts/region-chart";
-import { SimpleChart } from "./charts/simple-chart";
-import { UserChart } from "./charts/user-chart";
-import { TransferChart } from "./charts/transfer-chart";
-import { MediaChart } from "./charts/media-chart";
-import { MatchChart } from "./charts/match-chart";
+
+// Bibliothèque de graphiques lourde : chargée à l'ouverture de l'onglet
+const ChartLoading = () => <Skeleton className="h-64 w-full" />;
+
+const CompetitionChart = dynamic(
+  () => import("./charts/competition-chart").then((m) => m.CompetitionChart),
+  { ssr: false, loading: ChartLoading },
+);
+const FighterChart = dynamic(
+  () => import("./charts/fighter-chart").then((m) => m.FighterChart),
+  { ssr: false, loading: ChartLoading },
+);
+const RegionChart = dynamic(
+  () => import("./charts/region-chart").then((m) => m.RegionChart),
+  { ssr: false, loading: ChartLoading },
+);
+const SimpleChart = dynamic(
+  () => import("./charts/simple-chart").then((m) => m.SimpleChart),
+  { ssr: false, loading: ChartLoading },
+);
+const UserChart = dynamic(
+  () => import("./charts/user-chart").then((m) => m.UserChart),
+  { ssr: false, loading: ChartLoading },
+);
+const TransferChart = dynamic(
+  () => import("./charts/transfer-chart").then((m) => m.TransferChart),
+  { ssr: false, loading: ChartLoading },
+);
+const MediaChart = dynamic(
+  () => import("./charts/media-chart").then((m) => m.MediaChart),
+  { ssr: false, loading: ChartLoading },
+);
+const MatchChart = dynamic(
+  () => import("./charts/match-chart").then((m) => m.MatchChart),
+  { ssr: false, loading: ChartLoading },
+);
 
 interface TabContentProps {
   entity: string;

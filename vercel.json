@@ -1,6 +1,6 @@
 {
   "regions": [
-    "iad1"
+    "lhr1"
   ],
   "functions": {
     "app/api/**/*.ts": {

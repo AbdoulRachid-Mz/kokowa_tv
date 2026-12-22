@@ -25,7 +25,6 @@ import {
   ArrowRightLeft,
 } from "lucide-react";
 import { toast } from "sonner";
-import confetti from "canvas-confetti";
 import { motion, AnimatePresence } from "framer-motion";
 
 interface TypographyProps {
@@ -107,7 +106,9 @@ interface TypographyProps {
 }
 
 const useConfetti = (intensity: string = "medium") => {
-  const triggerConfetti = () => {
+  const triggerConfetti = async () => {
+    // Chargé au clic seulement : ce composant est présent sur presque toutes les pages
+    const { default: confetti } = await import("canvas-confetti");
     const config = {
       particleCount:
         intensity === "low"

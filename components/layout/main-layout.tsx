@@ -2,7 +2,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { ReactNode, useEffect, useState } from "react";
+import { ReactNode, useEffect } from "react";
 import { useAuthContext } from "@/contexts/auth-context";
 import { useAppSettings } from "@/contexts/app-settings-context";
 import { Header } from "./header";
@@ -10,7 +10,6 @@ import { Footer } from "./footer";
 import { MaintenanceMode } from "./maintenance-mode";
 import { LoadingScreen } from "./loading-screen";
 import {
-  findRouteConfig,
   canAccessRoute,
   shouldExcludeLayout,
   getLayoutOptions,
@@ -31,14 +30,7 @@ export function MainLayout({ children }: MainLayoutProps) {
   const pathname = usePathname();
   const router = useRouter();
   const { user, loading: authLoading, userDocument } = useAuthContext();
-  const {
-    settings,
-    loading: settingsLoading,
-    isMaintenanceMode,
-  } = useAppSettings();
-  const [isCheckingAccess, setIsCheckingAccess] = useState(true);
-  const [shouldRedirect, setShouldRedirect] = useState(false);
-  const [redirectPath, setRedirectPath] = useState<string | null>(null);
+  const { isMaintenanceMode } = useAppSettings();
 
   // Préparer l'objet user pour les vérifications de permission
   const userRoles: UserRoles | null = user
@@ -77,50 +69,32 @@ export function MainLayout({ children }: MainLayoutProps) {
   // Obtenir les options de layout
   const layoutOptions = getLayoutOptions(pathname);
 
-  // Vérifier l'accès à la route
-  useEffect(() => {
-    if (!authLoading && !settingsLoading && pathname) {
-      setIsCheckingAccess(true);
-
-      // Ne pas vérifier l'accès pour les routes d'authentification
-      if (pathname.startsWith("/auth/")) {
-        setIsCheckingAccess(false);
-        return;
-      }
-
-      const accessCheck = canAccessRoute(pathname, userRoles);
-
-      if (!accessCheck.hasAccess && accessCheck.redirectTo) {
-        setShouldRedirect(true);
-        setRedirectPath(accessCheck.redirectTo);
-      } else {
-        setShouldRedirect(false);
-        setRedirectPath(null);
-      }
-
-      setIsCheckingAccess(false);
-    }
-  }, [authLoading, settingsLoading, pathname, userRoles]);
+  // Seules les routes protégées attendent la session : une page publique s'affiche
+  // tout de suite (et est rendue par le serveur). Le profil n'est pas protégé par
+  // la configuration, mais ses formulaires ont besoin de l'utilisateur dès le montage.
+  const isAuthRoute = pathname.startsWith("/auth/");
+  const access = canAccessRoute(pathname, userRoles);
+  const needsSession =
+    !isAuthRoute && (access.requiresAuth || pathname.startsWith("/profile"));
+  const redirectPath =
+    !isAuthRoute && !authLoading && !access.hasAccess
+      ? (access.redirectTo ?? null)
+      : null;
 
   // Effectuer la redirection si nécessaire
   useEffect(() => {
-    if (shouldRedirect && redirectPath && !authLoading) {
+    if (redirectPath) {
       router.push(redirectPath);
     }
-  }, [shouldRedirect, redirectPath, authLoading, router]);
+  }, [redirectPath, router]);
 
   // Mode maintenance
   if (isMaintenanceMode && pathname !== "/maintenance") {
     return <MaintenanceMode />;
   }
 
-  // Loading state
-  if (authLoading || settingsLoading || isCheckingAccess) {
-    return <LoadingScreen />;
-  }
-
-  // Si on doit rediriger
-  if (shouldRedirect) {
+  // Session en cours de lecture sur une route protégée, ou redirection en cours
+  if ((needsSession && authLoading) || redirectPath) {
     return <LoadingScreen />;
   }
 
@@ -144,17 +118,19 @@ export function MainLayout({ children }: MainLayoutProps) {
         <Header
           showNavigation={layoutOptions.navigation || false}
           user={userRoles}
+          sessionLoading={authLoading}
         />
 
         {/* Contenu principal */}
-        <AnimatePresence mode="wait">
+        {/* initial={false} : le premier affichage est visible sans attendre le JavaScript */}
+        <AnimatePresence mode="wait" initial={false}>
           <motion.main
             key={pathname}
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -20 }}
             transition={{
-              duration: 0.3,
+              duration: 0.15,
               ease: "easeInOut",
             }}
             className={`flex-1 container mx-auto px-4 py-6 ${

@@ -44,9 +44,11 @@ import { ThemeToggle } from "../shared/ThemeToggle";
 interface HeaderProps {
   showNavigation?: boolean;
   user: UserRoles | null;
+  /** Session pas encore connue : ne pas proposer « Connexion » à un utilisateur connecté */
+  sessionLoading?: boolean;
 }
 
-export function Header({ showNavigation = true, user }: HeaderProps) {
+export function Header({ showNavigation = true, user, sessionLoading = false }: HeaderProps) {
   const pathname = usePathname();
   const { isLargeScreen, isLargerThan } = useScreenSize();
   const isMobile = !isLargerThan(1024);
@@ -206,7 +208,9 @@ export function Header({ showNavigation = true, user }: HeaderProps) {
             </Button>
 
             {/* Menu utilisateur */}
-            {user?.isAuthenticated ? (
+            {sessionLoading ? (
+              <div className="h-9 w-9 rounded-full bg-muted animate-pulse" aria-hidden />
+            ) : user?.isAuthenticated ? (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button variant="ghost" size="icon" className="rounded-full">

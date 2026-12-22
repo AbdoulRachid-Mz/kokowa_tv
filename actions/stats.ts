@@ -109,7 +109,27 @@ function buildWhereClause(filters: StatsFilters): string {
 // I. STATISTIQUES GLOBALES COMPLÈTES
 // =============================================
 
-export async function getGlobalStats(filters: StatsFilters = {}): Promise<GlobalStats> {
+// Page d'accueil : 13 requêtes par visite -> résultat partagé pendant une minute.
+// Le tableau de bord passe par getStats, qui recalcule toujours.
+const GLOBAL_STATS_TTL_MS = 60 * 1000;
+let globalStatsCache: { promise: Promise<GlobalStats>; expiresAt: number } | null = null;
+
+export async function getGlobalStats(): Promise<GlobalStats> {
+  if (globalStatsCache && Date.now() < globalStatsCache.expiresAt) {
+    return globalStatsCache.promise;
+  }
+  const entry = { promise: computeGlobalStats(), expiresAt: Date.now() + GLOBAL_STATS_TTL_MS };
+  globalStatsCache = entry;
+  try {
+    return await entry.promise;
+  } catch (error) {
+    // Une erreur n'est jamais gardée en cache
+    if (globalStatsCache === entry) globalStatsCache = null;
+    throw error;
+  }
+}
+
+async function computeGlobalStats(): Promise<GlobalStats> {
   try {
     // Requêtes parallèles corrigées selon vos tables
     const [
@@ -1648,7 +1668,7 @@ export async function getStats(filters: StatsFilters = {}): Promise<StatsRespons
 
     // Si pas d'entité, retourner les stats globales
     if (!entity) {
-      const globalStats = await getGlobalStats(filters);
+      const globalStats = await computeGlobalStats();
       return {
         entity: 'global',
         statId: 'summary',
@@ -1676,7 +1696,7 @@ export async function getStats(filters: StatsFilters = {}): Promise<StatsRespons
       case 'editions':
         return await getEditionSummaryStats(filters);
       case 'global':
-        const globalStats = await getGlobalStats(filters);
+        const globalStats = await computeGlobalStats();
         return {
           entity: 'global',
           statId: 'summary',

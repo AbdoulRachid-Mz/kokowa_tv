@@ -21,6 +21,10 @@ export function useEditions(filters: EditionFilters = {}) {
     with_fighters: filters.with_fighters ?? false,
     with_regions: filters.with_regions ?? false,
     with_phases: filters.with_phases ?? true,
+    // Les listes n'affichent que les phases : groupes et combats alourdissent la réponse pour rien
+    with_groups: filters.with_groups ?? false,
+    with_subGroups: filters.with_subGroups ?? false,
+    with_matches: filters.with_matches ?? false,
     sortBy: filters.sortBy ?? undefined,
     sortOrder: filters.sortOrder ?? undefined
   }), [
@@ -34,6 +38,9 @@ export function useEditions(filters: EditionFilters = {}) {
     filters.with_fighters,
     filters.with_regions,
     filters.with_phases,
+    filters.with_groups,
+    filters.with_subGroups,
+    filters.with_matches,
     filters.sortBy,
     filters.sortOrder
   ])

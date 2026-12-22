@@ -9,7 +9,6 @@ import { Button } from "@/components/ui/button";
 import { Calendar, Trophy, Users, Clock } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 // import { MatchCard } from './match-card';
-import { MatchStats } from "./match-stats";
 import { StatsCard } from "@/components/dashboard/stats-card";
 import { EntityList } from "@/components/shared/entity-list";
 import { useState } from "react";

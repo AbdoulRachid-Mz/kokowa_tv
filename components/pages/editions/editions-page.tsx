@@ -20,7 +20,7 @@ export default function EditionsPage() {
   // Gestion des filtres
   // Gestion des filtres
   const filterState = useEditionsFilters();
-  const [appliedFilters, setAppliedFilters] = useState<any>({});
+  const [appliedFilters, setAppliedFilters] = useState<any>(filterState.appliedFilters);
   const [searchTriggered, setSearchTriggered] = useState(false);
 
   // Utiliser une seule requête pour toutes les éditions

@@ -282,9 +282,6 @@ export async function getEditions(options: EditionFilters = {}) {
       ${whereClause}
     `;
 
-    const countResult = await query<{ total: number }>(countSql, baseParams);
-    const total = countResult[0]?.total || 0;
-
     // Data avec pagination
     const validatedLimit = Math.max(1, Math.min(100, limit));
     const validatedOffset = offset || (page - 1) * validatedLimit;
@@ -302,7 +299,11 @@ export async function getEditions(options: EditionFilters = {}) {
       LIMIT $${paginatedParams.length - 1} OFFSET $${paginatedParams.length}
     `;
 
-    const data = await query(dataSql, paginatedParams);
+    const [countResult, data] = await Promise.all([
+      query<{ total: number }>(countSql, baseParams),
+      query(dataSql, paginatedParams),
+    ]);
+    const total = countResult[0]?.total || 0;
 
     // Traitement supplémentaire pour structurer les données
     const processedData = data.map((edition) => {
