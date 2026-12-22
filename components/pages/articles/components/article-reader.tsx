@@ -1,6 +1,7 @@
 // components/articles/article-reader.tsx
 'use client'
 
+import { cleanHtml } from '@/lib/sanitize-html'
 import { useState, useEffect, useRef } from 'react'
 import { motion, useScroll, useTransform } from 'framer-motion'
 import { Typography } from '@/components/ui/typography'
@@ -160,7 +161,7 @@ export function ArticleReader({ content }: ArticleReaderProps) {
         style={{ fontSize: `${fontSize}px` }}
       >
         <div className={`prose prose-lg max-w-none ${darkMode ? 'prose-invert' : ''}`}>
-          <div dangerouslySetInnerHTML={{ __html: content }} />
+          <div dangerouslySetInnerHTML={{ __html: cleanHtml(content) }} />
         </div>
 
         {/* Fin d'article */}

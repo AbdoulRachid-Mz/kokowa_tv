@@ -1,6 +1,7 @@
 // app/api/messages/conversation/route.ts
 import { NextRequest, NextResponse } from 'next/server';
 import { getConversation } from '@/actions/messages';
+import { errorStatus } from '@/lib/server/access';
 
 export async function GET(request: NextRequest) {
   try {
@@ -30,7 +31,7 @@ export async function GET(request: NextRequest) {
     console.error('API Error GET /api/messages/conversation:', error);
     return NextResponse.json(
       { error: error.message || 'Erreur lors de la récupération de la conversation' },
-      { status: 500 }
+      { status: errorStatus(error) }
     );
   }
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { cleanHtml } from '@/lib/sanitize-html'
 import { DeleteButton } from "@/components/shared/delete-button";
 import { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
@@ -634,7 +635,7 @@ export default function ArticleDetailPage() {
                 <div className="prose max-w-none">
                   <div
                     className="article-content"
-                    dangerouslySetInnerHTML={{ __html: article.content }}
+                    dangerouslySetInnerHTML={{ __html: cleanHtml(article.content) }}
                   />
                 </div>
               )}

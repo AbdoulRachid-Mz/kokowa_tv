@@ -1,11 +1,15 @@
 // @/actions/messages.ts
 'use server';
 import { ActionAuthError, STAFF_ROLES, requireUser } from "@/lib/server/action-guard";
+import { getViewer, requireSelfOrStaff } from "@/lib/server/access";
 
 import { query, queryOne } from '@/lib/db/neon-client';
 import { messageSchema } from '@/validation/schemas';
 import { revalidatePath } from 'next/cache';
 import { Message, MessageFilters, PaginatedResponse } from '@/types';
+
+// Types de messages visibles de tous ; les autres sont privés.
+const PUBLIC_MESSAGE_TYPES = ['comment', 'match_commentary'];
 
 // Utility function to emit message events
 async function emitMessageEvent(entityType: string, entityId: number, eventType: string, data: any) {
@@ -21,6 +25,7 @@ async function emitMessageEvent(entityType: string, entityId: number, eventType:
 export async function getMessages(
   filters: MessageFilters = {}
 ): Promise<PaginatedResponse<Message>> {
+  const viewer = await getViewer();
   try {
     const {
       message_type,
@@ -88,6 +93,14 @@ export async function getMessages(
     if (search) {
       whereClause += ` AND m.content ILIKE $${params.length + 1}`;
       params.push(`%${search}%`);
+    }
+
+    // Hors équipe : commentaires publics, plus ses propres messages privés.
+    if (!viewer.isStaff) {
+      params.push(PUBLIC_MESSAGE_TYPES, viewer.userId);
+      const types = params.length - 1;
+      whereClause += ` AND (m.message_type = ANY($${types}::text[])
+        OR m.author_id = $${types + 1}::int OR m.recipient_id = $${types + 1}::int)`;
     }
 
     // Jointures pour les relations
@@ -221,6 +234,10 @@ export async function getMessageById(id: number, options: {
       throw new Error('Message non trouvé');
     }
 
+    if (!PUBLIC_MESSAGE_TYPES.includes(result.message_type)) {
+      await requireSelfOrStaff(result.author_id, result.recipient_id);
+    }
+
     return result;
   } catch (error) {
     console.error('Error in getMessageById:', error);
@@ -229,7 +246,7 @@ export async function getMessageById(id: number, options: {
 }
 
 export async function createMessage(formData: FormData) {
-  await requireUser(); // accès contrôlé côté serveur
+  const user = await requireUser(); // accès contrôlé côté serveur
   try {
     const rawData = {
       content: formData.get('content'),
@@ -249,7 +266,7 @@ export async function createMessage(formData: FormData) {
       message_type: (rawData.message_type as 'comment' | 'direct_message' | 'group_message' | 'match_commentary' | 'system_notification') || 'comment',
       entity_type: rawData.entity_type as string || undefined,
       entity_id: rawData.entity_id ? Number(rawData.entity_id) : undefined,
-      author_id: Number("12"),
+      author_id: Number(user.user_id), // toujours l'appelant
       recipient_id: rawData.recipient_id ? Number(rawData.recipient_id) : undefined,
       parent_message_id: rawData.parent_message_id ? Number(rawData.parent_message_id) : undefined,
       images: rawData.images ? JSON.parse(rawData.images as string) : undefined,
@@ -311,6 +328,7 @@ export async function updateMessage(id: number, formData: FormData) {
     if (!existing) {
       throw new Error('Message non trouvé');
     }
+    const viewer = await requireSelfOrStaff(existing.author_id);
 
     const rawData = {
       content: formData.get('content'),
@@ -333,7 +351,7 @@ export async function updateMessage(id: number, formData: FormData) {
       message_type: rawData.message_type as 'comment' | 'direct_message' | 'group_message' | 'match_commentary' | 'system_notification',
       entity_type: rawData.entity_type as string || undefined,
       entity_id: rawData.entity_id ? Number(rawData.entity_id) : undefined,
-      author_id: Number(rawData.author_id),
+      author_id: viewer.isStaff ? Number(rawData.author_id) : existing.author_id,
       recipient_id: rawData.recipient_id ? Number(rawData.recipient_id) : undefined,
       parent_message_id: rawData.parent_message_id ? Number(rawData.parent_message_id) : undefined,
       is_read: rawData.is_read === 'true',
@@ -440,7 +458,8 @@ export async function deleteMessage(id: number) {
 }
 
 export async function markMessageAsRead(id: number) {
-  await requireUser(); // accès contrôlé côté serveur
+  const message = await getMessageById(id, { with_relations: false });
+  await requireSelfOrStaff(message.recipient_id);
   try {
     const sql = `
       UPDATE messages 
@@ -489,6 +508,7 @@ export async function getMessageReplies(parentMessageId: number, filters: Omit<M
 }
 
 export async function getConversation(user1Id: number, user2Id: number, filters: Omit<MessageFilters, 'author_id' | 'recipient_id'> = {}) {
+  await requireSelfOrStaff(user1Id, user2Id);
   return getMessages({
     ...filters,
     message_type: 'direct_message',
@@ -498,6 +518,7 @@ export async function getConversation(user1Id: number, user2Id: number, filters:
 }
 
 export async function getUnreadMessagesCount(userId: number) {
+  await requireSelfOrStaff(userId);
   try {
     const sql = `
       SELECT COUNT(*) as count

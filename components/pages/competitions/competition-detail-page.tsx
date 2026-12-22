@@ -1,6 +1,7 @@
 // components/competitions/competition-detail-page.tsx
 'use client'
 
+import { cleanHtml } from '@/lib/sanitize-html'
 import { useState } from 'react'
 import { motion } from 'framer-motion'
 import { Typography } from '@/components/ui/typography'
@@ -670,7 +671,7 @@ export default function CompetitionDetailPage({ competitionId }: CompetitionDeta
                     </Typography>
                     <div className="prose prose-gray dark:prose-invert max-w-none">
                       {competition.description ? (
-                        <div dangerouslySetInnerHTML={{ __html: competition.description }} />
+                        <div dangerouslySetInnerHTML={{ __html: cleanHtml(competition.description) }} />
                       ) : (
                         <div className="text-center py-8">
                           <Typography variant="body-base" theme="muted">

@@ -2,8 +2,15 @@
 'use server';
 
 import { query, queryOne } from '@/lib/db/neon-client';
+import { requireStaff } from '@/lib/server/action-guard';
 
 /** Unité de DATE_TRUNC : liste fermée (la valeur vient de l'URL -> anti-injection SQL). */
+// Entier borné, ou rien : la valeur peut venir directement du navigateur (anti-injection SQL).
+function limitClause(value: unknown): string {
+  const n = Math.trunc(Number(value));
+  return Number.isFinite(n) && n > 0 ? `LIMIT ${Math.min(n, 100)}` : '';
+}
+
 function safeGroupBy(value: unknown): 'day' | 'week' | 'month' | 'year' {
   return value === 'day' || value === 'week' || value === 'year' ? value : 'month';
 }
@@ -328,6 +335,7 @@ export async function getGlobalStats(filters: StatsFilters = {}): Promise<Global
 // =============================================
 
 export async function getUserStats(filters: StatsFilters = {}) {
+  await requireStaff(); // lecture réservée à l'équipe
   const whereClause = buildWhereClause(filters);
 
   const statId = filters.statId;
@@ -419,7 +427,7 @@ export async function getUserStats(filters: StatsFilters = {}) {
         ${whereClause}
         GROUP BY country
         ORDER BY count DESC
-        ${filters.limit ? `LIMIT ${filters.limit}` : ''}
+        ${limitClause(filters.limit)}
       `);
       return {
         entity: 'users',
@@ -512,7 +520,7 @@ export async function getCompetitionStats(filters: StatsFilters = {}) {
         LEFT JOIN competition_editions ce ON c.id = ce.competition_id
         GROUP BY c.id, c.name
         ORDER BY edition_count DESC
-        ${filters.limit ? `LIMIT ${filters.limit}` : ''}
+        ${limitClause(filters.limit)}
       `);
       return {
         entity: 'competitions',
@@ -1426,6 +1434,7 @@ export interface RecentActivity {
 }
 
 export async function getRecentActivities(limit: number = 10): Promise<RecentActivity[]> {
+  await requireStaff(); // lecture réservée à l'équipe
   try {
     // limit vient du corps de la requête : entier borné (anti-injection SQL)
     limit = Math.min(Math.max(1, Math.trunc(Number(limit)) || 10), 100);

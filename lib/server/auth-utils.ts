@@ -1,6 +1,7 @@
 // @/lib/server/auth-utils.ts
-'use server';
-import { getUserByAuthId } from '@/actions/users';
+// Module serveur interne : volontairement SANS 'use server'. Ces fonctions créent ou
+// relient des comptes sans contrôle : elles ne doivent pas être appelables du navigateur.
+import { getUserByAuthId, withoutPassword } from '@/lib/server/user-queries';
 import { query, queryOne } from '@/lib/db/neon-client';
 import { UserDocument } from '@/types/user';
 import { AccountConflictError } from '@/lib/server/account-errors';
@@ -10,7 +11,7 @@ import { User } from 'firebase/auth';
 export async function getUserByFirebaseUid(uid: string): Promise<UserDocument | null> {
   try {
     const sql = `SELECT * FROM users WHERE auth_id = $1 AND is_active = true`;
-    return await queryOne<UserDocument>(sql, [uid]);
+    return withoutPassword(await queryOne<UserDocument>(sql, [uid]));
   } catch (error) {
     console.error('Error getting user by Firebase UID:', error);
     return null;

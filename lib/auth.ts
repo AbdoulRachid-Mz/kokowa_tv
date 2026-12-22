@@ -1,7 +1,8 @@
 // lib/auth.ts
-'use server';
+// Module serveur interne : volontairement SANS 'use server', qui exposerait
+// chaque fonction exportée comme un point d'entrée HTTP public.
 
-import { cookies } from 'next/headers';
+import { cookies, headers } from 'next/headers';
 import { verifyFirebaseToken } from './server/auth-middleware';
 import { getUserByFirebaseUid } from './server/auth-utils';
 
@@ -29,7 +30,11 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
     const cookieStore = await cookies();
     const token = cookieStore.get('token')?.value || cookieStore.get('firebase_session')?.value;
 
-    if (!token) {
+    // Sans cookie, accepter le jeton Firebase « Bearer » (application mobile, API),
+    // vérifié cryptographiquement par verifyFirebaseToken.
+    const authorization = token ? null : (await headers()).get('authorization');
+
+    if (!token && !authorization?.startsWith('Bearer ')) {
       return null;
     }
 
@@ -38,7 +43,7 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
     // Auparavant le cookie était passé en « Bearer », chemin réservé aux ID tokens
     // mobiles : la vérification échouait et getCurrentUser renvoyait toujours null,
     // ce qui bloquait tous les contrôles de rôle côté serveur (hasRole, assertAdmin).
-    const mockRequest = new Request('http://localhost');
+    const mockRequest = new Request('http://localhost', authorization ? { headers: { authorization } } : undefined);
 
     const authResult = await verifyFirebaseToken(mockRequest as any);
     

@@ -1,6 +1,7 @@
 // @/actions/notifications.ts
 'use server';
-import { requireStaff, requireUser } from "@/lib/server/action-guard";
+import { requireStaff } from "@/lib/server/action-guard";
+import { requireSelfOrStaff } from "@/lib/server/access";
 
 import { query, queryOne } from '@/lib/db/neon-client';
 import { notificationSchema } from '@/validation/schemas';
@@ -11,6 +12,8 @@ import { sendPushNotification, sendPushToTopic } from '@/lib/push';
 export async function getNotifications(
   filters: NotificationFilters = {}
 ): Promise<PaginatedResponse<Notification>> {
+  // Sans user_id : toutes les notifications, donc équipe uniquement.
+  await requireSelfOrStaff(filters.user_id);
   try {
     const {
       user_id,
@@ -158,7 +161,8 @@ export async function getNotificationById(id: number, options: {
     if (!result) {
       throw new Error('Notification non trouvée');
     }
-    
+
+    await requireSelfOrStaff(result.user_id);
     return result;
   } catch (error) {
     console.error('Error in getNotificationById:', error);
@@ -262,7 +266,7 @@ export async function createNotification(formData: FormData) {
 
 
 export async function markNotificationAsRead(id: number) {
-  await requireUser(); // accès contrôlé côté serveur
+  await getNotificationById(id, { with_relations: false }); // vérifie le propriétaire
   try {
     const sql = `
       UPDATE notifications 
@@ -281,7 +285,7 @@ export async function markNotificationAsRead(id: number) {
 }
 
 export async function markAllNotificationsAsRead(userId: number) {
-  await requireUser(); // accès contrôlé côté serveur
+  await requireSelfOrStaff(userId);
   try {
     const sql = `
       UPDATE notifications 
@@ -300,7 +304,7 @@ export async function markAllNotificationsAsRead(userId: number) {
 }
 
 export async function deleteNotification(id: number) {
-  await requireUser(); // accès contrôlé côté serveur
+  await getNotificationById(id, { with_relations: false }); // vérifie le propriétaire
   try {
     const existing = await getNotificationById(id, { with_relations: false });
     if (!existing) {
@@ -326,6 +330,7 @@ export async function getUserNotifications(userId: number, filters: Omit<Notific
 }
 
 export async function getUnreadNotificationsCount(userId: number) {
+  await requireSelfOrStaff(userId);
   try {
     const sql = `
       SELECT COUNT(*) as count

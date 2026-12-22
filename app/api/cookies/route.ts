@@ -4,6 +4,7 @@ import { getAllCookies } from "@/actions/cookies";
 import { NextResponse } from "next/server";
 
 export async function GET() {
-    const cookies = await getAllCookies();
+    // Jamais les valeurs : le cookie de session est httpOnly, donc caché au JavaScript
+    const cookies = (await getAllCookies()).map(({ name }) => ({ name }));
   return NextResponse.json({ cookies });
 }

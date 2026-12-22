@@ -2,6 +2,8 @@
 'use server';
 
 import { query } from '@/lib/db/neon-client';
+import { requireStaff } from '@/lib/server/action-guard';
+import { withoutPassword } from '@/lib/server/user-queries';
 import { 
   // Types d'entités
   Fighter, Region, Competition, CompetitionEdition, Match, 
@@ -95,8 +97,6 @@ export interface EntityQueryOptions<TFilters = BaseFilters> {
   sortBy?: string;
   sortOrder?: 'asc' | 'desc';
   withRelations?: boolean | string[];
-  customWhere?: string;
-  customParams?: any[];
 }
 
 // Interface pour le résultat de construction de requête
@@ -722,25 +722,10 @@ class EntityQueryBuilder {
 
   // Construire la requête finale
   build(): QueryBuildResult {
-    const { sortBy = 'created_at', sortOrder = 'DESC', customWhere, customParams } = this.options;
+    const { sortBy = 'created_at', sortOrder = 'DESC' } = this.options;
 
-    // Ajouter les paramètres personnalisés
-    if (customParams) {
-      this.params.push(...customParams);
-    }
-
-    // Construire la clause WHERE
-    let whereClause = '';
-    if (this.whereClauses.length > 0 || customWhere) {
-      const conditions = [];
-      if (this.whereClauses.length > 0) {
-        conditions.push(this.whereClauses.join(' AND '));
-      }
-      if (customWhere) {
-        conditions.push(customWhere);
-      }
-      whereClause = `WHERE ${conditions.join(' AND ')}`;
-    }
+    const whereClause =
+      this.whereClauses.length > 0 ? `WHERE ${this.whereClauses.join(' AND ')}` : '';
 
     // Requête COUNT
     const countSql = `
@@ -774,10 +759,19 @@ class EntityQueryBuilder {
 }
 
 // Fonction principale pour récupérer les entités
+// Seuls types lisibles sans être de l'équipe (filtres de la page publique /matches).
+// Tout autre type (utilisateurs, messages, notifications…) exige un membre de l'équipe.
+const PUBLIC_ENTITY_TYPES = new Set<string>(['editions', 'phases', 'phase-groups', 'sub-groups']);
+
+async function assertCanReadEntity(entityType: EntityType): Promise<void> {
+  if (!PUBLIC_ENTITY_TYPES.has(toPluralEntityType(entityType))) await requireStaff();
+}
+
 export async function getEntities<T = any>(
   entityType: EntityType,
   options: EntityQueryOptions = {}
 ): Promise<PaginatedResponse<T>> {
+  await assertCanReadEntity(entityType);
   try {
     const {
       page = 1,
@@ -816,7 +810,7 @@ export async function getEntities<T = any>(
     const totalPages = Math.ceil(total / validatedLimit);
 
     return {
-      data,
+      data: pluralType === 'users' ? data.map(withoutPassword) : data,
       pagination: {
         page: validatedPage,
         limit: validatedLimit,
@@ -1097,6 +1091,7 @@ export async function getEntityById<T = any>(
   id: number,
   withRelations: boolean = true
 ): Promise<T | null> {
+  await assertCanReadEntity(entityType);
   try {
     const pluralType = toPluralEntityType(entityType);
     const builder = new EntityQueryBuilder(entityType, { withRelations });
@@ -1107,7 +1102,7 @@ export async function getEntityById<T = any>(
     const { sql, params } = builder.build();
     const results = await query<T>(sql, params.slice(0, -2));
     
-    return results[0] || null;
+    return withoutPassword(results[0]) || null;
   } catch (error) {
     console.error(`Error in getEntityById for ${entityType}:`, error);
     throw new Error(`Erreur lors de la récupération de l'entité`);
@@ -1120,6 +1115,7 @@ export async function getEntityBySlug<T = any>(
   slug: string,
   withRelations: boolean = true
 ): Promise<T | null> {
+  await assertCanReadEntity(entityType);
   try {
     const pluralType = toPluralEntityType(entityType);
     const tableName = ENTITY_TABLE_MAP[pluralType as keyof typeof ENTITY_TABLE_MAP];
@@ -1131,7 +1127,7 @@ export async function getEntityBySlug<T = any>(
     const { sql, params } = builder.build();
     const results = await query<T>(sql, params.slice(0, -2));
     
-    return results[0] || null;
+    return withoutPassword(results[0]) || null;
   } catch (error) {
     console.error(`Error in getEntityBySlug for ${entityType}:`, error);
     throw new Error(`Erreur lors de la récupération de l'entité par slug`);

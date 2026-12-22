@@ -6,7 +6,7 @@ import { removeEntity } from "@/lib/server/entity-deletion";
 import { query, queryOne } from "@/lib/db/neon-client";
 import { fighterSchema } from "@/validation/schemas";
 import { revalidatePath, cacheTag, revalidateTag, cacheLife } from "next/cache";
-import { emitFighterEvent } from "./realtime";
+import { emitFighterEvent } from "@/lib/realtime/emit";
 import {
   ArchiveFighterAchievementFilters,
   Fighter,

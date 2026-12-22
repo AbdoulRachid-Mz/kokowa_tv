@@ -2,6 +2,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getTablesList, getTableInfo, getDatabaseSummary } from '@/actions/database';
 import { withAdminAuth, ApiContext } from '@/lib/server/api-handler';
+import { errorStatus } from '@/lib/server/access';
 
 // GET /api/database?page=1&limit=20&search=users - Protégé aux administrateurs
 export const GET = withAdminAuth(
@@ -28,7 +29,7 @@ export const GET = withAdminAuth(
     } catch (err: any) {
       return NextResponse.json(
         { error: err.message || 'Erreur serveur' },
-        { status: 500 }
+        { status: errorStatus(err) }
       );
     }
   },

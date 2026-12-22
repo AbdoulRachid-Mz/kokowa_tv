@@ -13,7 +13,7 @@ import { sendPushToCategory } from '@/lib/push';
 import { isMatchPushEnabledCached } from '@/lib/server/push-settings';
 import { PoolClient } from 'pg';
 
-import { emitMatchEvent, emitRealtimeEvent } from './realtime';
+import { emitMatchEvent, emitRealtimeEvent } from '@/lib/realtime/emit';
 
 export async function getMatches(
   filters: MatchFilters = {}

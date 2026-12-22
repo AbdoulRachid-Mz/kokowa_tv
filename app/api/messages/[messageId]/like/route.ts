@@ -1,6 +1,7 @@
 // app/api/messages/[id]/like/route.ts
 import { NextRequest, NextResponse } from 'next/server';
 import { likeMessage } from '@/actions/messages';
+import { errorStatus } from '@/lib/server/access';
 
 interface Props {
   params: Promise<{ messageId: string }>
@@ -24,7 +25,7 @@ export async function PATCH(
     console.error('API Error PATCH /api/messages/[id]/like:', error);
     return NextResponse.json(
       { error: error.message || 'Erreur lors du like du message' },
-      { status: 500 }
+      { status: errorStatus(error) }
     );
   }
 }

@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getUserByAuthId } from '@/actions/users';
+import { getUserByAuthId } from '@/lib/server/user-queries';
+import { ActionAuthError, STAFF_ROLES, requireUser } from '@/lib/server/action-guard';
+import { errorStatus } from '@/lib/server/access';
 
 export async function GET(
   request: NextRequest,
@@ -7,6 +9,13 @@ export async function GET(
 ) {
   try {
     const { userId } = await params;
+
+    // Fiche complète (e-mail, messages, notifications) : soi-même ou l'équipe
+    const caller = await requireUser();
+    const role = String(caller.role ?? '').trim().toLowerCase();
+    if (caller.uid !== userId && !(STAFF_ROLES as readonly string[]).includes(role)) {
+      throw new ActionAuthError("Accès refusé : cette fiche appartient à un autre utilisateur.");
+    }
     
     const user = await getUserByAuthId(userId, {
       with_relations: true,
@@ -34,7 +43,7 @@ export async function GET(
     console.error('Error fetching user:', error);
     return NextResponse.json(
       { error: 'Erreur lors de la récupération de l\'utilisateur' },
-      { status: 500 }
+      { status: errorStatus(error) }
     );
   }
 }

@@ -4,7 +4,7 @@ import { sendMatchPush } from "@/actions/matches";
 import { after } from "next/server";
 import { pool, query } from "../db/neon-client";
 import type { PoolClient } from "pg";
-import { emitMatchEvent } from "@/actions/realtime";
+import { emitMatchEvent } from "@/lib/realtime/emit";
 import { getMatchById } from "@/actions/matches-2";
 import {
   clearEditionLiveMatchIfMatches,

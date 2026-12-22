@@ -93,7 +93,7 @@ export async function getBelts(
       default:
         orderClause += 'b.color';
     }
-    orderClause += ` ${sort_order.toUpperCase()}`;
+    orderClause += ` ${String(sort_order).toLowerCase() === 'desc' ? 'DESC' : 'ASC'}`;
 
     // Requête principale
     const dataSql = `

@@ -115,6 +115,8 @@ export async function proxy(request: NextRequest) {
 
   // 6. Injection des métadonnées de requête dans les headers pour les Server Components & Layouts
   const requestHeaders = new Headers(request.headers);
+  // Ne jamais relayer des en-têtes d'identité fournis par le client
+  for (const name of ["x-user-uid", "x-user-role", "x-user-email"]) requestHeaders.delete(name);
   requestHeaders.set("x-pathname", pathname);
   if (isValidSession && uid) {
     requestHeaders.set("x-user-uid", uid);

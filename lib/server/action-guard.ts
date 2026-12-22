@@ -12,8 +12,11 @@ import { getCurrentUser, type CurrentUser } from "@/lib/auth";
 export const STAFF_ROLES = ["admin", "editor", "moderator", "fighter_manager"] as const;
 
 export class ActionAuthError extends Error {
-  constructor(message: string) {
+  /** 401 : pas connecté ; 403 : connecté mais pas autorisé. */
+  readonly status: number;
+  constructor(message: string, status = 403) {
     super(message);
+    this.status = status;
     this.name = "ActionAuthError";
   }
 }
@@ -26,7 +29,7 @@ function normalizedRole(user: CurrentUser | null): string {
 /** Exige un utilisateur connecté (n'importe quel rôle). */
 export async function requireUser(): Promise<CurrentUser> {
   const user = await getCurrentUser();
-  if (!user) throw new ActionAuthError("Connexion requise.");
+  if (!user) throw new ActionAuthError("Connexion requise.", 401);
   return user;
 }
 
@@ -35,7 +38,7 @@ export async function requireStaff(): Promise<CurrentUser> {
   const user = await getCurrentUser();
   if (!user) {
     // Pas de cookie de session valide : il suffit de recharger la page (ou de se reconnecter)
-    throw new ActionAuthError("Session expirée : rechargez la page ou reconnectez-vous.");
+    throw new ActionAuthError("Session expirée : rechargez la page ou reconnectez-vous.", 401);
   }
   if (!(STAFF_ROLES as readonly string[]).includes(normalizedRole(user))) {
     throw new ActionAuthError("Accès refusé : réservé à l'équipe Kokowa TV.");
@@ -47,7 +50,7 @@ export async function requireStaff(): Promise<CurrentUser> {
 export async function requireAdmin(): Promise<CurrentUser> {
   const user = await getCurrentUser();
   if (!user) {
-    throw new ActionAuthError("Session expirée : rechargez la page ou reconnectez-vous.");
+    throw new ActionAuthError("Session expirée : rechargez la page ou reconnectez-vous.", 401);
   }
   if (normalizedRole(user) !== "admin") {
     throw new ActionAuthError("Accès refusé : privilèges administrateur requis.");

@@ -1,6 +1,7 @@
 // app/api/stats/route.ts - Version corrigée
 import { NextRequest, NextResponse } from 'next/server';
 import { getStats, getRecentActivities } from '@/actions/stats';
+import { errorStatus } from '@/lib/server/access';
 
 export async function GET(request: NextRequest) {
   try {
@@ -42,7 +43,7 @@ export async function GET(request: NextRequest) {
           error: error.message,
           timestamp: new Date().toISOString()
         },
-        { status: 400 }
+        { status: errorStatus(error) === 500 ? 400 : errorStatus(error) }
       );
     }
     
@@ -89,7 +90,7 @@ export async function POST(request: NextRequest) {
         error: 'Erreur lors du traitement de la requête',
         timestamp: new Date().toISOString()
       },
-      { status: 500 }
+      { status: errorStatus(error) }
     );
   }
 }

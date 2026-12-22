@@ -6,7 +6,7 @@ import { removeEntity } from "@/lib/server/entity-deletion";
 import { pool, query, queryOne } from "@/lib/db/neon-client";
 import { subGroupSchema } from "@/validation/schemas";
 import { revalidatePath, cacheTag, revalidateTag, cacheLife } from "next/cache";
-import { emitSubGroupEvent } from "./realtime";
+import { emitSubGroupEvent } from "@/lib/realtime/emit";
 import {
   SubGroup,
   SubGroupFilters,

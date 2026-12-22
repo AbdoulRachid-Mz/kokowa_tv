@@ -1,5 +1,5 @@
 // lib/session.ts
-'use server';
+// Module serveur interne : volontairement SANS 'use server' (voir lib/auth.ts).
 
 import { cookies } from 'next/headers';
 import { getCurrentUser } from './auth';

@@ -1,6 +1,7 @@
 // app/api/messages/[id]/route.ts
 import { NextRequest, NextResponse } from 'next/server';
 import { getMessageById, updateMessage, deleteMessage, markMessageAsRead, likeMessage } from '@/actions/messages';
+import { errorStatus } from '@/lib/server/access';
 
 interface Props {
   params: Promise<{ messageId: string }>
@@ -26,7 +27,7 @@ export async function GET(
     console.error('API Error GET /api/messages/[id]:', error);
     return NextResponse.json(
       { error: error.message || 'Erreur lors de la récupération du message' },
-      { status: 500 }
+      { status: errorStatus(error) }
     );
   }
 }
@@ -51,7 +52,7 @@ export async function PUT(
     console.error('API Error PUT /api/messages/[id]:', error);
     return NextResponse.json(
       { error: error.message || 'Erreur lors de la modification du message' },
-      { status: 500 }
+      { status: errorStatus(error) }
     );
   }
 }
@@ -74,7 +75,7 @@ export async function DELETE(
     console.error('API Error DELETE /api/messages/[id]:', error);
     return NextResponse.json(
       { error: error.message || 'Erreur lors de la suppression du message' },
-      { status: 500 }
+      { status: errorStatus(error) }
     );
   }
 }

@@ -1,6 +1,7 @@
 // app/api/interactions/user/[userId]/route.ts
 import { NextRequest, NextResponse } from 'next/server';
 import { getUserInteractions } from '@/actions/interactions';
+import { errorStatus } from '@/lib/server/access';
 
 interface Props {
   params: Promise<{ userId: string }>
@@ -36,7 +37,7 @@ export async function GET(
     console.error('API Error GET /api/interactions/user/[userId]:', error);
     return NextResponse.json(
       { error: error.message || 'Erreur lors de la récupération des interactions utilisateur' },
-      { status: 500 }
+      { status: errorStatus(error) }
     );
   }
 }

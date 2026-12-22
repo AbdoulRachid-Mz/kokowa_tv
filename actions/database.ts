@@ -58,7 +58,7 @@ export interface PaginatedTableResponse {
 }
 
 // Fonction utilitaire pour obtenir toutes les tables de la base de données
-export async function getAllTableNames(): Promise<string[]> {
+async function getAllTableNames(): Promise<string[]> {
   try {
     const sql = `
       SELECT table_name 
@@ -76,7 +76,7 @@ export async function getAllTableNames(): Promise<string[]> {
 }
 
 // Fonction pour obtenir les colonnes d'une table avec leurs contraintes
-export async function getTableColumns(tableName: string): Promise<TableColumn[]> {
+async function getTableColumns(tableName: string): Promise<TableColumn[]> {
   try {
     const sql = `
       SELECT 
@@ -129,7 +129,7 @@ export async function getTableColumns(tableName: string): Promise<TableColumn[]>
 }
 
 // Fonction pour obtenir le nombre de lignes d'une table
-export async function getTableRowCount(tableName: string): Promise<number> {
+async function getTableRowCount(tableName: string): Promise<number> {
   try {
     // Utiliser une requête préparée avec un nom de table validé
     const validTableName = tableName.replace(/[^a-zA-Z0-9_]/g, '');
@@ -152,7 +152,7 @@ export async function getTableRowCount(tableName: string): Promise<number> {
 }
 
 // Fonction pour obtenir les tables enfantes (qui référencent cette table)
-export async function getChildTables(tableName: string): Promise<string[]> {
+async function getChildTables(tableName: string): Promise<string[]> {
   try {
     const sql = `
       SELECT DISTINCT
@@ -174,7 +174,7 @@ export async function getChildTables(tableName: string): Promise<string[]> {
 }
 
 // Fonction pour obtenir les tables parentes (référencées par cette table)
-export async function getParentTables(tableName: string): Promise<string[]> {
+async function getParentTables(tableName: string): Promise<string[]> {
   try {
     const sql = `
       SELECT DISTINCT
@@ -196,7 +196,7 @@ export async function getParentTables(tableName: string): Promise<string[]> {
 }
 
 // Fonction pour obtenir les index d'une table
-export async function getTableIndexes(tableName: string): Promise<string[]> {
+async function getTableIndexes(tableName: string): Promise<string[]> {
   try {
     const sql = `
       SELECT indexname as name
@@ -214,7 +214,7 @@ export async function getTableIndexes(tableName: string): Promise<string[]> {
 }
 
 // Fonction pour obtenir les triggers d'une table
-export async function getTableTriggers(tableName: string): Promise<string[]> {
+async function getTableTriggers(tableName: string): Promise<string[]> {
   try {
     const sql = `
       SELECT trigger_name as name
@@ -233,6 +233,7 @@ export async function getTableTriggers(tableName: string): Promise<string[]> {
 
 // Fonction principale pour obtenir les informations détaillées d'une table
 export async function getTableInfo(tableName: string): Promise<TableInfo> {
+  await requireAdmin();
   try {
     const [
       columns,
@@ -271,6 +272,7 @@ export async function getTablesList(
   limit: number = 20,
   search?: string
 ): Promise<PaginatedTableResponse> {
+  await requireAdmin();
   try {
     const allTables = await getAllTableNames();
     
@@ -327,6 +329,7 @@ export async function getTablesList(
 
 // Fonction pour obtenir plusieurs tables avec leurs informations détaillées
 export async function getMultipleTablesInfo(tableNames: string[]): Promise<TableInfo[]> {
+  await requireAdmin();
   try {
     const tablesInfo = await Promise.all(
       tableNames.map(tableName => getTableInfo(tableName))
@@ -411,6 +414,7 @@ export async function setupDefaultTables() {
 
 // Fonction pour obtenir un résumé de la base de données
 export async function getDatabaseSummary() {
+  await requireAdmin();
   try {
     const tableNames = await getAllTableNames();
     
@@ -458,6 +462,19 @@ export async function getDatabaseSummary() {
 
 const BACKUPS_ROOT = path.join(process.cwd(), 'database/backups');
 
+/** Dossier d'une sauvegarde : un simple nom, jamais un chemin (« ../ »). */
+function snapshotDir(name: string): string {
+  if (!/^[\w-]+$/.test(name)) throw new Error('Nom de sauvegarde invalide');
+  return path.join(BACKUPS_ROOT, name);
+}
+
+/** Refuse un nom de table qui n'existe pas dans la base (anti-injection SQL). */
+async function assertKnownTables(names: string[]): Promise<void> {
+  const known = new Set(await getAllTableNames());
+  const unknown = names.find((name) => !known.has(name));
+  if (unknown !== undefined) throw new Error(`Table inconnue : ${unknown}`);
+}
+
 /**
  * Exporte les données d'une table ou de toutes les tables vers des fichiers JSON
  * Organise les exports dans des dossiers par date
@@ -466,7 +483,7 @@ export async function exportTableData(tableName?: string, snapshotName?: string)
   await assertAdmin();
   try {
     const dateDir = snapshotName || new Date().toISOString().split('T')[0];
-    const dataDir = path.join(BACKUPS_ROOT, dateDir);
+    const dataDir = snapshotDir(dateDir);
 
     if (!fs.existsSync(dataDir)) {
       fs.mkdirSync(dataDir, { recursive: true });
@@ -474,6 +491,7 @@ export async function exportTableData(tableName?: string, snapshotName?: string)
 
     let tables = [];
     if (tableName) {
+      await assertKnownTables([tableName]);
       tables = [tableName];
     } else {
       tables = await getAllTableNames();
@@ -483,7 +501,7 @@ export async function exportTableData(tableName?: string, snapshotName?: string)
 
     const results = [];
     for (const table of tables) {
-      const data = await query(`SELECT * FROM ${table}`);
+      const data = await query(`SELECT * FROM "${table}"`);
       const filePath = path.join(dataDir, `${table}.json`);
       fs.writeFileSync(filePath, JSON.stringify(data, null, 2));
       results.push({ table, count: data.length });
@@ -513,6 +531,7 @@ export async function exportTableData(tableName?: string, snapshotName?: string)
  * Récupère la liste des backups disponibles
  */
 export async function getAvailableBackups() {
+  await requireAdmin();
   try {
     if (!fs.existsSync(BACKUPS_ROOT)) return [];
     const dirs = fs.readdirSync(BACKUPS_ROOT, { withFileTypes: true })
@@ -532,7 +551,7 @@ export async function getAvailableBackups() {
 export async function importTableData(tableName?: string, snapshotName: string = 'latest') {
   await assertAdmin();
   try {
-    const dataDir = path.join(BACKUPS_ROOT, snapshotName);
+    const dataDir = snapshotDir(snapshotName);
     
     if (!fs.existsSync(dataDir)) {
       throw new Error(`Dossier de données non trouvé: ${snapshotName}`);
@@ -545,6 +564,8 @@ export async function importTableData(tableName?: string, snapshotName: string =
       files = fs.readdirSync(dataDir).filter(f => f.endsWith('.json'));
     }
 
+    await assertKnownTables(files.map(f => f.replace('.json', '')));
+
     const results = [];
     for (const file of files) {
       const table = file.replace('.json', '');
@@ -555,6 +576,13 @@ export async function importTableData(tableName?: string, snapshotName: string =
       const data = JSON.parse(fs.readFileSync(filePath, 'utf8'));
       if (data.length === 0) continue;
 
+      // Les noms de colonnes viennent du fichier : n'accepter que ceux de la table
+      const knownColumns = new Set((await getTableColumns(table)).map(c => c.name));
+      for (const row of data) {
+        const unknown = Object.keys(row).find(k => !knownColumns.has(k));
+        if (unknown !== undefined) throw new Error(`Colonne inconnue dans ${table} : ${unknown}`);
+      }
+
       // Désactiver les triggers (nécessite des droits superuser ou session_replication_role)
       try {
         await query('SET session_replication_role = replica');
@@ -563,13 +591,13 @@ export async function importTableData(tableName?: string, snapshotName: string =
           const keys = Object.keys(row);
           const values = Object.values(row) as QueryValue[];
           const placeholders = keys.map((_, i) => `$${i + 1}`).join(", ");
-          const columns = keys.join(", ");
+          const columns = keys.map(k => `"${k}"`).join(", ");
           
           const onConflict = keys.includes('id') 
-            ? `ON CONFLICT (id) DO UPDATE SET ${keys.map(k => `${k} = EXCLUDED.${k}`).join(", ")}`
+            ? `ON CONFLICT (id) DO UPDATE SET ${keys.map(k => `"${k}" = EXCLUDED."${k}"`).join(", ")}`
             : "";
 
-          const sql = `INSERT INTO ${table} (${columns}) VALUES (${placeholders}) ${onConflict}`;
+          const sql = `INSERT INTO "${table}" (${columns}) VALUES (${placeholders}) ${onConflict}`;
           await query(sql, values);
         }
         

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getStats } from '@/actions/stats';
+import { errorStatus } from '@/lib/server/access';
 
 interface RouteParams {
   params: Promise<{
@@ -38,7 +39,7 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
     if (error instanceof Error) {
       return NextResponse.json(
         { error: error.message },
-        { status: 400 }
+        { status: errorStatus(error) === 500 ? 400 : errorStatus(error) }
       );
     }
     

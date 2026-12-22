@@ -2,6 +2,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getNotifications, createNotification } from '@/actions/notifications';
 import { NotificationFilters } from '@/types';
+import { errorStatus } from '@/lib/server/access';
 
 export async function GET(request: NextRequest) {
   try {
@@ -24,7 +25,7 @@ export async function GET(request: NextRequest) {
     console.error('API Error GET /api/notifications:', error);
     return NextResponse.json(
       { error: error.message || 'Erreur lors de la récupération des notifications' },
-      { status: 500 }
+      { status: errorStatus(error) }
     );
   }
 }
@@ -39,7 +40,7 @@ export async function POST(request: NextRequest) {
     console.error('API Error POST /api/notifications:', error);
     return NextResponse.json(
       { error: error.message || 'Erreur lors de la création de la notification' },
-      { status: 500 }
+      { status: errorStatus(error) }
     );
   }
 }

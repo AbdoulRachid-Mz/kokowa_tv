@@ -10,7 +10,7 @@ import {
   editionRegionSchema,
 } from "@/validation/schemas";
 import { revalidatePath, cacheTag, revalidateTag, cacheLife } from "next/cache";
-import { emitEditionEvent } from "./realtime";
+import { emitEditionEvent } from "@/lib/realtime/emit";
 import {
   CompetitionEdition,
   EditionFighter,
@@ -1102,7 +1102,7 @@ export async function getEditionFighters(
       default:
         orderClause += "f.ranking";
     }
-    orderClause += ` ${sort_order.toUpperCase()}`;
+    orderClause += ` ${String(sort_order).toLowerCase() === 'desc' ? 'DESC' : 'ASC'}`;
 
     // Requête principale
     const dataSql = `
@@ -1228,7 +1228,7 @@ export async function getEditionRegions(
       default:
         orderClause += "r.name";
     }
-    orderClause += ` ${sort_order.toUpperCase()}`;
+    orderClause += ` ${String(sort_order).toLowerCase() === 'desc' ? 'DESC' : 'ASC'}`;
 
     // Requête principale
     const dataSql = `

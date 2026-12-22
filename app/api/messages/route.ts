@@ -1,6 +1,7 @@
 // app/api/messages/route.ts
 import { NextRequest, NextResponse } from 'next/server';
 import { getMessages, createMessage } from '@/actions/messages';
+import { errorStatus } from '@/lib/server/access';
 
 export async function GET(request: NextRequest) {
   try {
@@ -30,7 +31,7 @@ export async function GET(request: NextRequest) {
     console.error('API Error GET /api/messages:', error);
     return NextResponse.json(
       { error: error.message || 'Erreur lors de la récupération des messages' },
-      { status: 500 }
+      { status: errorStatus(error) }
     );
   }
 }
@@ -45,7 +46,7 @@ export async function POST(request: NextRequest) {
     console.error('API Error POST /api/messages:', error);
     return NextResponse.json(
       { error: error.message || 'Erreur lors de la création du message' },
-      { status: 500 }
+      { status: errorStatus(error) }
     );
   }
 }

@@ -1,6 +1,7 @@
 // app/api/messages/[id]/read/route.ts
 import { NextRequest, NextResponse } from 'next/server';
 import { markMessageAsRead } from '@/actions/messages';
+import { errorStatus } from '@/lib/server/access';
 
 interface Props {
   params: Promise<{ messageId: string }>
@@ -24,7 +25,7 @@ export async function PATCH(
     console.error('API Error PATCH /api/messages/[id]/read:', error);
     return NextResponse.json(
       { error: error.message || 'Erreur lors du marquage du message comme lu' },
-      { status: 500 }
+      { status: errorStatus(error) }
     );
   }
 }

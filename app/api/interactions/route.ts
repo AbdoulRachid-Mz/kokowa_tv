@@ -1,6 +1,7 @@
 // app/api/interactions/route.ts
 import { NextRequest, NextResponse } from 'next/server';
 import { getInteractions, createInteraction, getInteractionStats } from '@/actions/interactions';
+import { errorStatus } from '@/lib/server/access';
 
 export async function GET(request: NextRequest) {
   try {
@@ -33,7 +34,7 @@ export async function GET(request: NextRequest) {
     console.error('API Error GET /api/interactions:', error);
     return NextResponse.json(
       { error: error.message || 'Erreur lors de la récupération des interactions' },
-      { status: 500 }
+      { status: errorStatus(error) }
     );
   }
 }
@@ -48,7 +49,7 @@ export async function POST(request: NextRequest) {
     console.error('API Error POST /api/interactions:', error);
     return NextResponse.json(
       { error: error.message || 'Erreur lors de la création de l\'interaction' },
-      { status: 500 }
+      { status: errorStatus(error) }
     );
   }
 }

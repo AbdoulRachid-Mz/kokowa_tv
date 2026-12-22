@@ -1,5 +1,5 @@
 // @/actions/mobile/interactions.ts
-'use server';
+// Volontairement SANS 'use server' : ces fonctions font confiance à authId, vérifié par la route API.
 
 import { query } from '@/lib/db/neon-client';
 import { EntityType, InteractionType } from '@/types';

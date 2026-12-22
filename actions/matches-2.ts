@@ -10,7 +10,7 @@ import { notifyFighterCard } from '@/lib/server/match-push';
 import { Match } from '@/types/match';
 import { PoolClient } from 'pg';
 import { MatchUpdate, updateMatchAndRecompute } from '@/lib/services/match-update.service';
-import { emitRealtimeEvent, emitMatchEvent, emitSubGroupEvent } from './realtime';
+import { emitRealtimeEvent, emitMatchEvent, emitSubGroupEvent } from '@/lib/realtime/emit';
 
 // ========== READ ==========
 

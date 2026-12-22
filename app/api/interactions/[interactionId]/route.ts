@@ -1,6 +1,7 @@
 // app/api/interactions/[id]/route.ts
 import { NextRequest, NextResponse } from 'next/server';
 import { getInteractionById, deleteInteraction } from '@/actions/interactions';
+import { errorStatus } from '@/lib/server/access';
 
 interface Props {
   params: Promise<{ interactionId: string }>
@@ -26,7 +27,7 @@ export async function GET(
     console.error('API Error GET /api/interactions/[id]:', error);
     return NextResponse.json(
       { error: error.message || 'Erreur lors de la récupération de l\'interaction' },
-      { status: 500 }
+      { status: errorStatus(error) }
     );
   }
 }
@@ -49,7 +50,7 @@ export async function DELETE(
     console.error('API Error DELETE /api/interactions/[id]:', error);
     return NextResponse.json(
       { error: error.message || 'Erreur lors de la suppression de l\'interaction' },
-      { status: 500 }
+      { status: errorStatus(error) }
     );
   }
 }

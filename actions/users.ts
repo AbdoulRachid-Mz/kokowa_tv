@@ -3,6 +3,8 @@
 
 import { query, queryOne } from '@/lib/db/neon-client';
 import { hasRole } from '@/lib/auth';
+import { requireStaff } from '@/lib/server/action-guard';
+import { withoutPassword } from '@/lib/server/user-queries';
 import { revalidatePath } from 'next/cache';
 import { User, UserFilters, PaginatedResponse, CreateUserData, UpdateUserData } from '@/types';
 import { userSchema } from '@/validation/schemas';
@@ -23,6 +25,7 @@ async function assertAdmin(): Promise<void> {
 export async function getUsers(
   filters: UserFilters = {}
 ): Promise<PaginatedResponse<User>> {
+  await requireStaff(); // lecture réservée à l'équipe
   try {
     const {
       search = '',
@@ -197,7 +200,7 @@ export async function getUsers(
     );
 
     return {
-      data,
+      data: data.map(withoutPassword),
       pagination: {
         page: validatedPage,
         limit: validatedLimit,
@@ -222,6 +225,7 @@ export async function getUserById(
     is_active?: boolean;
   } = {}
 ) {
+  await requireStaff(); // lecture réservée à l'équipe
   try {
     const {
       with_relations = true,
@@ -313,172 +317,9 @@ export async function getUserById(
       throw new Error('Utilisateur non trouvé');
     }
 
-    return result;
+    return withoutPassword(result);
   } catch (error) {
     console.error('Error in getUserById:', error);
-    throw error;
-  }
-}
-
-export async function getUserByAuthId(
-  auth_id: string,
-  options: {
-    with_relations?: boolean;
-    relations?: {
-      with_messages?: boolean;
-      with_interactions?: boolean;
-      with_notifications?: boolean;
-    };
-    is_active?: boolean;
-  } = {}
-) {
-  try {
-    const {
-      with_relations = false, // Désactivé par défaut pour debug
-      is_active
-    } = options;
-
-    const params: any[] = [auth_id];
-    let whereClause = 'WHERE auth_id = $1';
-
-    if (typeof is_active === 'boolean') {
-      params.push(is_active);
-      whereClause += ` AND is_active = $${params.length}`;
-    }
-
-    // 1. Récupérer d'abord l'utilisateur de base
-    let sql = `SELECT * FROM users ${whereClause}`;
-
-    const userResult = await queryOne<User>(sql, params);
-
-    if (!userResult) {
-      throw new Error('Utilisateur non trouvé');
-    }
-
-    // 2. Si on demande les relations, faire des requêtes séparées
-    if (with_relations) {
-      const userId = userResult.id;
-      const relationsData: any = {};
-
-      // Messages
-      if (options.relations?.with_messages) {
-        const messagesSql = `
-          SELECT 
-            id, content, message_type, entity_type, entity_id,
-            author_id, recipient_id, is_read, is_deleted, like_count,
-            images, video_url, audio_url, created_at, updated_at
-          FROM messages 
-          WHERE author_id = $1 AND is_deleted = false
-          ORDER BY created_at DESC
-        `;
-        const messages = await query(messagesSql, [userId]);
-        relationsData.messages = messages;
-      }
-
-      // Interactions par type
-      if (options.relations?.with_interactions) {
-        const interactionsSql = `
-          SELECT 
-            interaction_type,
-            JSONB_AGG(
-              JSONB_BUILD_OBJECT(
-                'id', id,
-                'entity_type', entity_type,
-                'entity_id', entity_id,
-                'created_at', created_at
-              )
-            ) as data
-          FROM interactions 
-          WHERE user_id = $1
-          GROUP BY interaction_type
-        `;
-        const interactions = await query<{ interaction_type: string; data: any[] }>(interactionsSql, [userId]);
-        
-        const interactionsObj: any = {
-          likes: [],
-          views: [],
-          shares: [],
-          bookmarks: [],
-          follows: []
-        };
-        
-        interactions.forEach(row => {
-          const type = row.interaction_type;
-          if (interactionsObj.hasOwnProperty(type + 's')) {
-            interactionsObj[type + 's'] = row.data;
-          }
-        });
-        
-        relationsData.interactions = interactionsObj;
-      }
-
-      // Notifications
-      if (options.relations?.with_notifications) {
-        // Toutes les notifications
-        const allNotificationsSql = `
-          SELECT 
-            id, title, message, notification_type, entity_type, entity_id,
-            is_read, action_url, priority, expires_at, created_at, updated_at
-          FROM notifications 
-          WHERE user_id = $1
-          ORDER BY created_at DESC
-        `;
-        const allNotifications = await query(allNotificationsSql, [userId]);
-        
-        // Notifications non lues
-        const unreadNotificationsSql = `
-          SELECT 
-            id, title, message, notification_type, entity_type, entity_id,
-            is_read, action_url, priority, expires_at, created_at, updated_at
-          FROM notifications 
-          WHERE user_id = $1 AND is_read = false
-          ORDER BY created_at DESC
-        `;
-        const unreadNotifications = await query(unreadNotificationsSql, [userId]);
-        
-        // Notifications lues
-        const readNotificationsSql = `
-          SELECT 
-            id, title, message, notification_type, entity_type, entity_id,
-            is_read, action_url, priority, expires_at, created_at, updated_at
-          FROM notifications 
-          WHERE user_id = $1 AND is_read = true
-          ORDER BY created_at DESC
-        `;
-        const readNotifications = await query(readNotificationsSql, [userId]);
-        
-        // Compteurs
-        const countsSql = `
-          SELECT 
-            COUNT(*) as total,
-            COUNT(*) FILTER (WHERE is_read = false) as unread,
-            COUNT(*) FILTER (WHERE is_read = true) as read
-          FROM notifications 
-          WHERE user_id = $1
-        `;
-        const countsResult = await queryOne<{ total: string; unread: string; read: string }>(countsSql, [userId]);
-        
-        relationsData.notifications = {
-          all: allNotifications,
-          unread: unreadNotifications,
-          read: readNotifications,
-          counts: {
-            total: parseInt(countsResult?.total || '0'),
-            unread: parseInt(countsResult?.unread || '0'),
-            read: parseInt(countsResult?.read || '0')
-          }
-        };
-      }
-
-      return {
-        ...userResult,
-        ...relationsData
-      };
-    }
-
-    return userResult;
-  } catch (error) {
-    console.error('Error in getUserByAuthId:', error);
     throw error;
   }
 }
@@ -644,16 +485,8 @@ export async function deleteUser(id: number) {
   }
 }
 
-export async function updateUserLastLogin(auth_id: string) {
-  try {
-    const sql = 'UPDATE users SET last_login = CURRENT_TIMESTAMP WHERE auth_id = $1';
-    await query(sql, [auth_id]);
-  } catch (error) {
-    console.error('Error in updateUserLastLogin:', error);
-  }
-}
-
 export async function getUserStats() {
+  await requireStaff(); // lecture réservée à l'équipe
   try {
     const sql = `
       SELECT 
@@ -713,6 +546,7 @@ export async function getUserStats() {
 }
 
 export async function getUsersForSelect() {
+  await requireStaff(); // lecture réservée à l'équipe
   try {
     const sql = `
       SELECT id, username, email, first_name, last_name, role, is_active

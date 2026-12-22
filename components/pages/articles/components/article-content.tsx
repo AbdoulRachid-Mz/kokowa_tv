@@ -1,6 +1,7 @@
 // components/articles/article-content.tsx
 'use client'
 
+import { cleanHtml } from '@/lib/sanitize-html'
 import { Article } from '@/types'
 import { motion } from 'framer-motion'
 import { Typography } from '@/components/ui/typography'
@@ -18,7 +19,7 @@ export function ArticleContent({ article }: ArticleContentProps) {
       if (article.content.includes('<') && article.content.includes('>')) {
         return (
           <div 
-            dangerouslySetInnerHTML={{ __html: article.content }} 
+            dangerouslySetInnerHTML={{ __html: cleanHtml(article.content) }} 
             className="prose dark:prose-invert max-w-none"
           />
         )

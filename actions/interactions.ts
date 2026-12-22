@@ -1,6 +1,7 @@
 // @/actions/interactions.ts
 'use server';
-import { requireUser } from "@/lib/server/action-guard";
+import { ActionAuthError, requireUser } from "@/lib/server/action-guard";
+import { requireSelfOrStaff } from "@/lib/server/access";
 
 import { query, queryOne } from '@/lib/db/neon-client';
 import { interactionSchema } from '@/validation/schemas';
@@ -10,6 +11,11 @@ import { EntityType, Interaction, InteractionFilters, InteractionType, Paginated
 export async function getInteractions(
   filters: InteractionFilters = {}
 ): Promise<PaginatedResponse<Interaction>> {
+  // Public : les réactions d'un contenu précis. L'activité d'un utilisateur, ou la
+  // liste complète, est réservée à cet utilisateur et à l'équipe.
+  if (filters.user_id || !filters.entity_type || !filters.entity_id) {
+    await requireSelfOrStaff(filters.user_id);
+  }
   try {
     const {
       user_id,
@@ -149,17 +155,18 @@ export async function getInteractionById(id: number, options: {
 }
 
 export async function createInteraction(jsonData: any) {
-  await requireUser(); // accès contrôlé côté serveur
+  const user = await requireUser(); // accès contrôlé côté serveur
+  // Accepte un FormData (site web) ou un objet JSON (route API)
+  if (jsonData instanceof FormData) jsonData = Object.fromEntries(jsonData.entries());
   try {
     const rawData = {
-      user_id: jsonData.user_id,
       entity_type: jsonData.entity_type,
       entity_id: jsonData.entity_id,
       interaction_type: jsonData.interaction_type,
     };
 
     const cleanedData = {
-      user_id: Number(rawData.user_id),
+      user_id: Number(user.user_id), // toujours l'appelant
       entity_type: rawData.entity_type as string,
       entity_id: Number(rawData.entity_id),
       interaction_type: rawData.interaction_type as string,
@@ -210,6 +217,7 @@ export async function deleteInteraction(id: number) {
     if (!existing) {
       throw new Error('Interaction non trouvée');
     }
+    await requireSelfOrStaff(existing.user_id);
 
     const sql = 'DELETE FROM interactions WHERE id = $1';
     await query(sql, [id]);
@@ -228,6 +236,7 @@ export async function deleteInteraction(id: number) {
       message: 'Interaction supprimée avec succès' 
     };
   } catch (error) {
+    if (error instanceof ActionAuthError) throw error;
     console.error('Error in deleteInteraction:', error);
     throw new Error('Erreur lors de la suppression de l\'interaction');
   }
