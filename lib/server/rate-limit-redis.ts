@@ -1,52 +1,33 @@
 // @/lib/server/rate-limit-redis.ts
-import { Redis } from '@upstash/redis';
+import { MemoryStore, type Store } from "./rate-limit";
+import { isRedisReady, withRedis } from "./redis";
 
-export interface Store {
-  increment(key: string, windowMs: number): Promise<{ count: number; ttl: number }>;
-}
+export type { Store };
 
-// Singleton Redis pour éviter de recréer la connexion à chaque requête (serverless-safe via globalThis)
-declare global {
-  // eslint-disable-next-line no-var
-  var __kokowa_redis_singleton: Redis | undefined;
-}
-
-function getRedisInstance(redisUrl: string): Redis {
-  if (!process.env.UPSTASH_REDIS_TOKEN) {
-    throw new Error("UPSTASH_REDIS_TOKEN manquant");
-  }
-
-  if (!globalThis.__kokowa_redis_singleton) {
-    globalThis.__kokowa_redis_singleton = new Redis({
-      url: redisUrl,
-      token: process.env.UPSTASH_REDIS_TOKEN,
-    });
-  }
-
-  return globalThis.__kokowa_redis_singleton;
-}
-
+/**
+ * Compteur partagé dans Redis. Si Redis est indisponible, le comptage continue en
+ * mémoire (par serveur) sans faire attendre la requête.
+ */
 export class RedisStore implements Store {
-  private redis: Redis;
-
-  constructor(redisUrl: string) {
-    this.redis = getRedisInstance(redisUrl);
-  }
+  private fallback = new MemoryStore();
 
   async increment(key: string, windowMs: number): Promise<{ count: number; ttl: number }> {
+    if (!isRedisReady()) return this.fallback.increment(key, windowMs);
+
     const now = Date.now();
-    const windowKey = `${key}:${Math.floor(now / windowMs)}`;
-
-    // Pipeline pour atomicité
-    const multi = this.redis.multi();
-    multi.incr(windowKey);
-    multi.expire(windowKey, Math.ceil(windowMs / 1000));
-
-    const [count, ttl] = await multi.exec<[number, number]>();
-
-    return {
-      count,
-      ttl,
-    };
+    const windowIndex = Math.floor(now / windowMs);
+    const windowKey = `${key}:${windowMs}:${windowIndex}`;
+    try {
+      const [count] = await withRedis((redis) =>
+        redis
+          .multi()
+          .incr(windowKey)
+          .expire(windowKey, Math.ceil(windowMs / 1000))
+          .exec<[number, number]>(),
+      );
+      return { count, ttl: (windowIndex + 1) * windowMs - now };
+    } catch {
+      return this.fallback.increment(key, windowMs);
+    }
   }
 }

@@ -81,6 +81,7 @@ export const adminMenuGroups: HeaderMenuGroup[] = [
     title: "Vue d'ensemble",
     items: [
       { title: "Tableau de bord", url: "/ad", icon: BarChart3, description: "Vue d'ensemble générale", requiresAdmin: true },
+      { title: "Utilisation de l'app", url: "/ad/analytics", icon: Activity, description: "Utilisateurs actifs de l'app mobile", requiresAdmin: true },
     ]
   },
   {
@@ -168,6 +169,7 @@ export const getRouteIcon = (path: string) => {
     '/profile/messages': MessageSquare,
     '/profile/notifications': Bell,
     '/ad': BarChart3,
+    '/ad/analytics': Activity,
     '/ad/regions': Globe,
     '/ad/coaches': UserCog,
     '/ad/fighters': Users,

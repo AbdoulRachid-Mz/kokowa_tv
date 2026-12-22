@@ -17,7 +17,7 @@ interface RateLimitConfig {
   store?: Store;
 }
 
-class MemoryStore implements Store {
+export class MemoryStore implements Store {
   private store = new Map<string, { count: number; expires: number }>();
 
   async increment(

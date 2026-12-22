@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { verifyFirebaseToken, AuthUser } from "./auth-middleware";
 import { RateLimiter } from "./rate-limit";
 import { RedisStore } from "./rate-limit-redis";
+import { getRedis } from "./redis";
 import {
   buildPerfLog,
   createPerfContext,
@@ -25,12 +26,9 @@ declare global {
 }
 
 function getRedisStore(): RedisStore | undefined {
-  if (process.env.NODE_ENV !== "production" || !process.env.REDIS_URL) {
-    return undefined;
-  }
-  return (globalThis.__kokowa_default_redis_store ??= new RedisStore(
-    process.env.REDIS_URL,
-  ));
+  // Non configuré ou hors production : comptage en mémoire
+  if (!getRedis()) return undefined;
+  return (globalThis.__kokowa_default_redis_store ??= new RedisStore());
 }
 
 function getDefaultRateLimiter(): RateLimiter {

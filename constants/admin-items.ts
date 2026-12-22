@@ -179,6 +179,7 @@ import {
 
 export const overviewItems = [
   { title: "Tableau de bord", url: "/ad", icon: BarChart3, description: "Vue d'ensemble générale" },
+  { title: "Utilisation de l'app", url: "/ad/analytics", icon: Activity, description: "Utilisateurs actifs de l'app mobile" },
 ]
 
 export const regionItems = [

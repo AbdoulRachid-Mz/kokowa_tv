@@ -44,6 +44,12 @@ const ops: Record<string, Op> = {
 };
 
 const posts: Record<string, Op> = {
+  "/analytics/open": {
+    summary: "Signaler l'ouverture de l'app (anonyme)",
+    method: "post",
+    data: z.object({ accepted: z.boolean() }),
+    body: C.AppOpenBody,
+  },
   "/messages": {
     summary: "Publier un message",
     method: "post",

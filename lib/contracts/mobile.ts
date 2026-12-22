@@ -290,3 +290,14 @@ export type EditionDto = z.infer<typeof Edition>;
 export type RegionDto = z.infer<typeof Region>;
 export type TeamMemberDto = z.infer<typeof TeamMember>;
 export type AppSettingsDto = z.infer<typeof AppSettings>;
+
+// ─── Mesure d'usage ─────────────────────────────────────────────────────────
+
+/** Corps de POST /analytics/open : ouverture anonyme de l'app. */
+export const AppOpenBody = z.object({
+  /** UUID créé au premier lancement et gardé par l'app ; aucun lien avec le compte. */
+  installId: z.uuid(),
+  platform: z.enum(["android", "ios", "other"]),
+  appVersion: z.string().regex(/^[0-9A-Za-z.+_-]{1,20}$/).optional(),
+  isLoggedIn: z.boolean().optional(),
+});
