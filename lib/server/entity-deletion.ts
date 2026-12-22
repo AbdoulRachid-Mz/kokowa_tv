@@ -65,7 +65,21 @@ const isHierarchyType = (type: CoreEntityType): type is HierarchyType => type in
 
 interface Analysis extends DeletionImpact {
   realtime: RealtimePurge | null;
+  commentTargets: CommentTargets | null;
 }
+
+/** Éléments supprimés qui peuvent porter des commentaires. */
+interface CommentTargets {
+  matchIds: number[];
+  competitionIds: number[];
+}
+
+// messages.entity_id n'a pas de clé étrangère (il vise plusieurs tables) : la base ne
+// supprime pas elle-même les commentaires d'un combat ou d'une compétition.
+const COMMENTS_ON_TARGETS = `(
+  (entity_type = 'match' AND entity_id = ANY($1::int[]))
+  OR (entity_type = 'competition' AND entity_id = ANY($2::int[]))
+)`;
 
 async function analyzeHierarchy(client: PoolClient, type: HierarchyType, id: number): Promise<Analysis> {
   const { rows } = await client.query(
@@ -111,6 +125,22 @@ async function analyzeHierarchy(client: PoolClient, type: HierarchyType, id: num
     { label: "palmarès", count: extra[0].achievements },
   );
 
+  const commentTargets: CommentTargets = {
+    matchIds: matches,
+    competitionIds: type === "competition" ? [id] : [],
+  };
+  // Les réponses partent avec leur commentaire (parent_message_id en ON DELETE CASCADE).
+  const { rows: comments } = await client.query(
+    `WITH RECURSIVE thread AS (
+       SELECT id FROM messages WHERE ${COMMENTS_ON_TARGETS}
+       UNION
+       SELECT reply.id FROM messages reply JOIN thread ON reply.parent_message_id = thread.id
+     )
+     SELECT COUNT(*)::int AS count FROM thread`,
+    [commentTargets.matchIds, commentTargets.competitionIds],
+  );
+  dependents.push({ label: "commentaire(s)", count: comments[0].count });
+
   const subGroups = new Map<number, number>();
   for (const row of rows) {
     if (row.sub_group != null) subGroups.set(Number(row.sub_group), Number(row.edition));
@@ -119,6 +149,7 @@ async function analyzeHierarchy(client: PoolClient, type: HierarchyType, id: num
   return {
     dependents,
     blockers: [],
+    commentTargets,
     realtime: {
       editionIds: wholeEditions ? editions : [],
       subGroups:
@@ -206,6 +237,7 @@ async function analyze(client: PoolClient, type: CoreEntityType, id: number, loc
         blockers: await countAll(client, REFERENCES[type].blockers, id),
         dependents: await countAll(client, REFERENCES[type].dependents, id),
         realtime: null,
+        commentTargets: null,
       };
 
   const present = (counts: DeletionCount[]) => counts.filter(({ count }) => count > 0);
@@ -257,7 +289,11 @@ export async function removeEntity(
       );
     }
 
-    // Seule donnée liée sans ON DELETE CASCADE en base.
+    if (analysis.commentTargets) {
+      const { matchIds, competitionIds } = analysis.commentTargets;
+      await client.query(`DELETE FROM messages WHERE ${COMMENTS_ON_TARGETS}`, [matchIds, competitionIds]);
+    }
+    // fighter_transfers n'est pas en ON DELETE CASCADE sur le lutteur.
     if (type === "fighter") {
       await client.query("DELETE FROM fighter_transfers WHERE fighter_id = $1", [id]);
     }

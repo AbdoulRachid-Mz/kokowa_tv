@@ -27,7 +27,7 @@ const messageOf = (promise: Promise<unknown>) =>
 describe.skipIf(!isDisposableDatabase)("Suppression des données", () => {
   beforeEach(async () => {
     purges.length = 0;
-    await pool.query("TRUNCATE regions, fighters, coaches, referees, competitions, competition_editions CASCADE");
+    await pool.query("TRUNCATE regions, fighters, coaches, referees, competitions, competition_editions, messages CASCADE");
     await pool.query(`
       INSERT INTO regions (id, name, code, stadium_name, stadium_image) VALUES (1, 'Maradi', 'MA', 'S', 'i'), (2, 'Tillabéri', 'TI', 'S', 'i'), (3, 'Vide', 'VI', 'S', 'i');
       INSERT INTO fighters (id, first_name, last_name, region_id) VALUES (1, 'A', 'Un', 1), (2, 'B', 'Deux', 2), (3, 'C', 'Trois', 1);
@@ -74,6 +74,26 @@ describe.skipIf(!isDisposableDatabase)("Suppression des données", () => {
     await removeEntity("competition", 1);
     expect(await count("matches")).toBe(1);
     expect(await count("competitions")).toBe(1);
+  });
+
+  it("supprime les commentaires et leurs réponses, pas ceux des autres éléments", async () => {
+    await pool.query(`
+      INSERT INTO users (id, username, email, password_hash) VALUES (9001, 'test-del', 'del@test.local', 'x') ON CONFLICT DO NOTHING;
+      INSERT INTO messages (id, content, entity_type, entity_id, author_id, parent_message_id) VALUES
+        (1, 'combat 1', 'match', 1, 9001, NULL), (2, 'réponse', 'fighter', 1, 9001, 1), (3, 'réponse à la réponse', 'match', 1, 9001, 2),
+        (4, 'autre édition', 'match', 3, 9001, NULL), (5, 'lutteur 1', 'fighter', 1, 9001, NULL),
+        (6, 'compétition 1', 'competition', 1, 9001, NULL), (7, 'compétition 2', 'competition', 2, 9001, NULL);
+    `);
+    const { dependents } = await getEntityDeletionImpact("match", 1);
+    expect(dependents).toEqual([{ label: "commentaire(s)", count: 3 }]);
+    expect(await messageOf(removeEntity("match", 1))).toContain("3 commentaire(s)");
+    expect(await count("messages")).toBe(7);
+
+    const impact = await getEntityDeletionImpact("phase", 1);
+    expect(impact.dependents).toContainEqual({ label: "commentaire(s)", count: 3 });
+    await removeEntity("competition", 1, { cascade: true });
+    const { rows } = await pool.query("SELECT id FROM messages ORDER BY id");
+    expect(rows.map((row: any) => row.id)).toEqual([4, 5, 7]);
   });
 
   it("bloque un lutteur qui a des combats, même avec confirmation", async () => {
