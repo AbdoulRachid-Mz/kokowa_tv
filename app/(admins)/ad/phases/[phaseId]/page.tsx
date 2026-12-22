@@ -1,5 +1,6 @@
 "use client";
 
+import { useEntityDelete } from "@/components/shared/entity-delete-provider";
 import { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { Typography } from "@/components/ui/typography";
@@ -33,6 +34,9 @@ import { DeleteButton } from "@/components/shared/delete-button";
 import { StatsCarousel } from "@/components/shared/stats-carousel";
 
 export default function PhaseDetailPage() {
+  const { deleteHandler } = useEntityDelete();
+  const [reloadKey, setReloadKey] = useState(0);
+  const reload = () => setReloadKey((key) => key + 1);
   const params = useParams();
   const router = useRouter();
   const phaseId = params.phaseId as string;
@@ -65,7 +69,7 @@ export default function PhaseDetailPage() {
     if (phaseId) {
       fetchPhase();
     }
-  }, [phaseId]);
+  }, [phaseId, reloadKey]);
 
   // Hook pour les groupes
   const groupsList = useEntityList<PhaseGroup>({
@@ -499,6 +503,7 @@ export default function PhaseDetailPage() {
                 viewMode={viewMode}
                 onView={() => handleViewGroup(group)}
                 onEdit={() => handleEditGroup(group)}
+                onDelete={deleteHandler("phase-group", (g) => `le groupe « ${g.name} »`, reload)}
               />
             )}
           />

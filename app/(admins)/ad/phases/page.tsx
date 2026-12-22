@@ -1,5 +1,6 @@
 "use client";
 
+import { useEntityDelete } from "@/components/shared/entity-delete-provider";
 import { EntityList } from "@/components/shared/entity-list";
 import { useEntityList } from "@/hooks/use-entity-list";
 import { Typography } from "@/components/ui/typography";
@@ -14,6 +15,7 @@ import { Eye, Pencil, Trash2, MoreHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export default function PhasesPage() {
+  const { deleteHandler } = useEntityDelete();
   const {
     data,
     total,
@@ -128,6 +130,8 @@ export default function PhasesPage() {
         const actions: MenuItemAction[] = [];
         if (onView) actions.push({ id: 'view', label: 'Voir', icon: Eye, onClick: () => onView(phase) });
         if (onEdit) actions.push({ id: 'edit', label: 'Modifier', icon: Pencil, onClick: () => onEdit(phase) });
+        const onDelete = deleteHandler("phase", (p: Phase) => `la phase « ${p.name} »`);
+        if (onDelete) actions.push({ id: 'delete', label: 'Supprimer', icon: Trash2, onClick: () => onDelete(phase), className: 'text-red-500' });
         
         return (
           <Card key={phase.id} className="p-2 relative group hover:shadow-lg transition-all cursor-pointer" onClick={() => onView?.(phase)}>

@@ -1,6 +1,7 @@
 // app/(admins)/ad/matches/[matchId]/page.tsx
 "use client"
 
+import { DeleteButton } from "@/components/shared/delete-button";
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { Typography } from "@/components/ui/typography";
@@ -469,6 +470,14 @@ export default function StandaloneMatchDetailPage() {
           )}
 
           <div className="flex items-center gap-3">
+            <DeleteButton
+              entityType="match"
+              entityId={parsedMatchId}
+              entityName={`Combat n° ${mergedMatch?.match_number || parsedMatchId}`}
+              redirectPath={parsedSubGroupId ? `/ad/sub-groups/${parsedSubGroupId}` : "/ad/matches"}
+              size="sm"
+              iconOnly
+            />
             <div
               className={`w-3 h-3 rounded-full ${
                 isConnected ? "bg-green-500 animate-pulse" : "bg-gray-400"

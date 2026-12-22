@@ -46,7 +46,7 @@ export interface EntityListResponse<T> {
 
 | Fichier | Domaine Fonctionnel | Fonctions Clés | Rôles Requis | Tables Impactées |
 | :--- | :--- | :--- | :--- | :--- |
-| [`database.ts`](./database.ts) | Administration DB | `resetDatabase`, `deleteAllTables`, `exportTableData`, `importTableData` | `admin` | Toutes les tables |
+| [`database.ts`](./database.ts) | Administration DB | `previewEmptyTables`, `emptySelectedTables`, `exportTableData`, `importTableData` | `admin` | Toutes les tables |
 | [`users.ts`](./users.ts) | Utilisateurs & Auth | `getUsers`, `getUserById`, `createUser`, `updateUser`, `deleteUser`, `changeUserRole` | `admin` (mutations sensibles), Lecteur auth | `users` |
 | [`app-settings.ts`](./app-settings.ts) | Configuration Système | `getAppSettings`, `updateAppSettings` | `admin` | `app_settings` |
 | [`cache-utils.ts`](./cache-utils.ts) | Gestion du Cache | `revalidateCachePaths` | Public / Interne | N/A (Next.js Cache) |
@@ -89,8 +89,8 @@ export interface EntityListResponse<T> {
   - `assertAdmin()` est exécuté en précondition stricte de chaque fonction.
   - `importTableData` applique un filtrage strict par liste blanche (`/^[a-zA-Z0-9_]+$/`) sur le nom de la table et chaque colonne pour neutraliser tout risque d'injection SQL.
 - **Fonctions** :
-  - `resetDatabase()` : Réinitialise et purge la base de données.
-  - `deleteAllTables()` : Vide toutes les tables tout en préservant le schéma.
+  - `previewEmptyTables(tables)` : Liste les tables et lignes qu'un vidage effacerait.
+  - `emptySelectedTables(tables, confirmed)` : Vide les tables choisies et celles qui en dépendent, sans toucher au schéma ni aux tables protégées (`lib/protected-tables.ts`).
   - `exportTableData(tableName)` : Extrait le contenu d'une table en JSON.
   - `importTableData(tableName, data)` : Restaure les données dans une table avec requêtes paramétrées.
 

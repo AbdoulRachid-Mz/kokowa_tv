@@ -1,5 +1,6 @@
 "use client";
 
+import { DeleteButton } from "@/components/shared/delete-button";
 import { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { Typography } from "@/components/ui/typography";
@@ -163,29 +164,6 @@ export default function MediaDetailPage() {
     router.push(`/ad/media/${mediaId}/edit`);
   };
 
-  const handleDeleteMedia = async () => {
-    if (!confirm("Êtes-vous sûr de vouloir supprimer ce média ?")) {
-      return;
-    }
-
-    try {
-      const response = await fetch(`/api/media/${mediaId}`, {
-        method: "DELETE",
-      });
-
-      if (response.ok) {
-        toast.success("Média supprimé avec succès");
-        router.push("/ad/media");
-      } else {
-        const error = await response.json();
-        toast.error(error.error || "Erreur lors de la suppression");
-      }
-    } catch (error) {
-      console.error("Erreur:", error);
-      toast.error("Erreur réseau");
-    }
-  };
-
   const handleDownload = () => {
     if (!media?.file_path) return;
     
@@ -274,9 +252,12 @@ export default function MediaDetailPage() {
             <Edit className="h-4 w-4 mr-2" />
             Modifier
           </Button>
-          <Button variant="destructive" onClick={handleDeleteMedia}>
-            Supprimer
-          </Button>
+          <DeleteButton
+            entityType="media"
+            entityId={Number(mediaId)}
+            entityName={media.title}
+            redirectPath="/ad/media"
+          />
         </div>
       </div>
 
@@ -472,13 +453,13 @@ export default function MediaDetailPage() {
                   <Edit className="h-4 w-4 mr-2" />
                   Modifier
                 </Button>
-                <Button
-                  variant="destructive"
+                <DeleteButton
+                  entityType="media"
+                  entityId={Number(mediaId)}
+                  entityName={media.title}
+                  redirectPath="/ad/media"
                   className="w-full justify-start"
-                  onClick={handleDeleteMedia}
-                >
-                  Supprimer
-                </Button>
+                />
               </CardContent>
             </Card>
           </div>

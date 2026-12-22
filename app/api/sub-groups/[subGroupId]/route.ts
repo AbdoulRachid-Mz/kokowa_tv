@@ -1,3 +1,4 @@
+import { deletionErrorResponse } from "@/lib/server/deletion-response";
 import { NextRequest, NextResponse } from 'next/server';
 import { getSubGroupById, updateSubGroup, deleteSubGroup } from '@/actions/sub-groups';
 
@@ -126,6 +127,9 @@ export async function DELETE(
     const result = await deleteSubGroup(subGroupIdNum);
     return NextResponse.json(result);
   } catch (error: any) {
+    const refused = deletionErrorResponse(error);
+    if (refused) return refused;
+
     console.error('Error in DELETE /api/sub-groups/[subGroupId]:', error);
     return NextResponse.json(
       { error: error.message || 'Failed to delete sub-group' },

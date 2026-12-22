@@ -1,5 +1,6 @@
 "use client";
 
+import { useEntityDelete } from "@/components/shared/entity-delete-provider";
 import { EntityList } from "@/components/shared/entity-list";
 import { ArticleCard } from "@/components/entities/article-card";
 import { useEntityList } from "@/hooks/use-entity-list";
@@ -19,6 +20,7 @@ import { useState, useEffect } from "react";
 import { StatsCarousel } from "@/components/shared/stats-carousel";
 
 export default function ArticlesPage() {
+  const { deleteHandler } = useEntityDelete();
   const {
     data,
     total,
@@ -207,6 +209,7 @@ export default function ArticlesPage() {
           onEdit={onEdit}
           onView={handleView}
           onPublish={handlePublish}
+          onDelete={deleteHandler("article", (a) => `l'article « ${a.title} »`)}
         />
       )}
     />

@@ -1,5 +1,6 @@
 "use client";
 
+import { DeleteButton } from "@/components/shared/delete-button";
 import { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { Typography } from "@/components/ui/typography";
@@ -10,7 +11,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   ArrowLeft,
   Edit,
-  Trash2,
   Eye,
   MousePointer,
   Calendar,
@@ -26,20 +26,10 @@ import {
   Clock,
   AlertCircle
 } from "lucide-react";
-import { getAdvertisementById, deleteAdvertisement } from "@/actions/advertisements";
+import { getAdvertisementById } from "@/actions/advertisements";
 import { Advertisement } from "@/types";
 import { PageSkeleton } from "@/components/ui/page-skeleton";
 import { toast } from "sonner";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
 import { Progress } from "@/components/ui/progress";
 import Image from "next/image";
 
@@ -48,7 +38,6 @@ export default function ClientAdvertisementDetail() {
   const router = useRouter();
   const [advertisement, setAdvertisement] = useState<Advertisement | null>(null);
   const [loading, setLoading] = useState(true);
-  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
 
   useEffect(() => {
     loadAdvertisement();
@@ -64,16 +53,6 @@ export default function ClientAdvertisementDetail() {
       toast.error("Erreur lors du chargement de la publicité");
     } finally {
       setLoading(false);
-    }
-  };
-
-  const handleDelete = async () => {
-    try {
-      await deleteAdvertisement(Number(id));
-      toast.success("Publicité supprimée avec succès");
-      router.push("/admin/advertisements");
-    } catch (error) {
-      toast.error("Erreur lors de la suppression");
     }
   };
 
@@ -139,7 +118,7 @@ export default function ClientAdvertisementDetail() {
         </Typography>
 
         <div className="flex gap-3">
-          <Button onClick={() => router.push("/admin/advertisements")}>
+          <Button onClick={() => router.push("/ad/advertisements")}>
             Retour à la liste
           </Button>
         </div>
@@ -178,14 +157,16 @@ export default function ClientAdvertisementDetail() {
         </div>
 
         <div className="flex gap-2">
-          <Button variant="outline" onClick={() => router.push(`/admin/advertisements/${id}/edit`)}>
+          <Button variant="outline" onClick={() => router.push(`/ad/advertisements/${id}/edit`)}>
             <Edit className="h-4 w-4 mr-2" />
             Modifier
           </Button>
-          <Button variant="destructive" onClick={() => setDeleteDialogOpen(true)}>
-            <Trash2 className="h-4 w-4 mr-2" />
-            Supprimer
-          </Button>
+          <DeleteButton
+            entityType="advertisement"
+            entityId={Number(id)}
+            entityName={advertisement.title}
+            redirectPath="/ad/advertisements"
+          />
         </div>
       </div>
 
@@ -521,25 +502,6 @@ export default function ClientAdvertisementDetail() {
           </Card>
         </TabsContent>
       </Tabs>
-
-      {/* Delete Dialog */}
-      <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Confirmer la suppression</AlertDialogTitle>
-            <AlertDialogDescription>
-              Êtes-vous sûr de vouloir supprimer la publicité "{advertisement.title}" ?
-              Cette action est irréversible.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Annuler</AlertDialogCancel>
-            <AlertDialogAction onClick={handleDelete} className="bg-destructive">
-              Supprimer
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import { deletionErrorResponse } from "@/lib/server/deletion-response";
 import { NextRequest, NextResponse } from 'next/server';
 import { getPhaseGroupById, updatePhaseGroup, deletePhaseGroup } from '@/actions/phase-groups';
 
@@ -93,6 +94,9 @@ export async function DELETE(
     const result = await deletePhaseGroup(groupIdNum);
     return NextResponse.json(result);
   } catch (error: any) {
+    const refused = deletionErrorResponse(error);
+    if (refused) return refused;
+
     console.error('API Error DELETE /api/phase-groups/[groupId]:', error);
     return NextResponse.json(
       { error: error.message || 'Erreur lors de la suppression' },

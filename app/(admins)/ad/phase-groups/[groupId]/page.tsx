@@ -1,5 +1,6 @@
 "use client";
 
+import { useEntityDelete } from "@/components/shared/entity-delete-provider";
 import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useParams, useRouter } from "next/navigation";
@@ -35,6 +36,9 @@ import { DeleteButton } from "@/components/shared/delete-button";
 import { StatsCarousel } from "@/components/shared/stats-carousel";
 
 export default function PhaseGroupDetailPage() {
+  const { deleteHandler } = useEntityDelete();
+  const [reloadKey, setReloadKey] = useState(0);
+  const reload = () => setReloadKey((key) => key + 1);
   const params = useParams();
   const router = useRouter();
   const groupId = params.groupId as string;
@@ -67,7 +71,7 @@ export default function PhaseGroupDetailPage() {
     if (groupId) {
       fetchGroup();
     }
-  }, [groupId]);
+  }, [groupId, reloadKey]);
 
   // Hook pour les sous-groupes
   const subGroupsList = useEntityList<SubGroup>({
@@ -504,6 +508,7 @@ export default function PhaseGroupDetailPage() {
                 viewMode={viewMode}
                 onView={() => handleViewSubGroup(subGroup)}
                 onEdit={() => handleEditSubGroup(subGroup)}
+                onDelete={deleteHandler("sub-group", (s) => `la rencontre « ${s.name} »`, reload)}
                 onManageMatches={() => handleManageMatches(subGroup)}
               />
             )}
@@ -542,6 +547,7 @@ export default function PhaseGroupDetailPage() {
                       viewMode="carousel"
                       isCliquable={true}
                       onView={(match) => router.push(`/ad/matches/${match.id}`)}
+                      onDelete={deleteHandler("match", (match) => `le combat n° ${match.match_number ?? match.id}`, reload)}
                     />
                   ))}
                 </div>

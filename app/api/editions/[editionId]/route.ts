@@ -1,3 +1,4 @@
+import { deletionErrorResponse } from "@/lib/server/deletion-response";
 import { NextRequest, NextResponse } from 'next/server';
 import {
   getEditionById,
@@ -69,6 +70,9 @@ export async function DELETE(
     const result = await deleteEdition(EId);
     return NextResponse.json(result);
   } catch (error: any) {
+    const refused = deletionErrorResponse(error);
+    if (refused) return refused;
+
     console.error('DELETE /api/editions/[EId] error:', error);
     return NextResponse.json({ error: error.message || 'Internal server error' }, { status: 500 });
   }

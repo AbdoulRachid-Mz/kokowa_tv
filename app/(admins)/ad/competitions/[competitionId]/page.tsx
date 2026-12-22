@@ -1,6 +1,7 @@
 // app/admin/competitions/[competitionId]/page.tsx
 "use client";
 
+import { useEntityDelete } from "@/components/shared/entity-delete-provider";
 import { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { Typography } from "@/components/ui/typography";
@@ -38,6 +39,9 @@ import { EditionCard } from "@/components/entities/edition-card";
 import { DeleteButton } from "@/components/shared/delete-button";
 
 export default function CompetitionDetailPage() {
+  const { deleteHandler } = useEntityDelete();
+  const [reloadKey, setReloadKey] = useState(0);
+  const reload = () => setReloadKey((key) => key + 1);
   const params = useParams();
   const router = useRouter();
   const competitionId = params.competitionId as string;
@@ -60,8 +64,8 @@ export default function CompetitionDetailPage() {
     setLimit: () => {},
     setSearchTerm: () => {},
     setFilters: () => {},
-    refetch: () => {},
-    onRefresh: () => {},
+    refetch: reload,
+    onRefresh: reload,
     viewMode: 'grid' as const,
     setViewMode: () => {},
   };
@@ -87,7 +91,7 @@ export default function CompetitionDetailPage() {
     if (competitionId) {
       fetchCompetition();
     }
-  }, [competitionId]);
+  }, [competitionId, reloadKey]);
 
   // Statistiques pour la compétition
   const getCompetitionStats = () => {
@@ -153,25 +157,6 @@ export default function CompetitionDetailPage() {
 
   const handleEditEdition = (edition: CompetitionEdition) => {
     router.push(`/ad/editions/${edition.id}/edit`);
-  };
-
-  const handleDeleteEdition = async (edition: CompetitionEdition) => {
-    if (confirm(`Êtes-vous sûr de vouloir supprimer l'édition ${edition.edition_number} ?`)) {
-      try {
-        const response = await fetch(`/api/editions/${edition.id}`, {
-          method: 'DELETE',
-        });
-        
-        if (response.ok) {
-          editionsList.refetch();
-        } else {
-          alert('Erreur lors de la suppression');
-        }
-      } catch (error) {
-        console.error('Erreur:', error);
-        alert('Erreur lors de la suppression');
-      }
-    }
   };
 
   const handleAddEdition = () => {
@@ -375,7 +360,7 @@ export default function CompetitionDetailPage() {
             viewMode={viewMode}
             onView={handleViewEdition}
             onEdit={handleEditEdition}
-            onDelete={handleDeleteEdition}
+            onDelete={deleteHandler("edition", (e) => `l'édition ${e.edition_number} (${e.year})`, reload)}
           />
         )}
       />

@@ -1,6 +1,7 @@
 // @/actions/competitions.ts
 'use server';
 import { requireStaff } from "@/lib/server/action-guard";
+import { removeEntity } from "@/lib/server/entity-deletion";
 
 import { query, queryOne } from '@/lib/db/neon-client';
 import { competitionSchema, competitionEditionSchema } from '@/validation/schemas';
@@ -706,42 +707,7 @@ export async function updateCompetition(id: number, formData: FormData) {
 
 export async function deleteCompetition(id: number) {
   await requireStaff(); // accès contrôlé côté serveur
-  revalidateTag("competitions", {});
-  revalidateTag(`competition:${id}`, {});
-  try {
-    const existing = await getCompetitionById(id, { with_relations: false });
-    if (!existing) {
-      throw new Error('Compétition non trouvée');
-    }
-
-    // Vérifier les données liées
-    const relatedData = await query(`
-      SELECT 
-        (SELECT COUNT(*) FROM competition_editions WHERE competition_id = $1) as edition_count
-    `, [id]);
-
-    const counts = relatedData[0];
-    if (counts.edition_count > 0) {
-      throw new Error(
-        `Impossible de supprimer cette compétition car elle contient ${counts.edition_count} édition(s)`
-      );
-    }
-
-    const sql = 'DELETE FROM competitions WHERE id = $1';
-    await query(sql, [id]);
-        
-    revalidateTag("competitions", {});
-    revalidateTag(`competition:${id}`, {});
-    revalidatePath('/ad/competitions');
-    
-    return { 
-      success: true, 
-      message: 'Compétition supprimée avec succès' 
-    };
-  } catch (error) {
-    console.error('Error in deleteCompetition:', error);
-    throw new Error('Erreur lors de la suppression de la compétition');
-  }
+  return removeEntity("competition", id);
 }
 
 export async function getCompetitionStats() {

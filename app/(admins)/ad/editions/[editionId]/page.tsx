@@ -1,6 +1,8 @@
 // app/admin/editions/[editionId]/page.tsx
 "use client";
 
+import { DeleteButton } from "@/components/shared/delete-button";
+import { useEntityDelete } from "@/components/shared/entity-delete-provider";
 import { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { Typography } from "@/components/ui/typography";
@@ -35,6 +37,9 @@ import { toast } from "sonner"
 import { LiveStreamControl } from "@/components/editions/live-stream-control";
 
 export default function EditionDetailPage() {
+  const { deleteHandler } = useEntityDelete();
+  const [reloadKey, setReloadKey] = useState(0);
+  const reload = () => setReloadKey((key) => key + 1);
   const params = useParams();
   const router = useRouter();
   const editionId = params.editionId as string;
@@ -73,7 +78,7 @@ export default function EditionDetailPage() {
     if (editionId) {
       fetchEdition();
     }
-  }, [editionId]);
+  }, [editionId, reloadKey]);
 
   // Utilisation de useEntityList pour fetcher les données séparément
   const phasesList = useEntityList<Phase>({
@@ -266,6 +271,12 @@ export default function EditionDetailPage() {
         </div>
 
         <div className="flex items-center gap-2">
+          <DeleteButton
+            entityType="edition"
+            entityId={Number(editionId)}
+            entityName={`Édition ${edition.edition_number} - ${edition.year}`}
+            redirectPath={`/ad/competitions/${edition.competition_id}`}
+          />
           <Button variant="outline" onClick={handleEditEdition}>
             <Edit className="h-4 w-4 mr-2" />
             Modifier
@@ -561,6 +572,7 @@ export default function EditionDetailPage() {
                 viewMode={viewMode as "grid" | "list" | "compact"}
                 onView={handleViewPhase}
                 onEdit={handleEditPhase}
+                onDelete={deleteHandler("phase", (p) => `la phase « ${p.name} »`, reload)}
               />
             )}
           />

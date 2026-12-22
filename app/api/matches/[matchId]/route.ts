@@ -1,3 +1,4 @@
+import { deletionErrorResponse } from "@/lib/server/deletion-response";
 import { NextRequest, NextResponse } from 'next/server';
 import { getMatchById, updateMatchFromApi, deleteMatch } from '@/actions/matches';
 
@@ -116,6 +117,9 @@ export async function DELETE(
     return NextResponse.json(result);
 
   } catch (error: any) {
+    const refused = deletionErrorResponse(error);
+    if (refused) return refused;
+
     console.error(`API DELETE /matchs/${"params.id"} error:`, error);
 
     if (error.message === 'Combat non trouvé') {

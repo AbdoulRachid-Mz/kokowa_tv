@@ -201,9 +201,9 @@ export function FighterCard({
                   onClick={(e) => e.stopPropagation()}
                 >
                   <CardActionMenu
-                    onEdit={() => onEdit?.(fighter)}
-                    onView={() => onView?.(fighter)}
-                    onDelete={() => onDelete?.(fighter)}
+                    onEdit={onEdit ? () => onEdit(fighter) : undefined}
+                    onView={onView ? () => onView(fighter) : undefined}
+                    onDelete={onDelete ? () => onDelete(fighter) : undefined}
                     entityName={`le lutteur ${fighter.first_name} ${fighter.last_name}`}
                   />
                 </div>
@@ -226,9 +226,9 @@ export function FighterCard({
               onClick={(e) => e.stopPropagation()}
             >
               <CardActionMenu
-                onEdit={() => onEdit?.(fighter)}
-                onView={() => onView?.(fighter)}
-                onDelete={() => onDelete?.(fighter)}
+                onEdit={onEdit ? () => onEdit(fighter) : undefined}
+                onView={onView ? () => onView(fighter) : undefined}
+                onDelete={onDelete ? () => onDelete(fighter) : undefined}
                 entityName={`le lutteur ${fighter.first_name} ${fighter.last_name}`}
               />
             </div>
@@ -298,7 +298,6 @@ export function CardActionMenu({
     className?: string;
   }[];
 }) {
-  const [isConfirmOpen, setIsConfirmOpen] = useState(false);
   if (!onEdit && !onView && !onDelete && extraActions.length === 0) return null;
 
   return (
@@ -353,7 +352,7 @@ export function CardActionMenu({
             <DropdownMenuItem
               onClick={(e) => {
                 e.stopPropagation();
-                setIsConfirmOpen(true);
+                onDelete();
               }}
               className="text-destructive focus:text-destructive"
             >
@@ -362,53 +361,6 @@ export function CardActionMenu({
           )}
         </DropdownMenuContent>
       </DropdownMenu>
-
-      <Dialog open={isConfirmOpen} onOpenChange={setIsConfirmOpen}>
-        <DialogContent
-          className="sm:max-w-md"
-          onClick={(e) => e.stopPropagation()}
-        >
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-destructive">
-              <AlertTriangle className="w-5 h-5" />
-              Confirmer la suppression
-            </DialogTitle>
-            <DialogDescription>
-              Êtes-vous sûr de vouloir supprimer {entityName} ? Cette action est
-              irréversible et supprimera définitivement toutes les données
-              associées.
-            </DialogDescription>
-          </DialogHeader>
-
-          <DialogFooter className="flex gap-2 sm:gap-0 mt-4">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={(e) => {
-                e.stopPropagation();
-                setIsConfirmOpen(false);
-              }}
-              className="flex-1"
-            >
-              <X className="w-4 h-4 mr-2" />
-              Annuler
-            </Button>
-            <Button
-              type="button"
-              variant="destructive"
-              onClick={(e) => {
-                e.stopPropagation();
-                setIsConfirmOpen(false);
-                onDelete?.();
-              }}
-              className="flex-1"
-            >
-              <Check className="w-4 h-4 mr-2" />
-              Confirmer
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
     </>
   );
 }
@@ -509,9 +461,9 @@ export function MatchCard({
                   onClick={(e) => e.stopPropagation()}
                 >
                   <CardActionMenu
-                    onEdit={() => onEdit?.(match)}
-                    onView={() => onView?.(match)}
-                    onDelete={() => onDelete?.(match)}
+                    onEdit={onEdit ? () => onEdit(match) : undefined}
+                    onView={onView ? () => onView(match) : undefined}
+                    onDelete={onDelete ? () => onDelete(match) : undefined}
                     entityName={`le combat n°${match.match_number}`}
                     extraActions={
                       onEnterScore
@@ -557,9 +509,9 @@ export function MatchCard({
               onClick={(e) => e.stopPropagation()}
             >
               <CardActionMenu
-                onEdit={() => onEdit?.(match)}
-                onView={() => onView?.(match)}
-                onDelete={() => onDelete?.(match)}
+                onEdit={onEdit ? () => onEdit(match) : undefined}
+                onView={onView ? () => onView(match) : undefined}
+                onDelete={onDelete ? () => onDelete(match) : undefined}
                 entityName={`le combat n°${match.match_number}`}
                 extraActions={
                   onEnterScore
@@ -767,9 +719,9 @@ export function SubGroupCard({
                   onClick={(e) => e.stopPropagation()}
                 >
                   <CardActionMenu
-                    onEdit={() => onEdit?.(subGroup)}
-                    onView={() => onView?.(subGroup)}
-                    onDelete={() => onDelete?.(subGroup)}
+                    onEdit={onEdit ? () => onEdit(subGroup) : undefined}
+                    onView={onView ? () => onView(subGroup) : undefined}
+                    onDelete={onDelete ? () => onDelete(subGroup) : undefined}
                     entityName={`la rencontre ${subGroup.name}`}
                     extraActions={
                       onManageMatches
@@ -816,9 +768,9 @@ export function SubGroupCard({
               onClick={(e) => e.stopPropagation()}
             >
               <CardActionMenu
-                onEdit={() => onEdit?.(subGroup)}
-                onView={() => onView?.(subGroup)}
-                onDelete={() => onDelete?.(subGroup)}
+                onEdit={onEdit ? () => onEdit(subGroup) : undefined}
+                onView={onView ? () => onView(subGroup) : undefined}
+                onDelete={onDelete ? () => onDelete(subGroup) : undefined}
                 entityName={`la rencontre ${subGroup.name}`}
                 extraActions={
                   onManageMatches
@@ -941,9 +893,9 @@ export function PhaseGroupCard({
                   onClick={(e) => e.stopPropagation()}
                 >
                   <CardActionMenu
-                    onEdit={() => onEdit?.(group)}
-                    onView={() => onView?.(group)}
-                    onDelete={() => onDelete?.(group)}
+                    onEdit={onEdit ? () => onEdit(group) : undefined}
+                    onView={onView ? () => onView(group) : undefined}
+                    onDelete={onDelete ? () => onDelete(group) : undefined}
                     entityName={`le groupe ${group.name}`}
                   />
                 </div>
@@ -970,9 +922,9 @@ export function PhaseGroupCard({
               onClick={(e) => e.stopPropagation()}
             >
               <CardActionMenu
-                onEdit={() => onEdit?.(group)}
-                onView={() => onView?.(group)}
-                onDelete={() => onDelete?.(group)}
+                onEdit={onEdit ? () => onEdit(group) : undefined}
+                onView={onView ? () => onView(group) : undefined}
+                onDelete={onDelete ? () => onDelete(group) : undefined}
                 entityName={`le groupe ${group.name}`}
               />
             </div>
@@ -1084,9 +1036,9 @@ export function PhaseCard({
                   onClick={(e) => e.stopPropagation()}
                 >
                   <CardActionMenu
-                    onEdit={() => onEdit?.(phase)}
-                    onView={() => onView?.(phase)}
-                    onDelete={() => onDelete?.(phase)}
+                    onEdit={onEdit ? () => onEdit(phase) : undefined}
+                    onView={onView ? () => onView(phase) : undefined}
+                    onDelete={onDelete ? () => onDelete(phase) : undefined}
                     entityName={`la phase ${phase.name}`}
                   />
                 </div>
@@ -1115,9 +1067,9 @@ export function PhaseCard({
               onClick={(e) => e.stopPropagation()}
             >
               <CardActionMenu
-                onEdit={() => onEdit?.(phase)}
-                onView={() => onView?.(phase)}
-                onDelete={() => onDelete?.(phase)}
+                onEdit={onEdit ? () => onEdit(phase) : undefined}
+                onView={onView ? () => onView(phase) : undefined}
+                onDelete={onDelete ? () => onDelete(phase) : undefined}
                 entityName={`la phase ${phase.name}`}
               />
             </div>
@@ -1235,9 +1187,9 @@ export function RegionCard({
                   onClick={(e) => e.stopPropagation()}
                 >
                   <CardActionMenu
-                    onEdit={() => onEdit?.(region)}
-                    onView={() => onView?.(region)}
-                    onDelete={() => onDelete?.(region)}
+                    onEdit={onEdit ? () => onEdit(region) : undefined}
+                    onView={onView ? () => onView(region) : undefined}
+                    onDelete={onDelete ? () => onDelete(region) : undefined}
                     entityName={`la région ${region.name}`}
                   />
                 </div>
@@ -1258,9 +1210,9 @@ export function RegionCard({
               onClick={(e) => e.stopPropagation()}
             >
               <CardActionMenu
-                onEdit={() => onEdit?.(region)}
-                onView={() => onView?.(region)}
-                onDelete={() => onDelete?.(region)}
+                onEdit={onEdit ? () => onEdit(region) : undefined}
+                onView={onView ? () => onView(region) : undefined}
+                onDelete={onDelete ? () => onDelete(region) : undefined}
                 entityName={`la région ${region.name}`}
               />
             </div>
@@ -1378,9 +1330,9 @@ export function CompetitionCard({
                   onClick={(e) => e.stopPropagation()}
                 >
                   <CardActionMenu
-                    onEdit={() => onEdit?.(competition)}
-                    onView={() => onView?.(competition)}
-                    onDelete={() => onDelete?.(competition)}
+                    onEdit={onEdit ? () => onEdit(competition) : undefined}
+                    onView={onView ? () => onView(competition) : undefined}
+                    onDelete={onDelete ? () => onDelete(competition) : undefined}
                     entityName={`la compétition ${competition.name}`}
                   />
                 </div>
@@ -1402,9 +1354,9 @@ export function CompetitionCard({
               onClick={(e) => e.stopPropagation()}
             >
               <CardActionMenu
-                onEdit={() => onEdit?.(competition)}
-                onView={() => onView?.(competition)}
-                onDelete={() => onDelete?.(competition)}
+                onEdit={onEdit ? () => onEdit(competition) : undefined}
+                onView={onView ? () => onView(competition) : undefined}
+                onDelete={onDelete ? () => onDelete(competition) : undefined}
                 entityName={`la compétition ${competition.name}`}
               />
             </div>
@@ -1519,9 +1471,9 @@ export function RefereeCard({
                   onClick={(e) => e.stopPropagation()}
                 >
                   <CardActionMenu
-                    onEdit={() => onEdit?.(referee)}
-                    onView={() => onView?.(referee)}
-                    onDelete={() => onDelete?.(referee)}
+                    onEdit={onEdit ? () => onEdit(referee) : undefined}
+                    onView={onView ? () => onView(referee) : undefined}
+                    onDelete={onDelete ? () => onDelete(referee) : undefined}
                     entityName={`l'arbitre ${referee.first_name} ${referee.last_name}`}
                   />
                 </div>
@@ -1554,9 +1506,9 @@ export function RefereeCard({
               onClick={(e) => e.stopPropagation()}
             >
               <CardActionMenu
-                onEdit={() => onEdit?.(referee)}
-                onView={() => onView?.(referee)}
-                onDelete={() => onDelete?.(referee)}
+                onEdit={onEdit ? () => onEdit(referee) : undefined}
+                onView={onView ? () => onView(referee) : undefined}
+                onDelete={onDelete ? () => onDelete(referee) : undefined}
                 entityName={`l'arbitre ${referee.first_name} ${referee.last_name}`}
               />
             </div>
@@ -2892,9 +2844,9 @@ export function TeamMemberCard({
                   onClick={(e) => e.stopPropagation()}
                 >
                   <CardActionMenu
-                    onEdit={() => onEdit?.(member)}
-                    onView={() => onView?.(member)}
-                    onDelete={() => onDelete?.(member)}
+                    onEdit={onEdit ? () => onEdit(member) : undefined}
+                    onView={onView ? () => onView(member) : undefined}
+                    onDelete={onDelete ? () => onDelete(member) : undefined}
                     entityName={`le membre d'équipe ${member.first_name} ${member.last_name}`}
                   />
                 </div>
@@ -2918,9 +2870,9 @@ export function TeamMemberCard({
               onClick={(e) => e.stopPropagation()}
             >
               <CardActionMenu
-                onEdit={() => onEdit?.(member)}
-                onView={() => onView?.(member)}
-                onDelete={() => onDelete?.(member)}
+                onEdit={onEdit ? () => onEdit(member) : undefined}
+                onView={onView ? () => onView(member) : undefined}
+                onDelete={onDelete ? () => onDelete(member) : undefined}
                 entityName={`le membre d'équipe ${member.first_name} ${member.last_name}`}
               />
             </div>

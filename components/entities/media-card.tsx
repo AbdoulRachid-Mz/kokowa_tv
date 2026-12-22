@@ -92,9 +92,9 @@ export function MediaCard({
           {!isListView && hasActions && (
             <div className="absolute top-2 right-2" onClick={e => e.stopPropagation()}>
               <CardActionMenu 
-                onEdit={() => onEdit?.(media)} 
-                onView={() => onView?.(media)} 
-                onDelete={() => onDelete?.(media)} 
+                onEdit={onEdit ? () => onEdit(media) : undefined} 
+                onView={onView ? () => onView(media) : undefined} 
+                onDelete={onDelete ? () => onDelete(media) : undefined} 
                 onDownload={onDownload ? () => onDownload(media) : undefined}
               />
             </div>
@@ -110,9 +110,9 @@ export function MediaCard({
             {isListView && hasActions && (
               <div className="flex-shrink-0" onClick={e => e.stopPropagation()}>
                 <CardActionMenu 
-                  onEdit={() => onEdit?.(media)} 
-                  onView={() => onView?.(media)} 
-                  onDelete={() => onDelete?.(media)}
+                  onEdit={onEdit ? () => onEdit(media) : undefined} 
+                  onView={onView ? () => onView(media) : undefined} 
+                  onDelete={onDelete ? () => onDelete(media) : undefined}
                   onDownload={onDownload ? () => onDownload(media) : undefined}
                 />
               </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { useEntityDelete } from "@/components/shared/entity-delete-provider";
 import { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { Typography } from "@/components/ui/typography";
@@ -20,6 +21,7 @@ import { EntityList } from "@/components/shared/entity-list";
 import { DeleteButton } from "@/components/shared/delete-button";
 
 export default function ClientRegionDetail({ regionId }: { regionId: number }) {
+  const { deleteHandler } = useEntityDelete();
   const router = useRouter();
 
   const [region, setRegion] = useState<Region | null>(null);
@@ -270,6 +272,7 @@ export default function ClientRegionDetail({ regionId }: { regionId: number }) {
               viewMode={viewMode}
               onView={() => router.push(`/ad/fighters/${fighter.id}`)}
               onEdit={() => router.push(`/ad/fighters/${fighter.id}/edit`)}
+              onDelete={deleteHandler("fighter", (p) => `le lutteur ${p.first_name} ${p.last_name}`)}
             />
           )}
       />

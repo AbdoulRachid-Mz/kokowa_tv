@@ -1,6 +1,7 @@
 // app/ad/matches/page.tsx
 "use client";
 
+import { useEntityDelete } from "@/components/shared/entity-delete-provider";
 import { useEntities } from "@/hooks/use-entities";
 import { Match, MatchFilters, ViewMode } from "@/types";
 import { MatchFilters as MatchFiltersComponent } from "./match-filters";
@@ -16,6 +17,7 @@ import { useRouter } from "next/navigation";
 import { MatchCard } from "@/components/entities/entity-cards";
 
 export default function MatchesPage() {
+  const { deleteHandler } = useEntityDelete();
   const router = useRouter();
   const entities = useEntities<Match, MatchFilters>({
     entityType: "matches",
@@ -144,6 +146,7 @@ export default function MatchesPage() {
             viewMode={viewMode}
             // Clic sur la carte -> page de détail / pilotage du combat
             onView={(m) => router.push(`/ad/matches/${m.id}`)}
+            onDelete={deleteHandler("match", (m) => `le combat n° ${m.match_number ?? m.id}`)}
           />
         )}
         availableFilters={availableFilters}

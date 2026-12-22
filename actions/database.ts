@@ -1,6 +1,8 @@
 // @/actions/database.ts
 'use server';
-import { requireAdmin } from "@/lib/server/action-guard";
+import { requireAdmin, ActionAuthError } from "@/lib/server/action-guard";
+import { EmptyTablesError, emptyTables, planEmptyTables } from "@/lib/server/table-emptying";
+import { PROTECTED_TABLES, type EmptyTablesPlan } from "@/lib/protected-tables";
 
 import { query, queryOne, QueryValue } from '@/lib/db/neon-client';
 import { hasRole } from '@/lib/auth';
@@ -349,57 +351,42 @@ export async function getAllTablesWithRelations(): Promise<TableInfo[]> {
   }
 }
 
-// Fonctions de gestion de la base de données (setup, reset, delete)
+// === VIDAGE DES TABLES ===
 
-// Fonction pour vider toutes les tables (truncate)
-export async function resetDatabase() {
-  await assertAdmin();
+function emptyTablesFailure(error: unknown): { success: false; error: string } {
+  if (error instanceof EmptyTablesError || error instanceof ActionAuthError) {
+    return { success: false, error: error.message };
+  }
+  console.error('Error emptying tables:', error);
+  return { success: false, error: "L'opération a échoué. Aucune donnée n'a été effacée." };
+}
+
+/** Liste tout ce que le vidage de ces tables effacerait, sans rien modifier. */
+export async function previewEmptyTables(
+  tables: string[],
+): Promise<{ success: true; plan: EmptyTablesPlan } | { success: false; error: string }> {
   try {
-    const tableNames = await getAllTableNames();
-    
-    // Désactiver temporairement les contraintes de clé étrangère
-    await query('SET session_replication_role = replica');
-    
-    // Vider toutes les tables
-    for (const tableName of tableNames) {
-      const validTableName = tableName.replace(/[^a-zA-Z0-9_]/g, '');
-      await query(`TRUNCATE TABLE ${validTableName} CASCADE`);
-    }
-    
-    // Réactiver les contraintes
-    await query('SET session_replication_role = DEFAULT');
-    
-    revalidatePath('/admin/database');
-    return { 
-      success: true, 
-      message: 'Base de données réinitialisée avec succès' 
-    };
+    await requireAdmin();
+    return { success: true, plan: await planEmptyTables(tables) };
   } catch (error) {
-    console.error('Error in resetDatabase:', error);
-    throw new Error('Erreur lors de la réinitialisation de la base de données');
+    return emptyTablesFailure(error);
   }
 }
 
-// Fonction pour supprimer toutes les tables (drop)
-export async function deleteAllTables() {
-  await assertAdmin();
+/** Vide les tables. `confirmed` : toutes les tables affichées dans la confirmation. */
+export async function emptySelectedTables(
+  tables: string[],
+  confirmed: string[],
+): Promise<{ success: true; message: string } | { success: false; error: string }> {
   try {
-    const tableNames = await getAllTableNames();
-    
-    // Supprimer toutes les tables en cascade
-    for (const tableName of tableNames) {
-      const validTableName = tableName.replace(/[^a-zA-Z0-9_]/g, '');
-      await query(`DROP TABLE IF EXISTS ${validTableName} CASCADE`);
-    }
-    
-    revalidatePath('/ad/database');
-    return { 
-      success: true, 
-      message: 'Toutes les tables ont été supprimées avec succès' 
-    };
+    const admin = await requireAdmin();
+    const { emptied } = await emptyTables(tables, confirmed);
+    const rows = emptied.reduce((sum, entry) => sum + entry.rows, 0);
+    console.warn(`[database] tables vidées par l'utilisateur ${admin.uid} : ${emptied.map((e) => e.table).join(', ')}`);
+    revalidatePath('/', 'layout');
+    return { success: true, message: `${emptied.length} table(s) vidée(s), ${rows} ligne(s) effacée(s)` };
   } catch (error) {
-    console.error('Error in deleteAllTables:', error);
-    throw new Error('Erreur lors de la suppression des tables');
+    return emptyTablesFailure(error);
   }
 }
 
@@ -440,7 +427,8 @@ export async function getDatabaseSummary() {
             name: tableName,
             rowCount,
             hasChildren: childTables.length > 0,
-            hasParents: parentTables.length > 0
+            hasParents: parentTables.length > 0,
+            isProtected: PROTECTED_TABLES.includes(tableName)
           };
         })
       ),

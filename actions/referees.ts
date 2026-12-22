@@ -1,6 +1,7 @@
 // @/actions/referees.ts
 'use server';
 import { requireStaff } from "@/lib/server/action-guard";
+import { removeEntity } from "@/lib/server/entity-deletion";
 
 import { query, queryOne } from '@/lib/db/neon-client';
 import { refereeSchema } from '@/validation/schemas';
@@ -769,34 +770,5 @@ export async function updateReferee(id: number, formData: FormData) {
 
 export async function deleteReferee(id: number) {
   await requireStaff(); // accès contrôlé côté serveur
-  try {
-    // Vérifier si l'arbitre est utilisé dans des sous-groupes
-    const checkSql = 'SELECT ((SELECT COUNT(*) FROM sub_groups WHERE main_referee_id = $1) + (SELECT COUNT(*) FROM matches WHERE referee_id = $1)) as count';
-    const checkResult = await query<{ count: string }>(checkSql, [id]);
-    const isUsed = parseInt(checkResult[0]?.count || '0') > 0;
-
-    if (isUsed) {
-      throw new Error('Cet arbitre est encore assigné à des rencontres ou des matchs. Veuillez d\'abord retirer ses assignations.');
-    }
-
-    const sql = 'DELETE FROM referees WHERE id = $1 RETURNING id';
-    const result = await query<{ id: number }>(sql, [id]);
-
-    if (result.length === 0) {
-      throw new Error('Arbitre non trouvé');
-    }
-
-    revalidatePath('/ad/referees');
-    revalidateTag("referees", {});
-    revalidateTag(`referee:${id}`, {});
-    
-    return {
-      success: true,
-      id: result[0].id,
-      message: 'Arbitre supprimé avec succès'
-    };
-  } catch (error) {
-    console.error('Error in deleteReferee:', error);
-    throw error;
-  }
+  return removeEntity("referee", id);
 }

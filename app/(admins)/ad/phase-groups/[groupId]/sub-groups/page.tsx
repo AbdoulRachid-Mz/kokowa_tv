@@ -1,6 +1,7 @@
 // app/admin/sub-groups/page.tsx
 "use client";
 
+import { useEntityDelete } from "@/components/shared/entity-delete-provider";
 import { EntityList } from "@/components/shared/entity-list";
 import { EntityCards } from "@/components/entities/entity-cards";
 import { useEntityList } from "@/hooks/use-entity-list";
@@ -8,18 +9,19 @@ import { PhaseGroup, SubGroup } from "@/types";
 import { Users, Swords, Trophy, Clock } from "lucide-react";
 import { CardStats } from "@/components/entities/card-stats";
 import { useParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { getPhaseGroupById } from "@/actions/phase-groups";
 
 export default function SubGroupsPage() {
+  const { deleteHandler } = useEntityDelete();
   const { groupId } = useParams();
   const [group, setGroup] = useState<PhaseGroup | null>(null);
 
-  useEffect(() => {
-    if (!groupId) return;
-    getPhaseGroupById(Number(groupId)).then(setGroup);
-    console.log(group);
+  const loadGroup = useCallback(() => {
+    if (groupId) getPhaseGroupById(Number(groupId)).then(setGroup);
   }, [groupId]);
+
+  useEffect(loadGroup, [loadGroup]);
 
   const subGroups: SubGroup[] = group?.sub_groups || [];
 
@@ -122,6 +124,7 @@ export default function SubGroupsPage() {
           viewMode={viewMode}
           onEdit={onEdit}
           onView={onView}
+          onDelete={deleteHandler("sub-group", (s) => `la rencontre « ${s.name} »`, loadGroup)}
         />
       )}
     />

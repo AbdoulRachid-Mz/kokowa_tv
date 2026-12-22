@@ -88,7 +88,7 @@ export function MiniFighterCard({
             </Typography>
             {hasActions && (
               <div onClick={e => e.stopPropagation()}>
-                <CardActionMenu onEdit={() => onEdit?.(fighter)} onView={() => onView?.(fighter)} onDelete={() => onDelete?.(fighter)} entityName={`le lutteur ${fighter.first_name} ${fighter.last_name}`} />
+                <CardActionMenu onEdit={onEdit ? () => onEdit(fighter) : undefined} onView={onView ? () => onView(fighter) : undefined} onDelete={onDelete ? () => onDelete(fighter) : undefined} entityName={`le lutteur ${fighter.first_name} ${fighter.last_name}`} />
               </div>
             )}
           </div>
@@ -153,7 +153,7 @@ export function MiniRegionCard({
             </Typography>
             {hasActions && (
               <div onClick={e => e.stopPropagation()}>
-                <CardActionMenu onEdit={() => onEdit?.(region)} onView={() => onView?.(region)} onDelete={() => onDelete?.(region)} entityName={`la région ${region.name}`} />
+                <CardActionMenu onEdit={onEdit ? () => onEdit(region) : undefined} onView={onView ? () => onView(region) : undefined} onDelete={onDelete ? () => onDelete(region) : undefined} entityName={`la région ${region.name}`} />
               </div>
             )}
           </div>
@@ -214,7 +214,7 @@ export function MiniCompetitionCard({
             </Typography>
             {hasActions && (
               <div onClick={e => e.stopPropagation()}>
-                <CardActionMenu onEdit={() => onEdit?.(competition)} onView={() => onView?.(competition)} onDelete={() => onDelete?.(competition)} entityName={`la compétition ${competition.name}`} />
+                <CardActionMenu onEdit={onEdit ? () => onEdit(competition) : undefined} onView={onView ? () => onView(competition) : undefined} onDelete={onDelete ? () => onDelete(competition) : undefined} entityName={`la compétition ${competition.name}`} />
               </div>
             )}
           </div>
@@ -278,7 +278,7 @@ export function MiniCoachCard({
             </Typography>
             {hasActions && (
               <div onClick={e => e.stopPropagation()}>
-                <CardActionMenu onEdit={() => onEdit?.(coach)} onView={() => onView?.(coach)} onDelete={() => onDelete?.(coach)} entityName={`le coach ${coach.first_name} ${coach.last_name}`} />
+                <CardActionMenu onEdit={onEdit ? () => onEdit(coach) : undefined} onView={onView ? () => onView(coach) : undefined} onDelete={onDelete ? () => onDelete(coach) : undefined} entityName={`le coach ${coach.first_name} ${coach.last_name}`} />
               </div>
             )}
           </div>
@@ -339,7 +339,7 @@ export function MiniRefereeCard({
             </Typography>
             {hasActions && (
               <div onClick={e => e.stopPropagation()}>
-                <CardActionMenu onEdit={() => onEdit?.(referee)} onView={() => onView?.(referee)} onDelete={() => onDelete?.(referee)} entityName={`l'arbitre ${referee.first_name} ${referee.last_name}`} />
+                <CardActionMenu onEdit={onEdit ? () => onEdit(referee) : undefined} onView={onView ? () => onView(referee) : undefined} onDelete={onDelete ? () => onDelete(referee) : undefined} entityName={`l'arbitre ${referee.first_name} ${referee.last_name}`} />
               </div>
             )}
           </div>

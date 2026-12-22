@@ -1,5 +1,6 @@
 "use client";
 
+import { EntityDeleteProvider } from "@/components/shared/entity-delete-provider";
 import React, { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -188,7 +189,7 @@ export default function AdminLayout({
       header={AdminHeader}
       sidebarBgType="gradient"
     >
-      {children}
+      <EntityDeleteProvider>{children}</EntityDeleteProvider>
     </EnhancedDashboard>
   );
 }

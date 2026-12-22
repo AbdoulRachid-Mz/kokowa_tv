@@ -1,4 +1,5 @@
 // GET /ad/referees/[refereeId]
+import { deletionErrorResponse } from "@/lib/server/deletion-response";
 import { NextRequest, NextResponse } from 'next/server';
 import { getRefereeById, updateReferee, deleteReferee } from '@/actions/referees';
 
@@ -70,6 +71,9 @@ export async function DELETE(
     await deleteReferee(RId);
     return NextResponse.json({ success: true });
   } catch (error: any) {
+    const refused = deletionErrorResponse(error);
+    if (refused) return refused;
+
     console.error('Erreur DELETE /admin/referees/[refereeId]:', error);
     return NextResponse.json(
       { error: error.message || 'Erreur serveur' },

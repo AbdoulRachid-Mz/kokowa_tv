@@ -1,5 +1,6 @@
 "use client";
 
+import { DeleteButton } from "@/components/shared/delete-button";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -131,11 +132,19 @@ export default function EditGroupPage() {
 
   return (
     <div className="">
-      <div className="">
-        <Typography variant="h4">Modifier le groupe</Typography>
-        <Typography variant="body-base" theme="muted">
-          Modifiez les informations du groupe "{group.name}" de la phase "{phase.name}"
-        </Typography>
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <Typography variant="h4">Modifier le groupe</Typography>
+          <Typography variant="body-base" theme="muted">
+            Modifiez les informations du groupe "{group.name}" de la phase "{phase.name}"
+          </Typography>
+        </div>
+        <DeleteButton
+          entityType="phase-group"
+          entityId={group.id}
+          entityName={group.name}
+          redirectPath={`/ad/phases/${group.phase_id}`}
+        />
       </div>
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
@@ -223,7 +232,7 @@ export default function EditGroupPage() {
           <Button
             type="button"
             variant="outline"
-            onClick={() => router.push(`/ad/phase-groups${group.id}`)}
+            onClick={() => router.push(`/ad/phase-groups/${group.id}`)}
             disabled={loading}
           >
             Annuler

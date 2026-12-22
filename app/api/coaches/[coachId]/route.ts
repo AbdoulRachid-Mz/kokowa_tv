@@ -1,4 +1,5 @@
 // app/api/coaches/[id]/route.ts
+import { deletionErrorResponse } from "@/lib/server/deletion-response";
 import { NextRequest, NextResponse } from 'next/server';
 import { getCoachById, updateCoach, deleteCoach } from '@/actions/coaches';
 
@@ -89,6 +90,9 @@ export async function DELETE(request: NextRequest, { params }: RouteParams) {
     
     return NextResponse.json(result);
   } catch (error) {
+    const refused = deletionErrorResponse(error);
+    if (refused) return refused;
+
     console.error('Error in DELETE /api/coaches/[id]:', error);
     
     if (error instanceof Error) {

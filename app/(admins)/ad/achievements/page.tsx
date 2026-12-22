@@ -1,6 +1,7 @@
 // app/admin/archives/page.tsx
 "use client";
 
+import { useEntityDelete } from "@/components/shared/entity-delete-provider";
 import { EntityList } from "@/components/shared/entity-list";
 import { EntityCards } from "@/components/entities/entity-cards";
 import { useEntityList } from "@/hooks/use-entity-list";
@@ -14,6 +15,7 @@ import { ArchiveAchievementCard } from "@/components/entities/archive-card";
 import { useRouter } from "next/navigation";
 
 export default function ArchivesPage() {
+  const { deleteHandler } = useEntityDelete();
   const [stats, setStats] = useState({
     total_archives: 0,
     correction_archives: 0,
@@ -179,6 +181,7 @@ export default function ArchivesPage() {
           onEdit={() => handleEdit(archive)}
           onView={() => handleView(archive)}
           onRestore={() => handleRestore(archive.id.toString())}
+          onDelete={deleteHandler("archive", () => "ce palmarès")}
         />
       )}
     />

@@ -1,3 +1,4 @@
+import { DeleteButton } from "@/components/shared/delete-button";
 import CompetitionForm from "@/components/competitions/competition-form-2";
 import { notFound } from "next/navigation";
 
@@ -39,6 +40,14 @@ export default async function EditCompetitionPage({ params }: PageProps) {
   return (
     <div className="">
       <div className="max-w-4xl mx-auto">
+        <div className="mb-4 flex justify-end">
+          <DeleteButton
+            entityType="competition"
+            entityId={Number(competitionId)}
+            entityName={competition.name}
+            redirectPath="/ad/competitions"
+          />
+        </div>
         <CompetitionForm competition={competition} />
       </div>
     </div>

@@ -1,11 +1,12 @@
 "use client";
 
+import { Checkbox } from "@/components/ui/checkbox";
+import { EmptyTablesDialog } from "@/components/shared/empty-tables-dialog";
 import React, { useState, useEffect } from "react";
 import { 
   getDatabaseSummary, 
   exportTableData, 
   importTableData, 
-  resetDatabase,
   getAvailableBackups
 } from "@/actions/database";
 import { Typography } from "@/components/ui/typography";
@@ -21,7 +22,8 @@ import {
   FileJson,
   HardDrive,
   History,
-  Clock
+  Clock,
+  Trash2
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -42,6 +44,8 @@ export default function DatabaseManagerPage() {
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
+  const [selectedTables, setSelectedTables] = useState<string[]>([]);
+  const [tablesToEmpty, setTablesToEmpty] = useState<string[] | null>(null);
 
   const fetchData = async () => {
     setLoading(true);
@@ -102,26 +106,28 @@ export default function DatabaseManagerPage() {
     }
   };
 
-  const handleReset = async () => {
-    if (!confirm("DANGER : Voulez-vous vraiment vider toutes les tables ? Cette action est irréversible !")) return;
-    
-    setActionLoading("reset");
-    try {
-      const result = await resetDatabase();
-      if (result.success) {
-        toast.success(result.message);
-        fetchData();
-      }
-    } catch (error) {
-      toast.error("Erreur lors de la réinitialisation");
-    } finally {
-      setActionLoading(null);
-    }
-  };
-
   const filteredTables = summary?.tables?.filter((t: any) => 
     t.name.toLowerCase().includes(searchTerm.toLowerCase())
   ) || [];
+  const allEmptyableTables: string[] = (summary?.tables ?? [])
+    .filter((t: any) => !t.isProtected)
+    .map((t: any) => t.name);
+  const visibleEmptyableTables: string[] = filteredTables
+    .filter((t: any) => !t.isProtected)
+    .map((t: any) => t.name);
+  const areAllVisibleSelected =
+    visibleEmptyableTables.length > 0 && visibleEmptyableTables.every((name) => selectedTables.includes(name));
+
+  const toggleTable = (name: string) =>
+    setSelectedTables((current) =>
+      current.includes(name) ? current.filter((table) => table !== name) : [...current, name]
+    );
+  const toggleVisibleTables = () =>
+    setSelectedTables((current) =>
+      areAllVisibleSelected
+        ? current.filter((name) => !visibleEmptyableTables.includes(name))
+        : [...new Set([...current, ...visibleEmptyableTables])]
+    );
 
   return (
     <div className="p-6 space-y-6 max-w-7xl mx-auto">
@@ -217,10 +223,10 @@ export default function DatabaseManagerPage() {
                 variant="destructive" 
                 className="min-w-[150px]" 
                 size="lg"
-                onClick={handleReset}
-                disabled={!!actionLoading}
+                onClick={() => setTablesToEmpty(allEmptyableTables)}
+                disabled={!!actionLoading || loading || allEmptyableTables.length === 0}
               >
-                {actionLoading === "reset" ? <RefreshCw className="animate-spin mr-2" /> : <AlertTriangle className="mr-2" />}
+                <AlertTriangle className="mr-2" />
                 Vider la Base
               </Button>
             </div>
@@ -298,7 +304,7 @@ export default function DatabaseManagerPage() {
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-4">
           <div>
             <CardTitle>Explorateur de Tables</CardTitle>
-            <CardDescription>Exportez ou restaurez des tables individuellement (utilise toujours "latest" pour le restore)</CardDescription>
+            <CardDescription>Exportez, restaurez (toujours depuis "latest") ou videz une ou plusieurs tables</CardDescription>
           </div>
           <div className="relative w-64">
             <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
@@ -311,10 +317,36 @@ export default function DatabaseManagerPage() {
           </div>
         </CardHeader>
         <CardContent>
-          <div className="border rounded-md overflow-hidden">
+          {selectedTables.length > 0 && (
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-md border bg-muted/40 p-3 text-sm">
+              <span>{selectedTables.length} table(s) sélectionnée(s)</span>
+              <div className="flex gap-2">
+                <Button variant="outline" size="sm" onClick={() => setSelectedTables([])}>
+                  Tout désélectionner
+                </Button>
+                <Button
+                  variant="destructive"
+                  size="sm"
+                  onClick={() => setTablesToEmpty(selectedTables)}
+                  disabled={!!actionLoading}
+                >
+                  <Trash2 className="h-4 w-4 mr-1" />
+                  Vider la sélection
+                </Button>
+              </div>
+            </div>
+          )}
+          <div className="border rounded-md overflow-x-auto">
             <table className="w-full text-sm">
               <thead className="bg-muted">
                 <tr>
+                  <th className="p-3 w-10">
+                    <Checkbox
+                      aria-label="Sélectionner toutes les tables affichées"
+                      checked={areAllVisibleSelected}
+                      onCheckedChange={toggleVisibleTables}
+                    />
+                  </th>
                   <th className="p-3 text-left font-medium">Nom de la Table</th>
                   <th className="p-3 text-center font-medium">Lignes</th>
                   <th className="p-3 text-center font-medium">Relations</th>
@@ -324,7 +356,18 @@ export default function DatabaseManagerPage() {
               <tbody className="divide-y">
                 {filteredTables.map((table: any) => (
                   <tr key={table.name} className="hover:bg-muted/30 transition-colors">
-                    <td className="p-3 font-semibold text-primary">{table.name}</td>
+                    <td className="p-3 text-center">
+                      <Checkbox
+                        aria-label={`Sélectionner ${table.name}`}
+                        checked={selectedTables.includes(table.name)}
+                        onCheckedChange={() => toggleTable(table.name)}
+                        disabled={table.isProtected}
+                      />
+                    </td>
+                    <td className="p-3 font-semibold text-primary">
+                      {table.name}
+                      {table.isProtected && <Badge variant="secondary" className="ml-2 text-[10px]">Protégée</Badge>}
+                    </td>
                     <td className="p-3 text-center">
                       <Badge variant="outline">{table.rowCount}</Badge>
                     </td>
@@ -356,6 +399,18 @@ export default function DatabaseManagerPage() {
                           {actionLoading === table.name ? <RefreshCw className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4 mr-1" />}
                           Restore
                         </Button>
+                        {!table.isProtected && (
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="h-8 px-2 text-destructive hover:text-destructive hover:bg-destructive/10"
+                            onClick={() => setTablesToEmpty([table.name])}
+                            disabled={!!actionLoading}
+                          >
+                            <Trash2 className="h-4 w-4 mr-1" />
+                            Vider
+                          </Button>
+                        )}
                       </div>
                     </td>
                   </tr>
@@ -365,6 +420,17 @@ export default function DatabaseManagerPage() {
           </div>
         </CardContent>
       </Card>
+
+      {tablesToEmpty && (
+        <EmptyTablesDialog
+          tables={tablesToEmpty}
+          onClose={() => setTablesToEmpty(null)}
+          onEmptied={() => {
+            setSelectedTables([]);
+            fetchData();
+          }}
+        />
+      )}
     </div>
   );
 }

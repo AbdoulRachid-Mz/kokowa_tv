@@ -144,9 +144,9 @@ export function EditionCard({
                   onClick={(e) => e.stopPropagation()}
                 >
                   <CardActionMenu
-                    onEdit={() => onEdit?.(edition)}
-                    onView={() => onView?.(edition)}
-                    onDelete={() => onDelete?.(edition)}
+                    onEdit={onEdit ? () => onEdit(edition) : undefined}
+                    onView={onView ? () => onView(edition) : undefined}
+                    onDelete={onDelete ? () => onDelete(edition) : undefined}
                     entityName={`l'édition ${edition.edition_number} (${edition.year})`}
                   />
                 </div>
@@ -169,9 +169,9 @@ export function EditionCard({
               onClick={(e) => e.stopPropagation()}
             >
               <CardActionMenu
-                onEdit={() => onEdit?.(edition)}
-                onView={() => onView?.(edition)}
-                onDelete={() => onDelete?.(edition)}
+                onEdit={onEdit ? () => onEdit(edition) : undefined}
+                onView={onView ? () => onView(edition) : undefined}
+                onDelete={onDelete ? () => onDelete(edition) : undefined}
                 entityName={`l'édition ${edition.edition_number} (${edition.year})`}
               />
             </div>
@@ -220,7 +220,6 @@ function CardActionMenu({
   onDelete?: () => void;
   entityName?: string;
 }) {
-  const [isConfirmOpen, setIsConfirmOpen] = useState(false);
   if (!onEdit && !onView && !onDelete) return null;
 
   return (
@@ -251,7 +250,7 @@ function CardActionMenu({
             <DropdownMenuItem
               onClick={(e) => {
                 e.stopPropagation();
-                setIsConfirmOpen(true);
+                onDelete();
               }}
               className="text-destructive focus:text-destructive"
             >
@@ -260,48 +259,6 @@ function CardActionMenu({
           )}
         </DropdownMenuContent>
       </DropdownMenu>
-
-      <Dialog open={isConfirmOpen} onOpenChange={setIsConfirmOpen}>
-        <DialogContent className="sm:max-w-md" onClick={(e) => e.stopPropagation()}>
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-destructive">
-              <AlertTriangle className="w-5 h-5" />
-              Confirmer la suppression
-            </DialogTitle>
-            <DialogDescription>
-              Êtes-vous sûr de vouloir supprimer {entityName} ? Cette action est définitive et toutes les données associées seront perdues.
-            </DialogDescription>
-          </DialogHeader>
-
-          <DialogFooter className="flex gap-2 sm:gap-0 mt-4">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={(e) => {
-                e.stopPropagation();
-                setIsConfirmOpen(false);
-              }}
-              className="flex-1"
-            >
-              <X className="w-4 h-4 mr-2" />
-              Annuler
-            </Button>
-            <Button
-              type="button"
-              variant="destructive"
-              onClick={(e) => {
-                e.stopPropagation();
-                setIsConfirmOpen(false);
-                onDelete?.();
-              }}
-              className="flex-1"
-            >
-              <Check className="w-4 h-4 mr-2" />
-              Confirmer
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
     </>
   );
 }

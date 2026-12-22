@@ -1,6 +1,7 @@
 // app/admin/sub-groups/[subGroupId]/edit/page.tsx
 "use client";
 
+import { DeleteButton } from "@/components/shared/delete-button";
 import { useState, useEffect } from "react";
 import { useParams } from "next/navigation";
 import SubGroupForm from "@/components/sub-groups/sub-group-form";
@@ -122,6 +123,14 @@ export default function EditSubGroupPage() {
 
   return (
     <div className="min-h-screen bg-gray-50">
+      <div className="flex justify-end p-4">
+        <DeleteButton
+          entityType="sub-group"
+          entityId={subGroup.id}
+          entityName={subGroup.name}
+          redirectPath={`/ad/phase-groups/${subGroup.group_id}`}
+        />
+      </div>
       <SubGroupForm
         subGroup={formData}
         group={groupData}

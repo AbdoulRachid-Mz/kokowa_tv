@@ -1,6 +1,7 @@
 // app/admin/competitions/page.tsx
 "use client";
 
+import { useEntityDelete } from "@/components/shared/entity-delete-provider";
 import { EntityList } from "@/components/shared/entity-list";
 import { EntityCards } from "@/components/entities/entity-cards";
 import { useEntityList } from "@/hooks/use-entity-list";
@@ -12,6 +13,7 @@ import { CardStats } from "@/components/entities/card-stats";
 
 
 export default function CompetitionsPage() {
+  const { deleteHandler } = useEntityDelete();
   const {
     data,
     total,
@@ -105,6 +107,7 @@ export default function CompetitionsPage() {
           viewMode={viewMode}
           onEdit={onEdit}
           onView={onView}
+          onDelete={deleteHandler("competition", (c) => `la compétition « ${c.name} »`)}
         />
       )}
     />

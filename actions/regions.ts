@@ -2,6 +2,7 @@
 
 'use server';
 import { requireStaff } from "@/lib/server/action-guard";
+import { removeEntity } from "@/lib/server/entity-deletion";
 
 import { query, queryOne } from '@/lib/db/neon-client';
 import { regionSchema } from '@/validation/schemas';
@@ -325,59 +326,7 @@ export async function updateRegion(id: number, formData: FormData) {
 
 export async function deleteRegion(id: number) {
   await requireStaff(); // accès contrôlé côté serveur
-  try {
-    const existing = await getRegionById(id, { with_relations: false });
-    if (!existing) {
-      throw new Error('Région non trouvée');
-    }
-
-    // Vérifier s'il y a des données liées
-    const relatedData = await query(`
-      SELECT 
-        (SELECT COUNT(*) FROM fighters WHERE region_id = $1) as fighter_count,
-        (SELECT COUNT(*) FROM competitions WHERE region_id = $1) as competition_count,
-        (SELECT COUNT(*) FROM referees WHERE region_id = $1) as referee_count
-    `, [id]);
-
-    const counts = relatedData[0] as { 
-      fighter_count: string; 
-      competition_count: string; 
-      referee_count: string;
-    };
-    
-    const fighterCount = parseInt(counts.fighter_count);
-    const competitionCount = parseInt(counts.competition_count);
-    const refereeCount = parseInt(counts.referee_count);
-
-    if (fighterCount > 0 || competitionCount > 0 || refereeCount > 0) {
-      throw new Error(
-        `Impossible de supprimer cette région car elle contient des données liées: 
-        ${fighterCount} lutteur(s), ${competitionCount} compétition(s), ${refereeCount} arbitre(s)`
-      );
-    }
-
-    const sql = 'DELETE FROM regions WHERE id = $1';
-    await query(sql, [id]);
-    
-    revalidatePath('/regions');
-    revalidatePath('/ad/regions');
-    revalidatePath(`/regions/${id}`);
-    revalidatePath(`/ad/regions/${id}`);
-    
-    revalidateTag("regions", {});
-    revalidateTag(`region:${id}`, {});
-
-    return { 
-      success: true, 
-      message: 'Région supprimée avec succès' 
-    };
-  } catch (error) {
-    console.error('Error in deleteRegion:', error);
-    if (error instanceof Error) {
-      throw new Error(`Erreur lors de la suppression de la région: ${error.message}`);
-    }
-    throw error;
-  }
+  return removeEntity("region", id);
 }
 
 export async function getRegionsStats() {

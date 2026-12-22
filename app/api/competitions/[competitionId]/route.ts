@@ -1,3 +1,4 @@
+import { deletionErrorResponse } from "@/lib/server/deletion-response";
 import { NextRequest, NextResponse } from 'next/server';
 import { getCompetitionById, getCompetitionIdBySlug, updateCompetition, deleteCompetition } from '@/actions/competitions';
 import { competitionSchema } from '@/validation/schemas';
@@ -133,6 +134,9 @@ export async function DELETE(request: NextRequest, { params }: RouteParams) {
     
     return NextResponse.json(result);
   } catch (error) {
+    const refused = deletionErrorResponse(error);
+    if (refused) return refused;
+
     console.error(`API Error DELETE /api/competitions/${"params.id"}:`, error);
     
     if (error instanceof Error && error.message === 'Compétition non trouvée') {

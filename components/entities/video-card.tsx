@@ -207,9 +207,9 @@ export function VideoCard({
                 onClick={(e) => e.stopPropagation()}
               >
                 <CardActionMenu
-                  onEdit={() => onEdit?.(video)}
-                  onView={() => onView?.(video)}
-                  onDelete={() => onDelete?.(video)}
+                  onEdit={onEdit ? () => onEdit(video) : undefined}
+                  onView={onView ? () => onView(video) : undefined}
+                  onDelete={onDelete ? () => onDelete(video) : undefined}
                 />
               </div>
             )}
@@ -244,9 +244,9 @@ export function VideoCard({
               onClick={(e) => e.stopPropagation()}
             >
               <CardActionMenu
-                onEdit={() => onEdit?.(video)}
-                onView={() => onView?.(video)}
-                onDelete={() => onDelete?.(video)}
+                onEdit={onEdit ? () => onEdit(video) : undefined}
+                onView={onView ? () => onView(video) : undefined}
+                onDelete={onDelete ? () => onDelete(video) : undefined}
               />
             </div>
           )}

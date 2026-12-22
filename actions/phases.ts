@@ -1,6 +1,7 @@
 // @/actions/phases.ts - VERSION CORRIGÉE POUR NOUVELLE STRUCTURE
 'use server';
 import { requireStaff } from "@/lib/server/action-guard";
+import { removeEntity } from "@/lib/server/entity-deletion";
 
 import { query, queryOne } from '@/lib/db/neon-client';
 import { phaseSchema } from '@/validation/schemas';
@@ -549,40 +550,7 @@ export async function updatePhase(id: number, formData: FormData) {
 
 export async function deletePhase(id: number) {
   await requireStaff(); // accès contrôlé côté serveur
-  try {
-    const existing = await getPhaseById(id, { with_relations: false });
-    if (!existing) {
-      throw new Error('Phase non trouvée');
-    }
-
-    // Vérifier les données liées (groupes de phase)
-    const relatedGroups = await query(`
-      SELECT COUNT(*) as group_count FROM phase_groups WHERE phase_id = $1
-    `, [id]);
-
-    const groupCount = parseInt(relatedGroups[0]?.group_count ?? '0');
-    if (groupCount > 0) {
-      throw new Error(
-        `Impossible de supprimer cette phase car elle contient ${groupCount} groupe(s)`
-      );
-    }
-
-    const sql = 'DELETE FROM phases WHERE id = $1';
-    await query(sql, [id]);
-    
-    revalidatePath('/editions');
-    revalidatePath(`/editions/${existing.edition_id}`);
-    revalidatePath('/phases');
-    revalidateTag("phases", {});
-    revalidateTag(`phase:${id}`, {});
-    return { 
-      success: true, 
-      message: 'Phase supprimée avec succès' 
-    };
-  } catch (error) {
-    console.error('Error in deletePhase:', error);
-    throw new Error('Erreur lors de la suppression de la phase');
-  }
+  return removeEntity("phase", id);
 }
 
 export async function togglePhaseStatus(id: number, isActive: boolean) {

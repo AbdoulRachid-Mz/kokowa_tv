@@ -229,6 +229,52 @@ export async function deleteRealtimeSubGroupDocument(
   }
 }
 
+/** Éléments supprimés de PostgreSQL à retirer de RTDB. */
+export interface RealtimePurge {
+  /** Éditions supprimées entièrement. */
+  editionIds: number[];
+  subGroups: { subGroupId: number; editionId: number }[];
+  matches: { matchId: number; subGroupId: number; editionId: number }[];
+}
+
+/**
+ * Retire de RTDB des éléments supprimés, en une seule écriture atomique.
+ * Le pointeur liveMatch d'une édition est aussi effacé s'il vise un combat supprimé.
+ */
+export async function purgeRealtime({ editionIds, subGroups, matches }: RealtimePurge): Promise<void> {
+  const updates: Record<string, null> = {};
+  try {
+    for (const id of editionIds) {
+      updates[rtdbPaths.edition(id)] = null;
+      updates[rtdbPaths.liveStream(id)] = null;
+    }
+    // RTDB refuse une écriture visant à la fois un nœud et l'un de ses descendants.
+    const purgedSubGroups = new Set(subGroups.map(({ subGroupId }) => subGroupId));
+    for (const { editionId, subGroupId } of subGroups) {
+      updates[rtdbPaths.subGroup(editionId, subGroupId)] = null;
+    }
+    for (const { editionId, subGroupId, matchId } of matches) {
+      if (!purgedSubGroups.has(subGroupId)) updates[rtdbPaths.match(editionId, subGroupId, matchId)] = null;
+    }
+
+    const db = matches.length > 0 || Object.keys(updates).length > 0 ? getAdminRTDB() : null;
+    if (!db) return;
+
+    const deletedMatches = new Set(matches.map(({ matchId }) => matchId));
+    await Promise.all(
+      [...new Set(matches.map(({ editionId }) => editionId))].map(async (editionId) => {
+        const path = rtdbPaths.editionLiveMatch(editionId);
+        const snapshot = await withTimeout(db.ref(path).once("value"), 5000, "rtdb read liveMatch");
+        if (deletedMatches.has(Number(snapshot.val()?.matchId))) updates[path] = null;
+      }),
+    );
+    await withTimeout(db.ref().update(updates), 8000, "rtdb purge");
+  } catch (error) {
+    // La base fait foi : la réconciliation (/ad/realtime) rattrape un échec ici.
+    console.error("❌ RTDB purge failed:", error);
+  }
+}
+
 export async function getRealtimeDBStats(): Promise<{ firestoreConnected: boolean }> {
   return { firestoreConnected: true };
 }

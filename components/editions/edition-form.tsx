@@ -227,7 +227,7 @@ export default function EditionForm({ competitionId, edition }: Props) {
 
       // Redirection après succès
       const redirectId = competitionId || data.competition_id;
-      router.push(`/competitions/${redirectId}`);
+      router.push(`/ad/competitions/${redirectId}`);
       router.refresh();
     } catch (err: any) {
       console.error("Erreur:", err);

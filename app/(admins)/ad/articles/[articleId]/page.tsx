@@ -1,5 +1,6 @@
 "use client";
 
+import { DeleteButton } from "@/components/shared/delete-button";
 import { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { Typography } from "@/components/ui/typography";
@@ -188,29 +189,6 @@ export default function ArticleDetailPage() {
     router.push(`/ad/articles/${articleId}/edit`);
   };
 
-  const handleDeleteArticle = async () => {
-    if (!confirm("Êtes-vous sûr de vouloir supprimer cet article ?")) {
-      return;
-    }
-
-    try {
-      const response = await fetch(`/api/articles/${articleId}`, {
-        method: "DELETE",
-      });
-
-      if (response.ok) {
-        toast.success("Article supprimé avec succès");
-        router.push("/ad/articles");
-      } else {
-        const error = await response.json();
-        toast.error(error.error || "Erreur lors de la suppression");
-      }
-    } catch (error) {
-      console.error("Erreur:", error);
-      toast.error("Erreur réseau");
-    }
-  };
-
   const handlePublishArticle = async () => {
     if (!article || article.status === "published") return;
 
@@ -344,10 +322,12 @@ export default function ArticleDetailPage() {
             <Edit className="h-4 w-4 mr-2" />
             Modifier
           </Button>
-          <Button variant="destructive" onClick={handleDeleteArticle}>
-            <Trash2 className="h-4 w-4 mr-2" />
-            Supprimer
-          </Button>
+          <DeleteButton
+            entityType="article"
+            entityId={Number(articleId)}
+            entityName={article.title}
+            redirectPath="/ad/articles"
+          />
         </div>
       </div>
 
@@ -534,14 +514,13 @@ export default function ArticleDetailPage() {
                     Publier maintenant
                   </Button>
                 )}
-                <Button
-                  variant="destructive"
+                <DeleteButton
+                  entityType="article"
+                  entityId={Number(articleId)}
+                  entityName={article.title}
+                  redirectPath="/ad/articles"
                   className="w-full justify-start"
-                  onClick={handleDeleteArticle}
-                >
-                  <Trash2 className="h-4 w-4 mr-2" />
-                  Supprimer
-                </Button>
+                />
               </CardContent>
             </Card>
           </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { DeleteButton } from "@/components/shared/delete-button";
 import { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { Typography } from "@/components/ui/typography";
@@ -198,29 +199,6 @@ export default function NotificationDetailPage() {
     router.push(`/ad/notifications/${notificationId}/edit`);
   };
 
-  const handleDeleteNotification = async () => {
-    if (!confirm("Êtes-vous sûr de vouloir supprimer cette notification ?")) {
-      return;
-    }
-
-    try {
-      const response = await fetch(`/api/notifications/${notificationId}`, {
-        method: "DELETE",
-      });
-
-      if (response.ok) {
-        toast.success("Notification supprimée avec succès");
-        router.push("/ad/notifications");
-      } else {
-        const error = await response.json();
-        toast.error(error.error || "Erreur lors de la suppression");
-      }
-    } catch (error) {
-      console.error("Erreur:", error);
-      toast.error("Erreur réseau");
-    }
-  };
-
   const handleOpenActionUrl = () => {
     if (notification?.action_url) {
       window.open(notification.action_url, "_blank");
@@ -314,9 +292,12 @@ ${notification.expires_at ? `Expire le: ${format(new Date(notification.expires_a
           <Button variant="outline" onClick={handleEditNotification}>
             Modifier
           </Button>
-          <Button variant="destructive" onClick={handleDeleteNotification}>
-            Supprimer
-          </Button>
+          <DeleteButton
+            entityType="notification"
+            entityId={Number(notificationId)}
+            entityName={notification.title}
+            redirectPath="/ad/notifications"
+          />
         </div>
       </div>
 
@@ -543,13 +524,13 @@ ${notification.expires_at ? `Expire le: ${format(new Date(notification.expires_a
               Modifier la notification
             </Button>
 
-            <Button
-              variant="destructive"
+            <DeleteButton
+              entityType="notification"
+              entityId={Number(notificationId)}
+              entityName={notification.title}
+              redirectPath="/ad/notifications"
               className="w-full justify-start"
-              onClick={handleDeleteNotification}
-            >
-              Supprimer la notification
-            </Button>
+            />
 
             {/* Utilisateur */}
             {notification.user && (

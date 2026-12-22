@@ -119,7 +119,7 @@ export function ArticleCard({
           
           {!isListView && hasActions && (
             <div className="absolute top-2 right-2" onClick={e => e.stopPropagation()}>
-              <CardActionMenu onEdit={() => onEdit?.(article)} onView={() => onView?.(article)} onDelete={() => onDelete?.(article)} onPublish={() => onPublish?.(article)} />
+              <CardActionMenu onEdit={onEdit ? () => onEdit(article) : undefined} onView={onView ? () => onView(article) : undefined} onDelete={onDelete ? () => onDelete(article) : undefined} onPublish={onPublish ? () => onPublish(article) : undefined} />
             </div>
           )}
         </div>
@@ -132,7 +132,7 @@ export function ArticleCard({
             </Typography>
             {isListView && hasActions && (
               <div className="flex-shrink-0" onClick={e => e.stopPropagation()}>
-                <CardActionMenu onEdit={() => onEdit?.(article)} onView={() => onView?.(article)} onDelete={() => onDelete?.(article)} onPublish={() => onPublish?.(article)} />
+                <CardActionMenu onEdit={onEdit ? () => onEdit(article) : undefined} onView={onView ? () => onView(article) : undefined} onDelete={onDelete ? () => onDelete(article) : undefined} onPublish={onPublish ? () => onPublish(article) : undefined} />
               </div>
             )}
           </div>

@@ -1,6 +1,7 @@
 // @/actions/coaches.ts
 'use server';
 import { requireStaff } from "@/lib/server/action-guard";
+import { removeEntity } from "@/lib/server/entity-deletion";
 
 import { query, queryOne } from '@/lib/db/neon-client';
 import { coachSchema } from '@/validation/schemas';
@@ -310,50 +311,7 @@ export async function updateCoach(id: number, formData: FormData) {
 
 export async function deleteCoach(id: number) {
   await requireStaff(); // accès contrôlé côté serveur
-  try {
-    const existing = await getCoachById(id, { with_relations: false });
-    if (!existing) {
-      throw new Error('Coach non trouvé');
-    }
-
-    // Vérifier si le coach est utilisé dans des sous-groupes
-    const relatedData = await query(`
-      SELECT COUNT(*) as sub_group_count
-      FROM sub_groups 
-      WHERE main_referee_id = $1
-    `, [id]);
-
-    const subGroupCount = parseInt(relatedData[0]?.sub_group_count ?? '0');
-    
-    if (subGroupCount > 0) {
-      throw new Error(
-        `Impossible de supprimer ce coach car il est lié à ${subGroupCount} sous-groupe(s) en tant qu'arbitre principal`
-      );
-    }
-
-    const sql = 'DELETE FROM coaches WHERE id = $1';
-    await query(sql, [id]);
-
-    revalidatePath('/coaches');
-    revalidatePath('/admin/coaches');
-    if (existing.region_id) {
-      revalidatePath(`/admin/regions/${existing.region_id}`);
-    }
-    
-    revalidateTag("coaches", {});
-    revalidateTag(`coach:${id}`, {});
-
-    return { 
-      success: true, 
-      message: 'Coach supprimé avec succès' 
-    };
-  } catch (error) {
-    console.error('Error in deleteCoach:', error);
-    if (error instanceof Error) {
-      throw new Error(`Erreur lors de la suppression du coach: ${error.message}`);
-    }
-    throw new Error('Erreur lors de la suppression du coach');
-  }
+  return removeEntity("coach", id);
 }
 
 export async function getCoachStats() {

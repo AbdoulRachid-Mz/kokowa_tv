@@ -1,5 +1,6 @@
 "use client";
 
+import { useEntityDelete } from "@/components/shared/entity-delete-provider";
 import { EntityList } from "@/components/shared/entity-list";
 import { NotificationCard } from "@/components/entities/notification-card";
 import { useEntityList } from "@/hooks/use-entity-list";
@@ -19,6 +20,7 @@ import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 
 export default function NotificationsPage() {
+  const { deleteHandler } = useEntityDelete();
   const {
     data,
     total,
@@ -201,30 +203,6 @@ export default function NotificationsPage() {
     }
   };
 
-  // Gestionnaire pour supprimer une notification
-  const handleDelete = async (notification: Notification) => {
-    if (!confirm("Êtes-vous sûr de vouloir supprimer cette notification ?")) {
-      return;
-    }
-
-    try {
-      const response = await fetch(`/api/notifications/${notification.id}`, {
-        method: "DELETE",
-      });
-
-      if (response.ok) {
-        toast.success("Notification supprimée avec succès");
-        onRefresh?.(); // Rafraîchir la liste
-      } else {
-        const error = await response.json();
-        toast.error(error.error || "Erreur lors de la suppression");
-      }
-    } catch (error) {
-      console.error("Erreur:", error);
-      toast.error("Erreur réseau");
-    }
-  };
-
   // Gestionnaire pour ouvrir l'action d'une notification
   const handleAction = (notification: Notification) => {
     if (notification.action_url) {
@@ -294,7 +272,7 @@ export default function NotificationsPage() {
             viewMode={viewMode}
             onView={onView}
             onEdit={handleMarkAsRead}
-            onDelete={handleDelete}
+            onDelete={deleteHandler("notification", (n) => `la notification « ${n.title} »`)}
           />
         )}
       />

@@ -1,6 +1,7 @@
 // @/actions/fighters.ts
 "use server";
 import { requireStaff } from "@/lib/server/action-guard";
+import { removeEntity } from "@/lib/server/entity-deletion";
 
 import { query, queryOne } from "@/lib/db/neon-client";
 import { fighterSchema } from "@/validation/schemas";
@@ -429,65 +430,7 @@ export async function updateFighter(id: number, formData: FormData) {
 
 export async function deleteFighter(id: number) {
   await requireStaff(); // accès contrôlé côté serveur
-  try {
-    const existing = await getFighterById(id, { with_relations: false });
-    if (!existing) {
-      throw new Error("Lutteur non trouvé");
-    }
-
-    // Vérifier les données liées
-    const relatedData = await query(
-      `
-      SELECT 
-        (SELECT COUNT(*) FROM fighter_achievements WHERE fighter_id = $1) as achievement_count,
-        (SELECT COUNT(*) FROM fighter_transfers WHERE fighter_id = $1) as transfer_count,
-        (SELECT COUNT(*) FROM matches WHERE fighter1_id = $1 OR fighter2_id = $1) as match_count
-    `,
-      [id],
-    );
-
-    const counts = relatedData[0] as {
-      achievement_count: string;
-      transfer_count: string;
-      match_count: string;
-    };
-
-    if (parseInt(counts.match_count) > 0) {
-      throw new Error(
-        `Impossible de supprimer ce lutteur car il est lié à ${counts.match_count} match(s)`,
-      );
-    }
-
-    const sql = "DELETE FROM fighters WHERE id = $1";
-    await query(sql, [id]);
-
-    // Le trigger PostgreSQL met à jour automatiquement le compteur de la région
-
-    revalidateTag("/fighters", {});
-    revalidateTag("/admin/fighters", {});
-    if (existing.region_id) {
-      revalidateTag(`region:${existing.region_id}`, {});
-    }
-
-    revalidateTag("fighters", {});
-    revalidateTag(`fighter:${id}`, {});
-
-    // 🔥 Émission WS
-    await emitFighterEvent(id, "fighter_deleted", { id });
-
-    return {
-      success: true,
-      message: "Lutteur supprimé avec succès",
-    };
-  } catch (error) {
-    console.error("Error in deleteFighter:", error);
-    if (error instanceof Error) {
-      throw new Error(
-        `Erreur lors de la suppression du lutteur: ${error.message}`,
-      );
-    }
-    throw new Error("Erreur lors de la suppression du lutteur");
-  }
+  return removeEntity("fighter", id);
 }
 
 export async function getFighterStats() {

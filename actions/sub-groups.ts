@@ -1,6 +1,7 @@
 // @/actions/sub-groups.ts
 "use server";
 import { requireStaff } from "@/lib/server/action-guard";
+import { removeEntity } from "@/lib/server/entity-deletion";
 
 import { pool, query, queryOne } from "@/lib/db/neon-client";
 import { subGroupSchema } from "@/validation/schemas";
@@ -879,25 +880,7 @@ export async function updateSubGroup(id: number, formData: FormData) {
 
 export async function deleteSubGroup(id: number) {
   await requireStaff(); // accès contrôlé côté serveur
-  try {
-    const subGroup = await getSubGroupById(id, { with_relations: false });
-    if (!subGroup) throw new Error("Rencontre non trouvée");
-
-    const sql = "DELETE FROM sub_groups WHERE id = $1";
-    await query(sql, [id]);
-
-    revalidatePath(`/ad/phase-groups/${subGroup.group_id}`);
-    revalidateTag("sub-groups", {});
-    revalidateTag(`sub-group:${id}`, {});
-
-    // Émettre l'événement temps réel
-    await emitSubGroupEvent(id, "deleted", { id });
-
-    return { success: true, message: "Sous-groupe supprimé avec succès" };
-  } catch (error) {
-    console.error("Error in deleteSubGroup:", error);
-    throw error;
-  }
+  return removeEntity("sub-group", id, { cascade: true });
 }
 
 export async function completeSubGroup(id: number) {

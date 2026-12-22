@@ -1,3 +1,4 @@
+import { deletionErrorResponse } from "@/lib/server/deletion-response";
 import { NextRequest, NextResponse } from 'next/server';
 import { getPhaseById, updatePhase, deletePhase } from '@/actions/phases';
 
@@ -97,6 +98,9 @@ export async function DELETE(
     return NextResponse.json(result);
     
   } catch (error: any) {
+    const refused = deletionErrorResponse(error);
+    if (refused) return refused;
+
     console.error(`API DELETE /phases/${"phaseIdNumber"} error:`, error);
     
     if (error.message === 'Phase non trouvée') {

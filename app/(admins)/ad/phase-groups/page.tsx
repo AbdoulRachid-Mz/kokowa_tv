@@ -1,5 +1,6 @@
 "use client";
 
+import { useEntityDelete } from "@/components/shared/entity-delete-provider";
 import { EntityList } from "@/components/shared/entity-list";
 import { useEntityList } from "@/hooks/use-entity-list";
 import { PhaseGroup } from "@/types";
@@ -16,6 +17,7 @@ import { cn } from "@/lib/utils";
 import { SubGroupCard } from "@/components/entities/entity-cards";
 
 export default function PhaseGroupsPage() {
+  const { deleteHandler } = useEntityDelete();
   const router = useRouter();
   const {
     data,
@@ -167,6 +169,7 @@ export default function PhaseGroupsPage() {
           ...adaptedItem, group_id: adaptedItem.group_id ?? 0 }} 
           onView={() => router.push(`/ad/phase-groups/${adaptedItem.id}`)} 
           onEdit={() => router.push(`/ad/phase-groups/${adaptedItem.id}/edit`)} 
+          onDelete={deleteHandler("phase-group", (g) => `le groupe « ${g.name} »`)}
           viewMode={viewMode} />;
       }}
     />

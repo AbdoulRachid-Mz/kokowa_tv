@@ -1,3 +1,4 @@
+import { deletionErrorResponse } from "@/lib/server/deletion-response";
 import { NextRequest, NextResponse } from 'next/server';
 import { getRegionById, updateRegion, deleteRegion } from '@/actions/regions';
 
@@ -69,10 +70,14 @@ export async function DELETE(
     return NextResponse.json({ error: 'Invalid region ID' }, { status: 400 });
   }
 
-  const deleted = await deleteRegion(regionIdNumber);
-  if (!deleted || deleted.success === false) {
-    return NextResponse.json({ error: 'Region not found' }, { status: 404 });
-  }
+  try {
+    await deleteRegion(regionIdNumber);
+    return NextResponse.json({ message: 'Region deleted successfully' });
+  } catch (error) {
+    const refused = deletionErrorResponse(error);
+    if (refused) return refused;
 
-  return NextResponse.json({ message: 'Region deleted successfully' });
+    console.error('API Error DELETE /api/regions/[regionId]:', error);
+    return NextResponse.json({ error: 'Erreur lors de la suppression de la région' }, { status: 500 });
+  }
 }

@@ -1,6 +1,7 @@
 // app/(admins)/ad/phases/[phaseId]/edit/page.tsx
 "use client";
 
+import { DeleteButton } from "@/components/shared/delete-button";
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
@@ -99,10 +100,20 @@ export default function EditPhasePage() {
 
   return (
     <div className="container mx-auto px-4 py-6 space-y-4">
-      <Button variant="outline" size="sm" onClick={() => router.back()}>
-        <ArrowLeft className="h-4 w-4 mr-2" />
-        Retour
-      </Button>
+      <div className="flex items-center justify-between">
+        <Button variant="outline" size="sm" onClick={() => router.back()}>
+          <ArrowLeft className="h-4 w-4 mr-2" />
+          Retour
+        </Button>
+        {phase && (
+          <DeleteButton
+            entityType="phase"
+            entityId={phaseId}
+            entityName={phase.name}
+            redirectPath={`/ad/editions/${phase.edition_id}`}
+          />
+        )}
+      </div>
       <Card>
         <CardHeader>
           <CardTitle>Modifier la phase</CardTitle>

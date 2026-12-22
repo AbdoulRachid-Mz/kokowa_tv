@@ -174,9 +174,9 @@ export function ArchiveCard({
                   onClick={(e) => e.stopPropagation()}
                 >
                   <CardActionMenu
-                    onEdit={() => onEdit?.(archive)}
-                    onView={() => onView?.(archive)}
-                    onDelete={() => onDelete?.(archive)}
+                    onEdit={onEdit ? () => onEdit(archive) : undefined}
+                    onView={onView ? () => onView(archive) : undefined}
+                    onDelete={onDelete ? () => onDelete(archive) : undefined}
                     extraActions={
                       onRestore
                         ? [
@@ -217,9 +217,9 @@ export function ArchiveCard({
               onClick={(e) => e.stopPropagation()}
             >
               <CardActionMenu
-                onEdit={() => onEdit?.(archive)}
-                onView={() => onView?.(archive)}
-                onDelete={() => onDelete?.(archive)}
+                onEdit={onEdit ? () => onEdit(archive) : undefined}
+                onView={onView ? () => onView(archive) : undefined}
+                onDelete={onDelete ? () => onDelete(archive) : undefined}
                 extraActions={
                   onRestore
                     ? [

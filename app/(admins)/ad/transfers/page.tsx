@@ -1,6 +1,7 @@
 // app/admin/transfers/page.tsx
 "use client";
 
+import { useEntityDelete } from "@/components/shared/entity-delete-provider";
 import { EntityList } from "@/components/shared/entity-list";
 import { EntityCards } from "@/components/entities/entity-cards";
 import { useEntityList } from "@/hooks/use-entity-list";
@@ -12,6 +13,7 @@ import { CardStats } from "@/components/entities/card-stats";
 import { StatsCarousel } from "@/components/shared/stats-carousel";
 
 export default function TransfersPage() {
+  const { deleteHandler } = useEntityDelete();
   const {
     data,
     total,
@@ -104,6 +106,7 @@ export default function TransfersPage() {
           viewMode={viewMode}
           onEdit={onEdit}
           onView={onView}
+          onDelete={deleteHandler("transfer", (t) => `le transfert de ${t.fighter?.first_name ?? ""} ${t.fighter?.last_name ?? ""}`)}
         />
       )}
     />

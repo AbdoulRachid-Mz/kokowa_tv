@@ -1,6 +1,7 @@
 // @/actions/matches.ts
 'use server';
 import { requireStaff } from "@/lib/server/action-guard";
+import { removeEntity } from "@/lib/server/entity-deletion";
 import { updateMatch as updateMatchCore } from './matches-2';
 
 import { pool, query, queryOne } from '@/lib/db/neon-client';
@@ -1044,45 +1045,7 @@ export async function sendMatchPush(matchId: number, description?: string, title
 
 export async function deleteMatch(id: number) {
   await requireStaff(); // accès contrôlé côté serveur
-  try {
-    const existing = await getMatchById(id, { with_relations: false });
-    if (!existing) {
-      throw new Error('Match non trouvé');
-    }
-
-    // Récupérer l'édition pour revalidation
-    const editionInfo = await query(`
-      SELECT ce.id as edition_id
-      FROM matches m
-      JOIN sub_groups sg ON m.sub_group_id = sg.id
-      JOIN phase_groups pg ON sg.group_id = pg.id
-      JOIN phases p ON pg.phase_id = p.id
-      JOIN competition_editions ce ON p.edition_id = ce.id
-      WHERE m.id = $1
-    `, [id]);
-
-    const editionId = editionInfo[0]?.edition_id;
-
-    const sql = 'DELETE FROM matches WHERE id = $1';
-    await query(sql, [id]);
-
-    // Supprimer du realtime Firestore
-    await emitRealtimeEvent("match", id, "deleted");
-
-    revalidatePath('/matches');
-    revalidatePath(`/editions/${editionId}`);
-    revalidatePath(`/sub-groups/${existing.sub_group_id}`);
-    revalidateTag("matches", {});
-    revalidateTag(`match:${id}`, {});
-
-    return {
-      success: true,
-      message: 'Match supprimé avec succès'
-    };
-  } catch (error) {
-    console.error('Error in deleteMatch:', error);
-    throw new Error('Erreur lors de la suppression du match');
-  }
+  return removeEntity("match", id, { cascade: true });
 }
 
 export async function updateMatchStatus(id: number, status: string) {

@@ -2,6 +2,7 @@
 
 'use server';
 import { requireStaff } from "@/lib/server/action-guard";
+import { removeEntity } from "@/lib/server/entity-deletion";
 
 import { query, queryOne } from '@/lib/db/neon-client';
 import { phaseGroupSchema, subGroupSchema } from '@/validation/schemas';
@@ -612,39 +613,7 @@ export async function updatePhaseGroup(id: number, formData: FormData) {
 
 export async function deletePhaseGroup(id: number) {
   await requireStaff(); // accès contrôlé côté serveur
-  try {
-    const existing = await getPhaseGroupById(id, { with_relations: false });
-    if (!existing) {
-      throw new Error('Groupe de phase non trouvé');
-    }
-
-    // Vérifier les données liées
-    const relatedData = await query(`
-      SELECT COUNT(*) as sub_group_count FROM sub_groups WHERE group_id = $1
-    `, [id]);
-
-    const subGroupCount = parseInt(relatedData[0]?.sub_group_count ?? '0');
-    if (subGroupCount > 0) {
-      throw new Error(
-        `Impossible de supprimer ce groupe car il contient ${subGroupCount} sous-groupe(s)`
-      );
-    }
-
-    const sql = 'DELETE FROM phase_groups WHERE id = $1';
-    await query(sql, [id]);
-    
-    revalidatePath('/phases');
-    revalidatePath(`/phases/${existing.phase_id}`);
-    revalidateTag("phase-groups", {});
-    revalidateTag(`phase-group:${id}`, {});
-    return { 
-      success: true, 
-      message: 'Groupe de phase supprimé avec succès' 
-    };
-  } catch (error) {
-    console.error('Error in deletePhaseGroup:', error);
-    throw new Error('Erreur lors de la suppression du groupe de phase');
-  }
+  return removeEntity("phase-group", id);
 }
 
 export async function addSubGroupsToPhaseGroup(

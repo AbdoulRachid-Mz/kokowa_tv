@@ -1,5 +1,7 @@
 "use client";
 
+import { useRouter } from "next/navigation";
+import { useEntityDelete } from "@/components/shared/entity-delete-provider";
 import { EntityList } from "@/components/shared/entity-list";
 import { EntityCards } from "@/components/entities/entity-cards";
 import { useEntityList } from "@/hooks/use-entity-list";
@@ -15,6 +17,8 @@ interface Props {
     editions: CompetitionEdition[];
 }
 export default function EditionsPage({ editions }: Props) {
+  const { deleteHandler } = useEntityDelete();
+  const router = useRouter();
   const {
     total,
     loading,
@@ -152,6 +156,7 @@ export default function EditionsPage({ editions }: Props) {
                 viewMode={viewMode}
                 onEdit={onEdit}
                 onView={onView}
+                onDelete={deleteHandler("edition", (e) => `l'édition ${e.edition_number} (${e.year})`, router.refresh)}
               />
             )}
     />

@@ -112,7 +112,8 @@ export function DynamicActionMenu({
   }, [router, updateUrlParam]);
 
   const handleActionClick = (action: MenuItemAction) => {
-    if (action.id === "delete" || action.className?.includes("text-red-500") || action.className?.includes("destructive")) {
+    // "delete" ouvre la fenêtre de suppression commune, qui demande déjà confirmation.
+    if (action.id !== "delete" && (action.className?.includes("text-red-500") || action.className?.includes("destructive"))) {
       setPendingAction(action);
       setShowConfirm(true);
       return;

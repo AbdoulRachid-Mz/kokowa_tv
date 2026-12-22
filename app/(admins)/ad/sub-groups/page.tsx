@@ -1,6 +1,7 @@
 // app/admin/sub-groups/page.tsx
 "use client";
 
+import { useEntityDelete } from "@/components/shared/entity-delete-provider";
 import { EntityList } from "@/components/shared/entity-list";
 import { EntityCards } from "@/components/entities/entity-cards";
 import { useEntityList } from "@/hooks/use-entity-list";
@@ -14,6 +15,7 @@ import { useRouter } from "next/navigation";
 
 
 export default function SubGroupsPage() {
+  const { deleteHandler } = useEntityDelete();
   const {
     data,
     total,
@@ -106,6 +108,7 @@ export default function SubGroupsPage() {
           viewMode={viewMode}
           onEdit={(sg) => router.push(`/ad/sub-groups/${sg.id}/edit`)}
           onView={(sg) => router.push(`/ad/sub-groups/${sg.id}`)}
+          onDelete={deleteHandler("sub-group", (s) => `la rencontre « ${s.name} »`)}
         />
       )}
     />

@@ -1,3 +1,4 @@
+import { deletionErrorResponse } from "@/lib/server/deletion-response";
 import { NextRequest, NextResponse } from 'next/server';
 import { getFighterById, updateFighter, deleteFighter } from '@/actions/fighters';
 import { fighterSchema } from '@/validation/schemas';
@@ -113,6 +114,9 @@ export async function DELETE(request: NextRequest, { params }: RouteParams) {
     
     return NextResponse.json(result);
   } catch (error) {
+    const refused = deletionErrorResponse(error);
+    if (refused) return refused;
+
     console.error(`API Error DELETE /api/fighters/${"params.id"}:`, error);
     
     if (error instanceof Error && error.message === 'Lutteur non trouvé') {

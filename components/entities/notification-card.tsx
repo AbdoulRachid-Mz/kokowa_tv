@@ -143,7 +143,7 @@ export function NotificationCard({
               </Typography>
               {!isListView && hasActions && (
                 <div className="flex-shrink-0" onClick={e => e.stopPropagation()}>
-                  <CardActionMenu onEdit={() => onEdit?.(notification)} onView={() => onView?.(notification)} onDelete={() => onDelete?.(notification)} />
+                  <CardActionMenu onEdit={onEdit ? () => onEdit(notification) : undefined} onView={onView ? () => onView(notification) : undefined} onDelete={onDelete ? () => onDelete(notification) : undefined} />
                 </div>
               )}
             </div>
@@ -159,7 +159,7 @@ export function NotificationCard({
 
           {isListView && hasActions && (
             <div className="flex-shrink-0 ml-auto" onClick={e => e.stopPropagation()}>
-              <CardActionMenu onEdit={() => onEdit?.(notification)} onView={() => onView?.(notification)} onDelete={() => onDelete?.(notification)} />
+              <CardActionMenu onEdit={onEdit ? () => onEdit(notification) : undefined} onView={onView ? () => onView(notification) : undefined} onDelete={onDelete ? () => onDelete(notification) : undefined} />
             </div>
           )}
         </div>

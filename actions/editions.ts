@@ -1,6 +1,7 @@
 // @/actions/editions.ts
 "use server";
 import { requireStaff } from "@/lib/server/action-guard";
+import { removeEntity } from "@/lib/server/entity-deletion";
 
 import { query, queryOne } from "@/lib/db/neon-client";
 import {
@@ -962,51 +963,7 @@ export async function updateEdition(id: number, formData: FormData) {
 
 export async function deleteEdition(id: number) {
   await requireStaff(); // accès contrôlé côté serveur
-  try {
-    const existing = await getEditionById(id, { with_relations: false });
-    if (!existing) {
-      throw new Error("Édition non trouvée");
-    }
-
-    // Vérifier les données liées
-    const relatedData = await query(
-      `
-      SELECT 
-        (SELECT COUNT(*) FROM phases WHERE edition_id = $1) as phase_count,
-        (SELECT COUNT(*) FROM edition_fighters WHERE edition_id = $1) as fighter_count,
-        (SELECT COUNT(*) FROM edition_regions WHERE edition_id = $1) as region_count
-    `,
-      [id],
-    );
-
-    const counts = relatedData[0];
-    if (
-      counts.phase_count > 0 ||
-      counts.fighter_count > 0 ||
-      counts.region_count > 0
-    ) {
-      throw new Error(
-        `Impossible de supprimer cette édition car elle contient des données liées: 
-        ${counts.phase_count} phase(s), ${counts.fighter_count} lutteur(s), ${counts.region_count} région(s)`,
-      );
-    }
-
-    const sql = "DELETE FROM competition_editions WHERE id = $1";
-    await query(sql, [id]);
-
-    revalidatePath("/editions");
-    revalidateTag(`competition:${existing.competition_id}`, {});
-    revalidateTag("editions", {});
-    revalidateTag(`edition:${id}`, {});
-    revalidatePath(`/editions/${id}`);
-    return {
-      success: true,
-      message: "Édition supprimée avec succès",
-    };
-  } catch (error) {
-    console.error("Error in deleteEdition:", error);
-    throw new Error("Erreur lors de la suppression de l'édition");
-  }
+  return removeEntity("edition", id);
 }
 
 export interface EditionParticipantsFilters {

@@ -1,3 +1,4 @@
+import { DeleteButton } from "@/components/shared/delete-button";
 import EditionForm from '@/components/editions/edition-form';
 
 interface Props {
@@ -14,8 +15,16 @@ export default async function EditEditionPage({ params }: Props) {
 
   return (
     <div className="">
+      <div className="mb-4 flex justify-end">
+        <DeleteButton
+          entityType="edition"
+          entityId={Number(editionId)}
+          entityName={`Édition ${edition.edition_number} - ${edition.year}`}
+          redirectPath={`/ad/competitions/${edition.competition_id}`}
+        />
+      </div>
       <EditionForm
-        competitionId={1} // replace with actual competitionId
+        competitionId={edition.competition_id}
         edition={edition}
       />
     </div>

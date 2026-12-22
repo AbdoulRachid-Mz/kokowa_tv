@@ -1,5 +1,6 @@
 "use client";
 
+import { useEntityDelete } from "@/components/shared/entity-delete-provider";
 import { EntityList } from "@/components/shared/entity-list";
 import { MediaCard } from "@/components/entities/media-card";
 import { useEntityList } from "@/hooks/use-entity-list";
@@ -16,6 +17,7 @@ import {
 import { useState, useEffect } from "react";
 
 export default function MediaPage() {
+  const { deleteHandler } = useEntityDelete();
   const {
     data,
     total,
@@ -231,6 +233,7 @@ export default function MediaPage() {
           onEdit={onEdit}
           onView={handleView}
           onDownload={handleDownload}
+          onDelete={deleteHandler("media", (m) => `le média « ${m.title} »`)}
         />
       )}
     />

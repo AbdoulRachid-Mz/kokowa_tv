@@ -9,7 +9,7 @@ import {
   PopoverTrigger,
 } from '@/components/ui/popover'
 import { Button } from '@/components/ui/button'
-import { Trash2, MoreVertical } from 'lucide-react'
+import { MoreVertical } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 export interface DeletePopoverProps extends DeleteButtonProps {
@@ -50,12 +50,7 @@ export function DeletePopover({
             variant="ghost"
             size="sm"
             className="justify-start text-destructive hover:text-destructive hover:bg-destructive/10"
-            dialog={{
-              title: 'Confirmer la suppression',
-              description: `Êtes-vous sûr de vouloir supprimer "${deleteProps.entityName || 'cet élément'}" ?`,
-            }}
           >
-            <Trash2 className="w-4 h-4 mr-2" />
             Supprimer
           </DeleteButton>
         </div>

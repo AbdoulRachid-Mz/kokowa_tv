@@ -1,6 +1,7 @@
 // app/admin/sub-groups/[subGroupId]/page.tsx
 "use client";
 
+import { useEntityDelete } from "@/components/shared/entity-delete-provider";
 import { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { Typography } from "@/components/ui/typography";
@@ -8,7 +9,6 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { api } from "@/lib/api";
 import { SubGroup, Match } from "@/types";
 import { Edit, Plus, Users, MapPin, Trophy, Clock, Swords, Award } from "lucide-react";
 import { MatchCard } from "@/components/entities/entity-cards";
@@ -20,6 +20,7 @@ import { EntityList } from "@/components/shared/entity-list";
 import { DeleteButton } from "@/components/shared/delete-button"; 
 
 export default function SubGroupDetailPage() {
+  const { deleteHandler } = useEntityDelete();
   const { subGroupId } = useParams();
   const router = useRouter();
   const id = parseInt(subGroupId as string);
@@ -90,19 +91,6 @@ export default function SubGroupDetailPage() {
       setSubGroup(null);
     } finally {
       setLoading(false);
-    }
-  };
-
-  const handleDeleteMatch = async (matchId: number) => {
-    if (!confirm("Êtes-vous sûr de vouloir supprimer ce combat ?")) return;
-
-    try {
-      await api.delete(`/api/matches/${matchId}`);
-      matchesList.onRefresh();
-      loadSubGroup(); // Recharger les données
-    } catch (error) {
-      console.error("Erreur suppression combat:", error);
-      alert("Erreur lors de la suppression du combat");
     }
   };
 
@@ -337,14 +325,19 @@ export default function SubGroupDetailPage() {
                 onFilterChange={matchesList.setFilters}
                 viewMode={matchesList.viewMode}
                 onViewModeChange={matchesList.setViewMode}
+                itemsPerView={{
+                  mobile: 1,
+                  md: 1,
+                  lg: 2,
+                  xl: 2,
+                }}
                 renderCard={(match, viewMode) => (
                   <MatchCard
                     key={match.id}
                     item={match}
                     viewMode={viewMode === 'compact' ? 'compact' : 'grid'}
-                    onDelete={() => handleDeleteMatch(match.id)}
+                    onDelete={deleteHandler("match", (m) => `le combat n° ${m.match_number ?? m.id}`, loadSubGroup)}
                     onView={() => router.push(`/ad/matches/${match.id}`)}
-                    onEdit={(m) => router.push(`/ad/matches/${m.id}/edit`)}
                   />
                 )}
               />

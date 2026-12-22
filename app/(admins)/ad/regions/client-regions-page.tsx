@@ -1,6 +1,7 @@
 // app/admin/regions/page.tsx
 "use client";
 
+import { useEntityDelete } from "@/components/shared/entity-delete-provider";
 import { EntityList } from "@/components/shared/entity-list";
 import { EntityCards } from "@/components/entities/entity-cards";
 import { useEntityList } from "@/hooks/use-entity-list";
@@ -11,6 +12,7 @@ import { MapPin, Users, Award, TrendingUp } from "lucide-react";
 import { StatsCarousel } from "@/components/shared/stats-carousel";
 
 export default function ClientRegionsPage() {
+  const { deleteHandler } = useEntityDelete();
   const {
     data,
     total,
@@ -136,6 +138,7 @@ export default function ClientRegionsPage() {
           viewMode={viewMode}
           onEdit={onEdit}
           onView={onView}
+          onDelete={deleteHandler("region", (r) => `la région ${r.name}`)}
         />
       )}
     />

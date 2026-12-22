@@ -1,5 +1,6 @@
 "use client";
 
+import { useEntityDelete } from "@/components/shared/entity-delete-provider";
 import { EntityList } from "@/components/shared/entity-list";
 import { EntityCards } from "@/components/entities/entity-cards";
 import { useEntityList } from "@/hooks/use-entity-list";
@@ -12,6 +13,7 @@ import { CompetitionEdition } from "@/types";
 import { CardStats } from "@/components/entities/card-stats";
 
 export default function EditionsPage() {
+  const { deleteHandler } = useEntityDelete();
   const {
     data,
     total,
@@ -130,6 +132,7 @@ export default function EditionsPage() {
           viewMode={viewMode}
           onEdit={onEdit}
           onView={onView}
+          onDelete={deleteHandler("edition", (e) => `l'édition ${e.edition_number} (${e.year})`)}
         />
       )}
     />

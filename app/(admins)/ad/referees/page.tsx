@@ -1,6 +1,7 @@
 // app/admin/referees/page.tsx
 "use client";
 
+import { useEntityDelete } from "@/components/shared/entity-delete-provider";
 import { EntityList } from "@/components/shared/entity-list";
 import { EntityCards } from "@/components/entities/entity-cards";
 import { useEntityList } from "@/hooks/use-entity-list";
@@ -12,6 +13,7 @@ import { CardStats } from "@/components/entities/card-stats";
 import { StatsCarousel } from "@/components/shared/stats-carousel";
 
 export default function RefereesPage() {
+  const { deleteHandler } = useEntityDelete();
   const {
     data,
     total,
@@ -145,6 +147,7 @@ export default function RefereesPage() {
           viewMode={viewMode}
           onEdit={onEdit}
           onView={onView}
+          onDelete={deleteHandler("referee", (p) => `l'arbitre ${p.first_name} ${p.last_name}`)}
         />
       )}
     />

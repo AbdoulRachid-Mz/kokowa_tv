@@ -1,6 +1,7 @@
 // /ad/advertisements
 "use client";
 
+import { useEntityDelete } from "@/components/shared/entity-delete-provider";
 import { EntityList } from "@/components/shared/entity-list";
 import { EntityCards } from "@/components/entities/entity-cards";
 import { useEntityList } from "@/hooks/use-entity-list";
@@ -21,6 +22,7 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 
 export default function ClientAdvertisementsPage() {
+  const { deleteHandler } = useEntityDelete();
     const [stats, setStats] = useState({
         totalAds: 0,
         activeAds: 0,
@@ -195,6 +197,7 @@ export default function ClientAdvertisementsPage() {
                     viewMode={viewMode}
                     onEdit={onEdit}
                     onView={onView}
+                    onDelete={deleteHandler("advertisement", (a) => `la publicité « ${a.title} »`)}
                 />
             )}
         />

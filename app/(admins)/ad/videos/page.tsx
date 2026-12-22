@@ -1,5 +1,6 @@
 "use client";
 
+import { useEntityDelete } from "@/components/shared/entity-delete-provider";
 import { EntityList } from "@/components/shared/entity-list";
 import { VideoCard } from "@/components/entities/video-card";
 import { useEntityList } from "@/hooks/use-entity-list";
@@ -20,6 +21,7 @@ import { useState, useEffect } from "react";
 import { toast } from "sonner";
 
 export default function VideosPage() {
+  const { deleteHandler } = useEntityDelete();
   const {
     data,
     total,
@@ -273,6 +275,7 @@ export default function VideosPage() {
           viewMode={viewMode}
           onEdit={onEdit}
           onView={onView}
+          onDelete={deleteHandler("video", (v) => `la vidéo « ${v.title} »`)}
           // onPlay={handlePlay}
         />
       )}
