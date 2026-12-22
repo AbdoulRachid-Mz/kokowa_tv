@@ -798,9 +798,9 @@ export const routeContainsTerm = (
   pathname: string,
   terms: string[],
 ): boolean => {
-  return terms.some(
-    (term) => pathname.includes(`/${term}`) || pathname.endsWith(`/${term}`),
-  );
+  // Segment entier : « edit » ne doit pas correspondre à « /editions »
+  const segments = pathname.split("/");
+  return terms.some((term) => segments.includes(term));
 };
 
 // Fonction pour obtenir les métadonnées d'une route
