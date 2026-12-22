@@ -2,6 +2,7 @@
 import { describe, it, expect } from "bun:test";
 // Simule un membre de l'équipe connecté (les actions vérifient l'appelant)
 import "./helpers/mock-staff-session";
+import { isLocalDatabase } from "./helpers/local-database";
 import { pool } from "@/lib/db/neon-client";
 import {
   assignMatchReferee,
@@ -10,7 +11,8 @@ import {
   getSubGroupPhaseType,
 } from "@/actions/sub-group-referee";
 
-describe("LOT 3 - Refonte Affectation des Arbitres - Scénarios A à E", () => {
+// Ces scénarios modifient des combats et des rencontres : base locale uniquement.
+describe.skipIf(!isLocalDatabase)("LOT 3 - Refonte Affectation des Arbitres - Scénarios A à E", () => {
   // Scénario D : Vérification du schéma et migration 009
   it("Scénario D : matches.referee_id existe dans le schéma SQL avec sa clé étrangère", async () => {
     const colRes = await pool.query(`
