@@ -234,9 +234,8 @@ class MatchStateCalculator {
       ],
     );
 
-    // 2 & 3. Mettre à jour edition_regions et edition_fighters en DEUX requêtes
-    // (auparavant : une requête par région et par lutteur, chacune recalculant
-    // l'édition avec 3 jointures -> ~40 allers-retours à chaque action d'arbitre).
+    // 2. Mettre à jour edition_fighters en une seule requête.
+    // Les points des régions portent sur toute l'édition : voir updateRegionPoints.
     const editionIdSubquery = `(
       SELECT p.edition_id
       FROM sub_groups sg
@@ -244,26 +243,6 @@ class MatchStateCalculator {
       JOIN phases p ON pg.phase_id = p.id
       WHERE sg.id = $1
     )`;
-
-    const regionIds: number[] = [];
-    const regionPoints: number[] = [];
-    const regionEliminated: boolean[] = [];
-    for (const [regionId, regionState] of calculatedState.edition_regions) {
-      regionIds.push(regionId);
-      regionPoints.push(regionState.points);
-      regionEliminated.push(regionState.is_eliminated);
-    }
-    if (regionIds.length > 0) {
-      await client.query(
-        `UPDATE edition_regions er
-         SET points = v.points,
-             is_eliminated = v.is_eliminated
-         FROM unnest($2::int[], $3::int[], $4::boolean[]) AS v(region_id, points, is_eliminated)
-         WHERE er.edition_id = ${editionIdSubquery}
-           AND er.region_id = v.region_id`,
-        [subGroupId, regionIds, regionPoints, regionEliminated],
-      );
-    }
 
     const fighterIds: number[] = [];
     const fighterEliminated: boolean[] = [];
@@ -282,6 +261,45 @@ class MatchStateCalculator {
       );
     }
   }
+}
+
+/**
+ * Recalcule les points des régions sur TOUS les combats terminés de l'édition :
+ * 3 points par victoire, 1 point pour chaque région en cas de match nul.
+ */
+export async function updateRegionPoints(
+  client: Pick<PoolClient, "query">,
+  editionId: number,
+) {
+  await client.query(
+    `WITH completed AS (
+       SELECT m.match_result, m.winner_fighter_id, sg.region1_id, sg.region2_id
+       FROM matches m
+       JOIN sub_groups sg ON sg.id = m.sub_group_id
+       JOIN phase_groups pg ON pg.id = sg.group_id
+       JOIN phases p ON p.id = pg.phase_id
+       WHERE p.edition_id = $1 AND m.status = 'completed' AND m.is_active = true
+     ), scored AS (
+       SELECT f.region_id, 3 AS points
+       FROM completed c JOIN fighters f ON f.id = c.winner_fighter_id
+       WHERE c.match_result IS DISTINCT FROM 'draw'
+       UNION ALL
+       SELECT region1_id, 1 FROM completed WHERE match_result = 'draw'
+       UNION ALL
+       SELECT region2_id, 1 FROM completed
+       WHERE match_result = 'draw' AND region2_id IS DISTINCT FROM region1_id
+     ), totals AS (
+       SELECT er.region_id, COALESCE(SUM(s.points), 0)::int AS points
+       FROM edition_regions er LEFT JOIN scored s ON s.region_id = er.region_id
+       WHERE er.edition_id = $1
+       GROUP BY er.region_id
+     )
+     UPDATE edition_regions er SET points = t.points
+     FROM totals t
+     WHERE er.edition_id = $1 AND er.region_id = t.region_id
+       AND er.points IS DISTINCT FROM t.points`,
+    [editionId],
+  );
 }
 
 /**
@@ -624,6 +642,10 @@ export async function updateMatchAndRecompute(
         oldMatch.sub_group_id,
         fullState,
       );
+    }
+
+    if (oldMatch.status === "completed" || updatedMatch.status === "completed") {
+      await updateRegionPoints(client, Number(oldMatch.edition_id));
     }
 
     await checkAndUpdateGroupStatus(client, oldMatch.sub_group_id);

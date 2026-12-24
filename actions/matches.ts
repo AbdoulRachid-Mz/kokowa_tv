@@ -1304,6 +1304,11 @@ export async function createEliminationMatch(
     const region1Id = f1?.region_id ?? f2?.region_id ?? null;
     const region2Id = f1 && f2 ? f2.region_id : null;
     const isGroupPhase = groupRes.phase_type === 'group';
+    // Hors phase de groupes, les combats du matin et du soir vont dans des rencontres
+    // séparées, même entre les deux mêmes régions : sinon un combat du soir ferait
+    // passer en « soir » les combats du matin.
+    const samePeriodSql = (index: number) =>
+      `AND ($${index}::boolean OR period IS NULL OR period = $${index + 1})`;
 
     if (region1Id && region2Id) {
       const findSubGroupSql = `
@@ -1313,11 +1318,13 @@ export async function createEliminationMatch(
             (region1_id = $2 AND region2_id = $3) OR
             (region1_id = $3 AND region2_id = $2)
           )
+          ${samePeriodSql(4)}
+        ORDER BY sub_group_order
         LIMIT 1
       `;
       const existingSubGroup = await queryOne<{ id: number; name: string; main_referee_id: number | null }>(
         findSubGroupSql,
-        [groupId, region1Id, region2Id]
+        [groupId, region1Id, region2Id, isGroupPhase, period]
       );
 
       if (existingSubGroup) {
@@ -1389,11 +1396,13 @@ export async function createEliminationMatch(
         SELECT id, name, main_referee_id FROM sub_groups
         WHERE group_id = $1
           AND region1_id = $2 AND region2_id IS NULL
+          ${samePeriodSql(3)}
+        ORDER BY sub_group_order
         LIMIT 1
       `;
       const existingSubGroup = await queryOne<{ id: number; name: string; main_referee_id: number | null }>(
         findSingleSubGroupSql,
-        [groupId, region1Id]
+        [groupId, region1Id, isGroupPhase, period]
       );
 
       if (existingSubGroup) {
