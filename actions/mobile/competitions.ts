@@ -13,7 +13,8 @@ export async function getMobileCompetitions(withEditions: boolean = false) {
         c.featured_image as "featuredImage",
         COUNT(ce.id) as "totalEditions"
       FROM competitions c
-      LEFT JOIN competition_editions ce ON c.id = ce.competition_id
+      LEFT JOIN competition_editions ce ON c.id = ce.competition_id AND ce.is_active = TRUE
+      WHERE c.is_active = TRUE
       GROUP BY c.id
       ORDER BY c.created_at DESC
     `;
@@ -65,8 +66,8 @@ export async function getMobileCompetitionById(id: number, withEditions: boolean
         c.featured_image as "featuredImage",
         COUNT(ce.id) as "totalEditions"
       FROM competitions c
-      LEFT JOIN competition_editions ce ON c.id = ce.competition_id
-      WHERE c.id = $1
+      LEFT JOIN competition_editions ce ON c.id = ce.competition_id AND ce.is_active = TRUE
+      WHERE c.id = $1 AND c.is_active = TRUE
       GROUP BY c.id
     `;
 
@@ -142,7 +143,7 @@ async function getEditionsForCompetitions(
     FROM competition_editions ce
     LEFT JOIN regions r ON ce.region_id = r.id
     LEFT JOIN fighters f ON ce.winner_fighter_id = f.id
-    WHERE ce.competition_id = ANY($1::int[])
+    WHERE ce.competition_id = ANY($1::int[]) AND ce.is_active = TRUE
     ORDER BY ce.competition_id, ce.year DESC, ce.edition_number DESC
   `;
 

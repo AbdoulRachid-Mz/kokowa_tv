@@ -31,8 +31,9 @@ export async function getMobileFighters(filters?: {
     const achievementFilter = filters?.achievementFilter;
 
     // Build dynamic WHERE clauses
-    const whereConditions: string[] = [];
-    const countWhereConditions: string[] = [];
+    // Un lutteur inactif n'est jamais envoyé, même avec isActive=false.
+    const whereConditions: string[] = ["f.is_active = TRUE"];
+    const countWhereConditions: string[] = ["f.is_active = TRUE"];
     const params: any[] = [];
     let paramIndex = 1;
 
@@ -78,17 +79,17 @@ export async function getMobileFighters(filters?: {
       if (achievementFilter === "champion") {
         achievementCondition = `EXISTS (
           SELECT 1 FROM fighter_achievements fa
-          WHERE fa.fighter_id = f.id AND fa.position = '1st'
+          WHERE fa.fighter_id = f.id AND fa.is_active = TRUE AND fa.position = '1st'
         )`;
       } else if (achievementFilter === "finalist") {
         achievementCondition = `EXISTS (
           SELECT 1 FROM fighter_achievements fa
-          WHERE fa.fighter_id = f.id AND fa.position IN ('1st', '2nd')
+          WHERE fa.fighter_id = f.id AND fa.is_active = TRUE AND fa.position IN ('1st', '2nd')
         )`;
       } else if (achievementFilter === "medalist") {
         achievementCondition = `EXISTS (
           SELECT 1 FROM fighter_achievements fa
-          WHERE fa.fighter_id = f.id AND fa.position IN ('1st', '2nd', '3rd')
+          WHERE fa.fighter_id = f.id AND fa.is_active = TRUE AND fa.position IN ('1st', '2nd', '3rd')
         )`;
       }
       whereConditions.push(achievementCondition);
@@ -169,7 +170,7 @@ export async function getMobileFighters(filters?: {
         SUM(CASE WHEN is_champion = true THEN 1 ELSE 0 END) as champions,
         AVG(EXTRACT(YEAR FROM AGE(CURRENT_DATE, birth_date))) as averageAge
       FROM fighters
-      WHERE birth_date IS NOT NULL
+      WHERE birth_date IS NOT NULL AND is_active = TRUE
     `;
 
     const [countResult, fighters, statsResult] = await Promise.all([
@@ -365,7 +366,7 @@ async function getFighterAchievements(fighterId: number) {
     LEFT JOIN competitions c ON ce.competition_id = c.id
     JOIN regions r ON fa.region_id = r.id
     JOIN fighters f ON fa.fighter_id = f.id
-    WHERE fa.fighter_id = $1
+    WHERE fa.fighter_id = $1 AND fa.is_active = TRUE
     ORDER BY fa.year DESC, 
       CASE fa.position 
         WHEN '1st' THEN 1

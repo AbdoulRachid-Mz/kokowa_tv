@@ -9,7 +9,7 @@ import { CURRENT_EDITION_SQL, editionTimeline } from "@/lib/editions/current";
 export async function getMobileEditionById(editionId: number) {
   try {
     // Check if edition exists
-    const existsSql = "SELECT id FROM competition_editions WHERE id = $1";
+    const existsSql = "SELECT id FROM competition_editions WHERE id = $1 AND is_active = TRUE";
     const existsResult = await query(existsSql, [editionId]);
 
     if (existsResult.length === 0) {
@@ -799,6 +799,7 @@ export async function getParticipatedEditions(
       JOIN competitions c ON ce.competition_id = c.id
       JOIN edition_regions er ON er.edition_id = ce.id AND er.region_id = $1
       LEFT JOIN regions r ON er.region_id = r.id
+      WHERE ce.is_active = TRUE
       ORDER BY ce.year DESC, ce.edition_number DESC
     `;
   } else {
@@ -815,6 +816,7 @@ export async function getParticipatedEditions(
     JOIN competitions c ON ce.competition_id = c.id
     JOIN edition_fighters ef ON ef.edition_id = ce.id AND ef.fighter_id = $1
     LEFT JOIN regions r ON ce.region_id = r.id
+    WHERE ce.is_active = TRUE
     ORDER BY ce.year DESC, ce.edition_number DESC
     `;
   }

@@ -350,7 +350,7 @@ async function getRegionFighters(regionId: number) {
       WHERE (m.fighter1_id = f.id OR m.fighter2_id = f.id)
         AND m.status = 'completed'
     ) s ON TRUE
-    WHERE f.region_id = $1
+    WHERE f.region_id = $1 AND f.is_active = TRUE
     ORDER BY f.nickname ASC
   `;
 
@@ -603,7 +603,7 @@ async function getRegionAchievements(regionId: number) {
     JOIN competition_editions e ON fa.edition_id = e.id
     LEFT JOIN competitions c ON e.competition_id = c.id
     JOIN regions r ON f.region_id = r.id
-    WHERE f.region_id = $1
+    WHERE f.region_id = $1 AND f.is_active = TRUE AND fa.is_active = TRUE
     ORDER BY 
       CASE fa.position
         WHEN '1st' THEN 1

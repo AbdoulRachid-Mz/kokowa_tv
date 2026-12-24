@@ -136,7 +136,7 @@ async function getEditionInfo(editionId: number) {
       
     FROM competition_editions e
     JOIN competitions c ON e.competition_id = c.id
-    WHERE e.id = $1
+    WHERE e.id = $1 AND e.is_active = TRUE
   `;
 
   const result = await query(sql, [editionId]);

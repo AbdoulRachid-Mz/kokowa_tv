@@ -45,6 +45,8 @@ Les requêtes SQL restent dans `actions/mobile/*` : elles servent aussi le site 
 
 ## Routes
 
+L'API n'envoie que ce qui est actif (`is_active = TRUE`) : lutteurs, éditions, compétitions et palmarès. Un identifiant inactif répond `404`.
+
 | Route | Contenu | Auth |
 | --- | --- | --- |
 | `GET /editions/latest` | Édition en cours, avec `liveMatch` et `liveUrl` | — |
@@ -52,7 +54,7 @@ Les requêtes SQL restent dans `actions/mobile/*` : elles servent aussi le site 
 | `GET /editions/{editionId}/standings` | Classement des régions et des lutteurs | — |
 | `GET /sub-groups/{subGroupId}/matches` | En-tête du sous-groupe, combat en cours, combats | — |
 | `GET /matches/{matchId}` | Détail d'un combat | — |
-| `GET /fighters` | Lutteurs (`search`, `regionId`, `isChampion`, `isActive`, `sortOrder`, `achievementFilter`) | optionnelle |
+| `GET /fighters` | Lutteurs (`search`, `regionId`, `isChampion`, `sortOrder`, `achievementFilter`) | optionnelle |
 | `GET /fighters/{fighterId}` | Fiche d'un lutteur | optionnelle |
 | `GET /fighters/{fighterId}/matches` | Combats d'un lutteur (`editionId`, `allEditions`) | — |
 | `GET /regions` | Régions | — |

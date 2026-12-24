@@ -84,7 +84,10 @@ export async function getMobileAchievements(
       };
     }
 
-    const conditions: string[] = [];
+    const conditions: string[] = [
+      "fa.is_active = TRUE",
+      "(f.id IS NULL OR f.is_active = TRUE)",
+    ];
     const params: any[] = [];
     let idx = 1;
 
