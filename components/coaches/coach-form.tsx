@@ -227,7 +227,7 @@ export default function CoachForm({ coach, region, onSuccess }: CoachFormProps) 
                 maxSizeMB={2}
                 uploadPath="coaches/profiles"
                 isRounded
-                maxWidthOrHeight={150}
+                maxWidthOrHeight={1000}
                 className="w-32 h-32"
                 emptyPreview={
                   <div className="text-center text-muted-foreground">

@@ -9,6 +9,6 @@ export const SITE = {
   address: "Tahoua, Niger",
   playStoreUrl: "https://play.google.com/store/apps/details?id=com.kokowatv.app",
   logo: "/logo/primary.jpeg",
-  /** Couverture affichée quand un lutteur n'a pas la sienne */
-  defaultCover: "/images/default-cover.webp",
+  /** Arène affichée sur l'accueil et partout où il manque une couverture */
+  defaultCover: "/images/arene-niger.webp",
 } as const;

@@ -62,7 +62,7 @@ export function FighterHeader({ fighter, region }: FighterHeaderProps) {
                   src={fighter.profileImage}
                   alt={`${fighter.firstName} ${fighter.lastName}`}
                   fill
-                  className="object-cover"
+                  className="object-cover object-top"
                 />
               ) : (
                 <div className="h-full w-full bg-gradient-to-br from-primary/10 to-secondary/10 flex items-center justify-center">

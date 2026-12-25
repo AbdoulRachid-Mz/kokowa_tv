@@ -286,7 +286,7 @@ export default function FighterForm({
               maxSizeMB={2}
               uploadPath="fighters/profiles"
               isRounded
-              maxWidthOrHeight={200}
+              maxWidthOrHeight={1000}
               emptyPreview={
                 <div className="text-center text-muted-foreground p-4 bg-gray-100 rounded-full w-32 h-32 flex items-center justify-center">
                   <ImageIcon className="h-10 w-10" />

@@ -558,7 +558,7 @@ export function TeamMemberForm({
                               uploadPath="teams/profiles"
                               className="w-full h-full border-4 border-white rounded-full overflow-hidden shadow-lg"
                               isRounded
-                              maxWidthOrHeight={92}
+                              maxWidthOrHeight={1000}
                               previewClassName="w-full h-full object-cover"
                             />
                           </div>
