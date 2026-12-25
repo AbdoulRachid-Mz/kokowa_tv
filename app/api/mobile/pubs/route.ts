@@ -1,3 +1,4 @@
+import { cacheHeaders } from "@/lib/server/public-cache";
 import { getMobileAdvertisements } from "@/actions/mobile/advertisements";
 import { AdvertisementMediaType, AdvertisementPosition } from "@/types";
 import { NextRequest, NextResponse } from "next/server";
@@ -53,7 +54,7 @@ export async function GET(req: NextRequest) {
         totalPages: result.data?.totalPages || 1,
       },
       timestamp: result.data?.timestamp || new Date().toISOString(),
-    });
+    }, { headers: cacheHeaders(req, "standard") });
   } catch (error) {
     console.error("Error in GET /api/mobile/pubs:", error);
     return NextResponse.json(

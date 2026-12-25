@@ -1,3 +1,4 @@
+import { cacheHeaders } from "@/lib/server/public-cache";
 import { withLightInstrumentation } from "@/lib/server/api-handler";
 // app/api/mobile/referees/[id]/route.ts
 import { NextRequest, NextResponse } from 'next/server';
@@ -40,7 +41,7 @@ export const GET = withLightInstrumentation(async (
 
     const result = await getMobileRefereeById(idNum, options);
     
-    return NextResponse.json(result);
+    return NextResponse.json(result, { headers: result.success ? cacheHeaders(request, "static") : undefined });
   } catch (error: any) {
     console.error('API Error GET /api/mobile/referees/[id]:', error);
     return NextResponse.json(

@@ -1,3 +1,4 @@
+import { cacheHeaders } from "@/lib/server/public-cache";
 import { withLightInstrumentation } from "@/lib/server/api-handler";
 // @/api/mobile/articles
 import { getArticles } from "@/actions/mobile/articles";
@@ -79,5 +80,6 @@ export const GET = withLightInstrumentation(async (request: NextRequest) => {
   });
   return NextResponse.json(result, {
     status: result.success ? 200 : result.error?.code || 500,
+    headers: result.success ? cacheHeaders(request, "standard") : undefined,
   });
 });

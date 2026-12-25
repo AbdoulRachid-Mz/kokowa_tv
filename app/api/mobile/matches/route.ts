@@ -1,3 +1,4 @@
+import { cacheHeaders } from "@/lib/server/public-cache";
 import { NextRequest } from 'next/server';
 
 import { getMobileMatchesBySubGroup } from '@/actions/mobile/matches';
@@ -29,5 +30,8 @@ export const GET = publicHandler(async (request: NextRequest) => {
     });
   }
 
-  return Response.json(result);
+  // Une rencontre en cours n'est jamais figée ; une fois finie, elle ne bouge plus.
+  const { summary } = result.data!;
+  const finished = summary.total > 0 && summary.completed + summary.cancelled === summary.total;
+  return Response.json(result, { headers: cacheHeaders(request, finished ? "finished" : "live") });
 }, { allowedMethods: ['GET'] });

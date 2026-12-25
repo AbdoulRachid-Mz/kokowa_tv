@@ -1,3 +1,4 @@
+import { cacheHeaders } from "@/lib/server/public-cache";
 import { withLightInstrumentation } from "@/lib/server/api-handler";
 // @/api/mobile/editions/editionId/regions
 // import { getEditionRegions } from '@/actions/mobile/getEditionRegions';
@@ -19,5 +20,8 @@ export const GET = withLightInstrumentation(async (
   }
 
   const result = await getMobileEditionRegions(editionIdNum);
-  return NextResponse.json(result, { status: result.success ? 200 : result.error?.code || 500 });
+  return NextResponse.json(result, {
+    status: result.success ? 200 : result.error?.code || 500,
+    headers: result.success ? cacheHeaders(request, "standard") : undefined,
+  });
 });

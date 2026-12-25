@@ -1,3 +1,4 @@
+import { cacheHeaders } from "@/lib/server/public-cache";
 import { NextRequest, NextResponse } from 'next/server';
 import { getMobileRegionById2 } from '@/actions/mobile/regions';
 import { publicHandler, ApiContext } from '@/lib/server/api-handler';
@@ -49,7 +50,7 @@ async function handler(request: NextRequest, context: ApiContext) {
     });
   }
 
-  return NextResponse.json(result);
+  return NextResponse.json(result, { headers: cacheHeaders(request, "standard") });
 }
 
 export const GET = publicHandler(handler, { allowedMethods: ['GET'] });

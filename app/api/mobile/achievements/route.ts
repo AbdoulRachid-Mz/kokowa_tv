@@ -1,4 +1,5 @@
 // app/api/mobile/achievements/route.ts
+import { cacheHeaders } from "@/lib/server/public-cache";
 import { NextRequest } from 'next/server';
 import { getMobileAchievements } from '@/actions/mobile/achievements';
 import { publicHandler } from '@/lib/server/api-handler';
@@ -62,7 +63,7 @@ export const GET = publicHandler(
         });
       }
 
-      return Response.json(result);
+      return Response.json(result, { headers: cacheHeaders(request, "static") });
     } catch (error) {
       console.error('Error in mobile achievements API:', error);
       return Response.json(

@@ -1,4 +1,5 @@
 //api/regions/[regionId]/matches
+import { cacheHeaders } from "@/lib/server/public-cache";
 import { NextRequest } from "next/server";
 import { publicHandler, ApiContext } from '@/lib/server/api-handler';
 import { getRegionMatches } from "@/actions/mobile/regions";
@@ -44,7 +45,12 @@ export const GET = publicHandler(
       });
     }
 
-    return Response.json({ ...result });
+    // Une liste qui contient un combat en cours n'est jamais figée.
+    const live = (result.data?.summary.live ?? 0) > 0;
+    return Response.json(
+      { ...result },
+      { headers: result.success ? cacheHeaders(request, live ? "live" : "standard") : undefined },
+    );
   },
   { allowedMethods: ["GET"] },
 );

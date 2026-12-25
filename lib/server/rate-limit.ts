@@ -80,7 +80,9 @@ export class RateLimiter {
     message?: string;
     statusCode?: number;
   }> {
-    const identifier = this.getIdentifier(request);
+    // Un compteur par limite : les lectures publiques n'épuisent pas celui,
+    // plus strict, de la connexion ou des envois.
+    const identifier = `${this.getIdentifier(request)}:${this.config.max}`;
     const { count, ttl } = await this.store.increment(
       identifier,
       this.config.windowMs,

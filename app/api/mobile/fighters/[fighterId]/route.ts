@@ -1,3 +1,4 @@
+import { cacheHeaders } from "@/lib/server/public-cache";
 import { NextRequest } from 'next/server';
 import { getMobileFighterById } from '@/actions/mobile/fighters';
 import { publicHandler, ApiContext } from '@/lib/server/api-handler';
@@ -31,5 +32,5 @@ export const GET = publicHandler(async (request: NextRequest, context: ApiContex
     });
   }
 
-  return Response.json(result);
+  return Response.json(result, { headers: cacheHeaders(request, "standard") });
 }, { allowedMethods: ['GET'] });

@@ -1,3 +1,4 @@
+import { cacheHeaders } from "@/lib/server/public-cache";
 import { NextRequest } from 'next/server';
 import { getMobileFighterMatches } from '@/actions/mobile/fighters';
 import { publicHandler, ApiContext } from '@/lib/server/api-handler';
@@ -30,5 +31,7 @@ export const GET = publicHandler(async (request: NextRequest, context: ApiContex
     });
   }
 
-  return Response.json(result);
+  // Une liste qui contient un combat en cours n'est jamais figée.
+  const live = (result.data?.summary.live ?? 0) > 0;
+  return Response.json(result, { headers: cacheHeaders(request, live ? "live" : "standard") });
 }, { allowedMethods: ['GET'] });

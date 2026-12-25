@@ -1,3 +1,4 @@
+import { cacheHeaders } from "@/lib/server/public-cache";
 import { NextRequest } from 'next/server';
 import { getMobileEditionById } from '@/actions/mobile/editions';
 import { publicHandler, ApiContext } from '@/lib/server/api-handler';
@@ -25,5 +26,7 @@ export const GET = publicHandler(async (request: NextRequest, context: ApiContex
     });
   }
 
-  return Response.json(result);
+  // Combat en cours sur l'accueil : 5 s de cache au plus, pour rester à jour sans surcharger la base.
+  const live = Boolean(result.data?.edition.liveMatch);
+  return Response.json(result, { headers: cacheHeaders(request, live ? "liveSummary" : "standard") });
 }, { allowedMethods: ['GET'] });

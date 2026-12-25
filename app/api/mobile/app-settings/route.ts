@@ -1,10 +1,11 @@
 // app/api/mobile/app-settings/route.ts
+import { cacheHeaders } from "@/lib/server/public-cache";
 import { NextRequest } from "next/server";
 import { getPublicAppSettings } from "@/actions/app-settings";
 import { publicHandler } from "@/lib/server/api-handler";
 
 export const GET = publicHandler(
-  async (_request: NextRequest) => {
+  async (request: NextRequest) => {
     try {
       const settings = await getPublicAppSettings();
       const map: Record<string, any> = {};
@@ -25,7 +26,7 @@ export const GET = publicHandler(
         minAppVersion: map.min_app_version ?? "",
         forceUpdate: map.force_update ?? false,
       };
-      return Response.json({ success: true, data });
+      return Response.json({ success: true, data }, { headers: cacheHeaders(request, "settings") });
     } catch (error) {
       console.error("Error in mobile app-settings API:", error);
       return Response.json(

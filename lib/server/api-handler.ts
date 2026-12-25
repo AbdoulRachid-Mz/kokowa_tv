@@ -31,6 +31,15 @@ function getRedisStore(): RedisStore | undefined {
   return (globalThis.__kokowa_default_redis_store ??= new RedisStore());
 }
 
+/**
+ * Lectures publiques : des centaines de téléphones partagent souvent l'adresse IP
+ * de leur opérateur mobile. La limite ne vise donc que les abus manifestes.
+ */
+const PUBLIC_READ_LIMIT = {
+  windowMs: 60 * 1000,
+  max: Number(process.env.PUBLIC_RATE_LIMIT_MAX) || 3000,
+};
+
 function getDefaultRateLimiter(): RateLimiter {
   if (!globalThis.__kokowa_default_rate_limiter) {
     globalThis.__kokowa_default_rate_limiter = new RateLimiter({
@@ -239,7 +248,10 @@ export async function apiHandler(
 
       // 2. Rate limiting avec Redis en production (instance mutualisée)
       const tRateLimitStart = performance.now();
-      const rateLimiter = getRateLimiter(rateLimit);
+      const isPublicRead = !requireAuth && request.method === "GET";
+      const rateLimiter = getRateLimiter(
+        rateLimit ?? (isPublicRead ? PUBLIC_READ_LIMIT : undefined),
+      );
 
       let rateLimitResult;
 

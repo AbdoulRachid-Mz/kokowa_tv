@@ -157,6 +157,18 @@ export async function getMobileMatchesBySubGroup(
   }
 }
 
+/** Empreinte de l'état d'un combat : change à chaque étape du direct (lecture très légère). */
+export async function getMobileMatchState(matchId: number): Promise<string> {
+  const rows = await query<{ state: string }>(
+    `SELECT CONCAT_WS('|', m.status, m.match_result, m.winner_fighter_id, m.break_count,
+              m.total_duration, m.start_time2, m.end_time, m.is_active,
+              (SELECT COUNT(*) FROM fighter_cards c WHERE c.match_id = m.id AND c.is_cancelled = FALSE)) AS state
+     FROM matches m WHERE m.id = $1`,
+    [matchId],
+  );
+  return rows[0]?.state ?? "absent";
+}
+
 export async function getMobileMatchById(matchId: number) {
   try {
     // Récupérer les détails du match avec les infos nécessaires pour enrichMatchData
