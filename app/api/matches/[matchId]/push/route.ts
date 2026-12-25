@@ -4,18 +4,14 @@
 // d'un même navigateur UNE PAR UNE. La notification attendait donc la fin de
 // l'enregistrement du combat (0,5 à 6 s). Une requête fetch vers cette route part
 // en même temps que l'enregistrement : la notification arrive plus vite.
+import { webRoute } from "@/lib/server/web-route";
 import { NextRequest, NextResponse } from "next/server";
-import { ActionAuthError, requireStaff } from "@/lib/server/action-guard";
+import { requireStaff } from "@/lib/server/action-guard";
 import { sendPushToCategory } from "@/lib/push";
 import { isMatchPushEnabledCached } from "@/lib/server/push-settings";
 
-export async function POST(request: NextRequest, { params }: { params: Promise<{ matchId: string }> }) {
-  try {
-    await requireStaff();
-  } catch (error) {
-    const message = error instanceof ActionAuthError ? error.message : "Non autorisé";
-    return NextResponse.json({ success: false, error: message }, { status: 401 });
-  }
+export const POST = webRoute("Impossible d'enregistrer le combat.", async (request: NextRequest, { params }: { params: Promise<{ matchId: string }> }) => {
+  await requireStaff();
 
   const { matchId } = await params;
   const id = Number(matchId);
@@ -37,4 +33,4 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     return NextResponse.json({ success: false, error: "Envoi de la notification impossible" }, { status: 502 });
   }
   return NextResponse.json({ success: true, ...("skipped" in result ? { skipped: "PUSH_DISABLED" } : {}) });
-}
+});

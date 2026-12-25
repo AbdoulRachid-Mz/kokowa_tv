@@ -1,4 +1,3 @@
-// app/api/auth/me/route.ts
 import { NextRequest } from 'next/server';
 import { apiHandler, ApiContext } from '@/lib/server/api-handler';
 import { getUserByFirebaseUid } from '@/lib/server/auth-utils';

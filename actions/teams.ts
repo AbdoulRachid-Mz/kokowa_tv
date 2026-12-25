@@ -188,7 +188,7 @@ export async function createTeamMember(data: TeamMemberInput) {
     values
   );
 
-  revalidatePath("/(admins)/ad/teams", "page");
+  revalidatePath("/ad/teams", "page");
   revalidateTag("teams", {});
   return res[0];
 }
@@ -221,8 +221,8 @@ export async function updateTeamMember(id: number, data: Partial<TeamMemberInput
     [id, ...values]
   );
 
-  revalidatePath("/(admins)/ad/teams", "page");
-  revalidatePath(`/(admins)/ad/teams/${id}`, "page");
+  revalidatePath("/ad/teams", "page");
+  revalidatePath(`/ad/teams/${id}`, "page");
   revalidateTag("teams", {});
   revalidateTag(`team:${id}`, {});
   return res[0];
@@ -234,7 +234,7 @@ export async function updateTeamMember(id: number, data: Partial<TeamMemberInput
 export async function deleteTeamMember(id: number) {
   await requireStaff(); // accès contrôlé côté serveur
   await query(`DELETE FROM team_members WHERE id = $1`, [id]);
-  revalidatePath("/(admins)/ad/teams", "page");
+  revalidatePath("/ad/teams", "page");
   revalidateTag("teams", {});
   revalidateTag(`team:${id}`, {});
   return { success: true };
@@ -276,7 +276,7 @@ export async function addTeamAchievement(data: TeamAchievementInput) {
     values
   );
 
-  revalidatePath(`/(admins)/ad/teams/${validatedData.team_member_id}`, "page");
+  revalidatePath(`/ad/teams/${validatedData.team_member_id}`, "page");
   revalidateTag("teams", {});
   revalidateTag(`team:${validatedData.team_member_id}`, {});
   revalidateTag("team-achievements", {});
@@ -309,7 +309,7 @@ export async function updateTeamAchievement(id: number, data: Partial<TeamAchiev
   );
   
   if (res.length > 0) {
-    revalidatePath(`/(admins)/ad/teams/${res[0].team_member_id}`, "page");
+    revalidatePath(`/ad/teams/${res[0].team_member_id}`, "page");
     revalidateTag("teams", {});
     revalidateTag(`team:${res[0].team_member_id}`, {});
     revalidateTag("team-achievements", {});
@@ -325,7 +325,7 @@ export async function deleteTeamAchievement(id: number) {
   await requireStaff(); // accès contrôlé côté serveur
   const res = await query<{ team_member_id: number }>(`DELETE FROM team_achievements WHERE id = $1 RETURNING team_member_id`, [id]);
   if (res.length > 0) {
-    revalidatePath(`/(admins)/ad/teams/${res[0].team_member_id}`, "page");
+    revalidatePath(`/ad/teams/${res[0].team_member_id}`, "page");
     revalidateTag("teams", {});
     revalidateTag(`team:${res[0].team_member_id}`, {});
     revalidateTag("team-achievements", {});

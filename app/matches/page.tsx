@@ -207,7 +207,7 @@ function MatchesContent() {
           <div className={`flex-1 ${showFilters ? "lg:w-3/4" : "w-full"}`}>
             {/* Barre de contrôle */}
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6 p-4 bg-card rounded-xl border">
-              <div className="flex items-center gap-4">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
                 <Button
                   variant="outline"
                   size="sm"
@@ -244,7 +244,7 @@ function MatchesContent() {
                 </div>
               </div>
 
-              <div className="flex items-center gap-4">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
                 <Typography variant="body-sm" theme="muted">
                   {counts[activeTab]} combat{counts[activeTab] > 1 ? "s" : ""}
                 </Typography>

@@ -1,4 +1,3 @@
-// import { UserStats } from "@/app/(user)/profile/page";
 import { User, UserGlobalStats } from ".";
 
 export interface UserInterface {

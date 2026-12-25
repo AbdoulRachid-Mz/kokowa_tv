@@ -1330,7 +1330,7 @@ export async function addFighterToEdition(
       returnedId = insertResult[0].id;
     }
 
-    revalidatePath(`/ad/editions/${editionId}/figthers`);
+    revalidatePath(`/ad/editions/${editionId}/fighters`);
     revalidatePath(`/ad/editions/${editionId}`);
 
     // 🔥 Émission WS
@@ -1411,7 +1411,7 @@ export async function removeFighterFromEdition(
 
     await query(sql, [editionId, fighterId]);
 
-    revalidatePath(`/ad/editions/${editionId}/figthers`);
+    revalidatePath(`/ad/editions/${editionId}/fighters`);
     revalidatePath(`/ad/editions/${editionId}`);
 
     // 🔥 Émission WS

@@ -290,7 +290,7 @@ export async function createFighter(validatedData: any) {
     revalidatePath("/fighters");
     revalidatePath("/ad/fighters");
     if (validatedData.region_id) {
-      revalidatePath(`/admin/regions/${validatedData.region_id}`);
+      revalidatePath(`/ad/regions/${validatedData.region_id}`);
     }
 
     revalidateTag("fighters", {});
@@ -396,7 +396,7 @@ export async function updateFighter(id: number, formData: FormData) {
     // Le trigger PostgreSQL met à jour automatiquement les compteurs des régions
 
     revalidatePath("/fighters");
-    revalidatePath(`/admin/fighters/${id}`);
+    revalidatePath(`/ad/fighters/${id}`);
     revalidatePath(`/fighters/${id}`);
     if (validatedData.region_id !== existing.region_id) {
       if (existing.region_id) {

@@ -596,9 +596,9 @@ export async function updatePhaseGroup(id: number, formData: FormData) {
       id,
     ]);
 
-    revalidatePath('/phases');
-    revalidatePath(`/phases/${validatedData.phase_id}`);
-    revalidatePath(`/phase-groups/${id}`);
+    revalidatePath('/ad/phases');
+    revalidatePath(`/ad/phases/${validatedData.phase_id}`);
+    revalidatePath(`/ad/phase-groups/${id}`);
     revalidateTag("phase-groups", {});
     revalidateTag(`phase-group:${id}`, {});
     return { 
@@ -657,8 +657,8 @@ export async function addSubGroupsToPhaseGroup(
       // Commit de la transaction
       await query('COMMIT');
 
-      revalidatePath('/phase-groups');
-      revalidatePath(`/phase-groups/${groupId}`);
+      revalidatePath('/ad/phase-groups');
+      revalidatePath(`/ad/phase-groups/${groupId}`);
       revalidateTag("phase-groups", {});
       revalidateTag(`phase-group:${groupId}`, {});
       return { 

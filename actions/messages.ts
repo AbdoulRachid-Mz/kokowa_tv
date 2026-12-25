@@ -309,7 +309,7 @@ export async function createMessage(formData: FormData) {
     //   );
     // }
 
-    revalidatePath('/messages');
+    revalidatePath('/ad/messages');
     return {
       success: true,
       id: result[0].id,
@@ -401,8 +401,7 @@ export async function updateMessage(id: number, formData: FormData) {
       id,
     ]);
 
-    revalidatePath('/messages');
-    revalidatePath(`/messages/${id}`);
+    revalidatePath('/ad/messages');
     return {
       success: true,
       message: 'Message modifié avec succès'
@@ -445,7 +444,7 @@ export async function deleteMessage(id: number) {
       await query(sql, [id]);
     }
 
-    revalidatePath('/messages');
+    revalidatePath('/ad/messages');
     return {
       success: true,
       message: 'Message supprimé avec succès'
@@ -469,7 +468,7 @@ export async function markMessageAsRead(id: number) {
 
     await query(sql, [id]);
 
-    revalidatePath('/messages');
+    revalidatePath('/ad/messages');
     return { success: true, message: 'Message marqué comme lu' };
   } catch (error) {
     console.error('Error in markMessageAsRead:', error);
@@ -488,7 +487,7 @@ export async function likeMessage(id: number) {
 
     await query(sql, [id]);
 
-    revalidatePath('/messages');
+    revalidatePath('/ad/messages');
     return { success: true, message: 'Message liké' };
   } catch (error) {
     console.error('Error in likeMessage:', error);

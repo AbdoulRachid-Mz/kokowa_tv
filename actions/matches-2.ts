@@ -255,7 +255,6 @@ export async function updateMatch(
   }, existingMatch.sub_group_id).catch((err) => console.error('emitMatchEvent error:', err));
 
   // 🔥 Revalider les chemins
-  revalidatePath(`/ad/sub-groups/${existingMatch.sub_group_id}/matches`);
   revalidatePath(`/ad/sub-groups/${existingMatch.sub_group_id}/matches/${matchId}`);
   revalidateTag("matches", {});
   revalidateTag(`match:${matchId}`, {});
@@ -535,7 +534,6 @@ export async function createMatch(
     // 🔥 Émettre l'événement de création (RTDB désactivé pour 'scheduled')
     // Le match ne sera créé dans RTDB que lors du passage à 'live' via updateMatch
     
-    revalidatePath(`/ad/sub-groups/${subGroupId}/matches`);
     revalidateTag("matches", {});
     revalidateTag(`matches-subgroup:${subGroupId}`, {});
 
@@ -595,7 +593,6 @@ export async function addFighterCard(
     ),
   );
 
-  revalidatePath(`/ad/sub-groups/*/matches/${matchId}`);
   revalidateTag("matches", {});
   revalidateTag(`match:${matchId}`, {});
 
@@ -639,7 +636,6 @@ export async function cancelLastFighterCard(
     fighterId: card.fighter_id,
   });
 
-  revalidatePath(`/ad/sub-groups/*/matches/${matchId}`);
   revalidateTag("matches", {});
   revalidateTag(`match:${matchId}`, {});
 
@@ -662,7 +658,6 @@ export async function removeFighterCard(cardId: number) {
 
   await emitMatchEvent(card.match_id, 'card_removed', { cardId });
 
-  revalidatePath(`/ad/sub-groups/*/matches/${card.match_id}`);
   revalidateTag("matches", {});
   revalidateTag(`match:${card.match_id}`, {});
 
@@ -716,7 +711,6 @@ export async function completeSubGroup(subGroupId: number) {
     `, [subGroupId]);
 
     revalidatePath(`/ad/sub-groups/${subGroupId}`);
-    revalidatePath(`/ad/sub-groups/${subGroupId}/matches`);
     revalidateTag("sub-groups", {});
     revalidateTag(`sub-group:${subGroupId}`, {});
     

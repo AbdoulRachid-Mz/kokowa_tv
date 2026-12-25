@@ -20,8 +20,6 @@ declare global {
   // eslint-disable-next-line no-var
   var __kokowa_default_redis_store: RedisStore | undefined;
   // eslint-disable-next-line no-var
-  var __kokowa_default_rate_limiter: RateLimiter | undefined;
-  // eslint-disable-next-line no-var
   var __kokowa_rate_limiters: Map<string, RateLimiter> | undefined;
 }
 
@@ -40,27 +38,17 @@ const PUBLIC_READ_LIMIT = {
   max: Number(process.env.PUBLIC_RATE_LIMIT_MAX) || 3000,
 };
 
-function getDefaultRateLimiter(): RateLimiter {
-  if (!globalThis.__kokowa_default_rate_limiter) {
-    globalThis.__kokowa_default_rate_limiter = new RateLimiter({
-      windowMs: 60 * 1000,
-      max: 60,
-      store: getRedisStore(),
-    });
-  }
-  return globalThis.__kokowa_default_rate_limiter;
-}
+/** Requêtes authentifiées et écritures, sauf limite propre à la route. */
+const DEFAULT_LIMIT = { windowMs: 60 * 1000, max: 60 };
 
 /**
  * Réutilise un limiteur par configuration (windowMs/max) au lieu de recréer
  * un RateLimiter + RedisStore à chaque requête.
  */
-function getRateLimiter(config?: {
+function getRateLimiter(config: {
   windowMs: number;
   max: number;
 }): RateLimiter {
-  if (!config) return getDefaultRateLimiter();
-
   const key = `${config.windowMs}:${config.max}`;
   const cache = (globalThis.__kokowa_rate_limiters ??= new Map());
   const existing = cache.get(key);
@@ -73,6 +61,31 @@ function getRateLimiter(config?: {
   });
   cache.set(key, limiter);
   return limiter;
+}
+
+/**
+ * Compte la requête pour son adresse IP. Si le compteur (Redis) est lent ou en
+ * panne, la requête passe : il ne doit jamais bloquer le site.
+ */
+export async function checkRateLimit(
+  request: NextRequest,
+  config: { windowMs: number; max: number } = PUBLIC_READ_LIMIT,
+): Promise<Awaited<ReturnType<RateLimiter["check"]>>> {
+  const timeoutMs = Number(process.env.RATE_LIMIT_TIMEOUT_MS || 300);
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      getRateLimiter(config).check(request),
+      new Promise<never>((_, reject) => {
+        timer = setTimeout(() => reject(new Error("rate-limit-timeout")), timeoutMs);
+      }),
+    ]);
+  } catch (error) {
+    console.error("Rate limit error/timeout:", error);
+    return { success: true, headers: {} };
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 // Configuration CORS avec validation dynamique
@@ -249,37 +262,10 @@ export async function apiHandler(
       // 2. Rate limiting avec Redis en production (instance mutualisée)
       const tRateLimitStart = performance.now();
       const isPublicRead = !requireAuth && request.method === "GET";
-      const rateLimiter = getRateLimiter(
-        rateLimit ?? (isPublicRead ? PUBLIC_READ_LIMIT : undefined),
+      const rateLimitResult = await checkRateLimit(
+        request,
+        rateLimit ?? (isPublicRead ? PUBLIC_READ_LIMIT : DEFAULT_LIMIT),
       );
-
-      let rateLimitResult;
-
-      try {
-        // Garde-fou : ne jamais laisser le rate limiter bloquer la requête
-        // pendant plusieurs secondes si Redis (Upstash) est lent/indisponible.
-        // Au-delà du seuil, on laisse passer (fail open) et on journalise.
-        const RATE_LIMIT_TIMEOUT_MS = Number(
-          process.env.RATE_LIMIT_TIMEOUT_MS || 300,
-        );
-        rateLimitResult = await Promise.race([
-          rateLimiter.check(request),
-          new Promise<never>((_, reject) =>
-            setTimeout(
-              () => reject(new Error("rate-limit-timeout")),
-              RATE_LIMIT_TIMEOUT_MS,
-            ),
-          ),
-        ]);
-      } catch (error) {
-        console.error("Rate limit error/timeout:", error);
-
-        // fallback safe
-        rateLimitResult = {
-          success: true,
-          headers: {},
-        };
-      }
 
       recordStage("rateLimit", performance.now() - tRateLimitStart);
 

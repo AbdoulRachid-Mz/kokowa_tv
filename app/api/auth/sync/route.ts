@@ -1,4 +1,3 @@
-// app/api/auth/sync/route.ts
 import { NextRequest } from "next/server";
 import { apiHandler, ApiContext } from "@/lib/server/api-handler";
 import { getOrCreateUserFromFirebase } from "@/lib/server/auth-utils";

@@ -307,8 +307,8 @@ export async function updateMedia(id: number, formData: FormData) {
       id,
     ]);
 
-    revalidatePath('/media');
-    revalidatePath(`/media/${id}`);
+    revalidatePath('/ad/media');
+    revalidatePath(`/ad/media/${id}`);
     revalidateTag("media", {});
     revalidateTag(`media:${id}`, {});
     return { 

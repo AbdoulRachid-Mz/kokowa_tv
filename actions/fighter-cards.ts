@@ -270,7 +270,6 @@ export async function updateFighterCard(id: number, formData: FormData) {
 
     revalidatePath('/matches');
     revalidatePath(`/matches/${existing.match_id}`);
-    revalidatePath(`/fighter-cards/${id}`);
     return { 
       success: true, 
       message: 'Carton modifié avec succès' 
@@ -295,7 +294,6 @@ export async function deleteFighterCard(id: number, {revalidate = true}: {revali
     if(revalidate) {
       revalidatePath('/matches');
       revalidatePath(`/matches/${existing.match_id}`);
-      revalidatePath(`/fighter-cards/${id}`);
     }
     return { 
       success: true, 

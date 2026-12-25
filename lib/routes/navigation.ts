@@ -30,7 +30,6 @@ export const siteNavigation: NavItem[] = [
 ];
 
 export const legalNavigation = [
-  { title: "Présentation", url: "/presentation" },
   { title: "Confidentialité", url: "/privacy" },
   { title: "Conditions d'utilisation", url: "/terms" },
   { title: "Supprimer mon compte", url: "/suppression-compte" },

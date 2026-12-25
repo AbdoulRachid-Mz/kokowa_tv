@@ -287,11 +287,10 @@ export async function createFighterTransfer(validatedData: any, userId?: number)
       validatedData.status,
     ]);
 
-    revalidatePath("/transfers");
     revalidatePath("/ad/transfers");
-    revalidatePath(`/admin/fighters/${validatedData.fighter_id}`);
-    revalidatePath(`/admin/regions/${validatedData.from_region_id}`);
-    revalidatePath(`/admin/regions/${validatedData.to_region_id}`);
+    revalidatePath(`/ad/fighters/${validatedData.fighter_id}`);
+    revalidatePath(`/ad/regions/${validatedData.from_region_id}`);
+    revalidatePath(`/ad/regions/${validatedData.to_region_id}`);
     revalidateTag("fighter-transfers", {});
     revalidateTag("fighters", {});
     revalidateTag("regions", {});
@@ -384,18 +383,18 @@ export async function updateFighterTransfer(id: number, formData: FormData, user
       id,
     ]);
 
-    revalidatePath('/transfers');
-    revalidatePath(`/admin/transfers/${id}`);
-    revalidatePath(`/admin/fighters/${validatedData.fighter_id}`);
-    revalidatePath(`/admin/regions/${validatedData.from_region_id}`);
-    revalidatePath(`/admin/regions/${validatedData.to_region_id}`);
+    revalidatePath('/ad/transfers');
+    revalidatePath(`/ad/transfers/${id}`);
+    revalidatePath(`/ad/fighters/${validatedData.fighter_id}`);
+    revalidatePath(`/ad/regions/${validatedData.from_region_id}`);
+    revalidatePath(`/ad/regions/${validatedData.to_region_id}`);
 
     // Si les régions ont changé, revalider les anciennes régions
     if (validatedData.from_region_id !== existing.from_region_id) {
-      revalidatePath(`/admin/regions/${existing.from_region_id}`);
+      revalidatePath(`/ad/regions/${existing.from_region_id}`);
     }
     if (validatedData.to_region_id !== existing.to_region_id) {
-      revalidatePath(`/admin/regions/${existing.to_region_id}`);
+      revalidatePath(`/ad/regions/${existing.to_region_id}`);
     }
     
     revalidateTag("fighter-transfers", {});
@@ -435,11 +434,10 @@ export async function deleteFighterTransfer(id: number) {
     const sql = 'DELETE FROM fighter_transfers WHERE id = $1';
     await query(sql, [id]);
 
-    revalidatePath('/transfers');
-    revalidatePath('/admin/transfers');
-    revalidatePath(`/admin/fighters/${existing.fighter_id}`);
-    revalidatePath(`/admin/regions/${existing.from_region_id}`);
-    revalidatePath(`/admin/regions/${existing.to_region_id}`);
+    revalidatePath('/ad/transfers');
+    revalidatePath(`/ad/fighters/${existing.fighter_id}`);
+    revalidatePath(`/ad/regions/${existing.from_region_id}`);
+    revalidatePath(`/ad/regions/${existing.to_region_id}`);
     
     revalidateTag("fighter-transfers", {});
     revalidateTag(`fighter-transfer:${id}`, {});

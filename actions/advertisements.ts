@@ -273,8 +273,7 @@ export async function createAdvertisement(formData: FormData) {
       validatedData.advertiser_contact || null,
     ]);
 
-    revalidatePath("/advertisements");
-    revalidatePath("/admin/advertisements");
+    revalidatePath("/ad/advertisements");
     revalidatePath("/");
 
     revalidateTag("advertisements", {});
@@ -367,8 +366,8 @@ export async function updateAdvertisement(id: number, formData: FormData) {
       id,
     ]);
 
-    revalidatePath('/advertisements');
-    revalidatePath(`/admin/advertisements/${id}`);
+    revalidatePath('/ad/advertisements');
+    revalidatePath(`/ad/advertisements/${id}`);
     revalidatePath('/');
     
     revalidateTag("advertisements", {});

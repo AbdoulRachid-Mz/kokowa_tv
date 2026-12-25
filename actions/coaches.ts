@@ -199,10 +199,9 @@ export async function createCoach(validatedData: any) {
       validatedData.is_active,
     ]);
 
-    revalidatePath("/coaches");
     revalidatePath("/ad/coaches");
     if (validatedData.region_id) {
-      revalidatePath(`/admin/regions/${validatedData.region_id}`);
+      revalidatePath(`/ad/regions/${validatedData.region_id}`);
     }
 
     revalidateTag("coaches", {});
@@ -281,15 +280,14 @@ export async function updateCoach(id: number, formData: FormData) {
       id,
     ]);
 
-    revalidatePath('/coaches');
-    revalidatePath(`/admin/coaches/${id}`);
-    revalidatePath(`/coaches/${id}`);
+    revalidatePath('/ad/coaches');
+    revalidatePath(`/ad/coaches/${id}`);
     if (validatedData.region_id !== existing.region_id) {
       if (existing.region_id) {
-        revalidatePath(`/admin/regions/${existing.region_id}`);
+        revalidatePath(`/ad/regions/${existing.region_id}`);
       }
       if (validatedData.region_id) {
-        revalidatePath(`/admin/regions/${validatedData.region_id}`);
+        revalidatePath(`/ad/regions/${validatedData.region_id}`);
       }
     }
     

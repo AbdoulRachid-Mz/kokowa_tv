@@ -1,128 +1,79 @@
-// components/home/sections/hero-section.tsx
-'use client'
+import Image from "next/image";
+import Link from "next/link";
+import { CalendarDays, Smartphone, Swords } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import type { HomeEdition } from "@/lib/server/home-data";
+import { SITE } from "@/lib/site";
 
-import { motion, Variants } from 'framer-motion'
-import { Button } from '@/components/ui/button'
-import { Typography } from '@/components/ui/typography'
-import { ArrowRight, Trophy, Users } from 'lucide-react'
-import Link from 'next/link'
-import { useScreenSize } from '@/hooks/use-screen'
+const TIMELINE_LABELS = {
+  live: "En direct",
+  ongoing: "En cours",
+  upcoming: "Bientôt",
+  finished: "Dernière édition",
+  unknown: "Édition",
+} as const;
 
-export function HeroSection() {
-  const { isSmallScreen } = useScreenSize()
+function formatDates({ startDate, endDate }: HomeEdition): string | null {
+  if (!startDate) return null;
+  const format = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+  const start = new Date(`${startDate}T00:00:00Z`);
+  return endDate && endDate !== startDate
+    ? format.formatRange(start, new Date(`${endDate}T00:00:00Z`))
+    : format.format(start);
+}
 
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.2,
-        delayChildren: 0.1
-      }
-    }
-  }
-
-  const itemVariants: Variants = {
-    hidden: { y: 20, opacity: 0 },
-    visible: {
-      y: 0,
-      opacity: 1,
-      transition: { duration: 0.6, ease: "easeOut" }
-    }
-  }
+export function HeroSection({ edition }: { edition: HomeEdition | null }) {
+  const dates = edition && formatDates(edition);
 
   return (
-    <section className="relative min-h-[70vh] flex items-center justify-center overflow-hidden">
-      {/* Background elements */}
-      <div className="absolute inset-0">
-        <motion.div
-          initial={{ opacity: 0, scale: 0.8 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 1.5, ease: "easeOut" }}
-          className="absolute top-1/4 left-1/4 w-64 h-64 bg-primary/10 rounded-full blur-3xl"
-        />
-        <motion.div
-          initial={{ opacity: 0, scale: 0.8 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 1.5, delay: 0.2, ease: "easeOut" }}
-          className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-secondary/10 rounded-full blur-3xl"
-        />
-      </div>
+    <section className="relative isolate overflow-hidden rounded-2xl text-white sm:rounded-3xl">
+      <Image src={SITE.defaultCover} alt="" fill priority sizes="100vw" className="-z-20 object-cover" />
+      <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/90 via-black/65 to-black/35" />
 
-      {/* Content */}
-      <div className="container mx-auto px-4 relative z-10">
-        <motion.div
-          variants={containerVariants}
-          initial="hidden"
-          animate="visible"
-          className="text-center max-w-4xl mx-auto"
-        >
-          {/* Badge */}
-          <motion.div
-            variants={itemVariants}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/20 mb-8"
+      <div className="flex min-h-[26rem] flex-col justify-end gap-5 p-5 sm:min-h-[30rem] sm:p-10 lg:p-14">
+        {edition && (
+          <Link
+            href={`/editions/${edition.id}`}
+            className="flex w-fit max-w-full flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl bg-black/50 px-3 py-2 text-sm outline-none backdrop-blur transition-colors hover:bg-black/70 focus-visible:ring-[3px] focus-visible:ring-white/60"
           >
-            <Trophy className="h-4 w-4 text-primary" />
-            <Typography variant="body-sm" weight="medium">
-              Plateforme Officielle de Lutte Traditionnelle
-            </Typography>
-          </motion.div>
-
-          {/* Main title */}
-          <motion.div variants={itemVariants} custom={0}>
-            <Typography 
-              variant={isSmallScreen ? "h1" : "h1"} 
-              weight="bold" 
-              className="mb-6"
-            >
-              La{' '}
-              <span className="text-primary">Référence</span>{' '}
-              <br className={isSmallScreen ? "block" : "hidden"} />
-              pour la{' '}
-              <span className="relative">
-                Lutte Traditionnelle
-                <motion.span
-                  initial={{ width: 0 }}
-                  animate={{ width: "100%" }}
-                  transition={{ delay: 0.8, duration: 1 }}
-                  className="absolute bottom-0 left-0 h-1 sm:bottom-2 sm:h-2 bg-primary/30 -z-10 rounded-full"
-                />
+            <span className="rounded-full bg-primary px-2 py-0.5 text-xs font-semibold text-primary-foreground">
+              {TIMELINE_LABELS[edition.timeline]}
+            </span>
+            <span className="font-medium">
+              {edition.competition}, {edition.number}
+              <sup>e</sup> édition
+            </span>
+            {dates && (
+              <span className="flex items-center gap-1.5 text-white/80">
+                <CalendarDays className="size-4" aria-hidden />
+                {dates}
               </span>
-            </Typography>
-          </motion.div>
+            )}
+          </Link>
+        )}
 
-          {/* Subtitle */}
-          <motion.div variants={itemVariants}>
-            <Typography 
-              variant={isSmallScreen ? "body-lg" : "h4"} 
-              theme="muted" 
-              className="mb-10 max-w-2xl mx-auto"
-            >
-              Gérez, suivez et promevez les compétitions de lutte traditionnelle 
-              avec la première plateforme digitale dédiée au sport traditionnel africain.
-            </Typography>
-          </motion.div>
+        <h1 className="max-w-3xl text-balance text-3xl font-extrabold leading-tight tracking-tight sm:text-5xl lg:text-6xl">
+          La lutte traditionnelle du Niger, combat après combat
+        </h1>
+        <p className="max-w-xl text-pretty text-base text-white/85 sm:text-lg">
+          Les combats en direct, les résultats, le classement des régions et le parcours de chaque lutteur.
+        </p>
 
-          {/* CTA Buttons */}
-          <motion.div 
-            variants={itemVariants}
-            className="flex flex-col sm:flex-row gap-4 justify-center items-center"
-          >
-            <Button size="lg" className="gap-2 group" asChild>
-              <Link href="/competitions">
-                Explorer les Compétitions
-                <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
-              </Link>
-            </Button>
-            <Button size="lg" variant="outline" className="gap-2" asChild>
-              <Link href="/auth/sign-up">
-                <Users className="h-4 w-4" />
-                Rejoindre la Communauté
-              </Link>
-            </Button>
-          </motion.div>
-        </motion.div>
+        <div className="flex flex-col gap-3 sm:flex-row">
+          <Button size="lg" asChild>
+            <Link href="/matches">
+              <Swords aria-hidden />
+              Voir les combats
+            </Link>
+          </Button>
+          <Button size="lg" variant="secondary" asChild>
+            <a href={SITE.playStoreUrl} target="_blank" rel="noopener noreferrer">
+              <Smartphone aria-hidden />
+              Application Android
+            </a>
+          </Button>
+        </div>
       </div>
     </section>
-  )
+  );
 }

@@ -1041,7 +1041,6 @@ export async function createMatch(
       subGroupId: subGroupId
     });
 
-    revalidatePath(`/ad/sub-groups/${subGroupId}/matches`);
     revalidatePath(`/matches`);
 
     return {

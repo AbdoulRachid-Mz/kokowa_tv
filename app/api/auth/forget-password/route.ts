@@ -1,4 +1,3 @@
-// app/api/auth/forget-password/route.ts
 import { NextRequest } from 'next/server';
 import { apiHandler, ApiContext } from '@/lib/server/api-handler';
 import { sendPasswordResetEmail } from 'firebase/auth';

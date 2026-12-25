@@ -274,7 +274,7 @@ export async function createAppSetting(formData: FormData) {
     ]);
 
     await invalidateAppSettingsCache();
-    revalidatePath('/admin/settings');
+    revalidatePath('/ad/settings');
     return {
       success: true,
       id: result[0].id,
@@ -320,7 +320,7 @@ export async function updateAppSetting(key: string, formData: FormData) {
     ]);
 
     await invalidateAppSettingsCache();
-    revalidatePath('/admin/settings');
+    revalidatePath('/ad/settings');
     revalidatePath('/');
     return {
       success: true,
@@ -348,7 +348,7 @@ export async function deleteAppSetting(key: string) {
     await query(sql, [key]);
 
     await invalidateAppSettingsCache();
-    revalidatePath('/admin/settings');
+    revalidatePath('/ad/settings');
     return {
       success: true,
       message: 'Paramètre supprimé avec succès'

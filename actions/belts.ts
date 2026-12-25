@@ -4,7 +4,6 @@ import { requireStaff } from "@/lib/server/action-guard";
 
 import { query, queryOne } from '@/lib/db/neon-client';
 import { beltSchema } from '@/validation/schemas';
-import { revalidatePath, cacheTag, revalidateTag, cacheLife } from 'next/cache';
 import { Belt, PaginatedResponse } from '@/types';
 import z from 'zod';
 
@@ -244,9 +243,6 @@ export async function createBelt(formData: FormData) {
       validatedData.is_active,
     ]);
 
-    revalidateTag("belts", {});
-    revalidateTag(`belt:${result[0].id}`, {});
-    revalidatePath("/ad/belts");
     
     return { 
       success: true, 
@@ -320,9 +316,6 @@ export async function updateBelt(id: number, formData: FormData) {
       id,
     ]);
 
-    revalidateTag("belts", {});
-    revalidateTag(`belt:${id}`, {});
-    revalidatePath(`/ad/belts/${id}`);
     
     return { 
       success: true, 
@@ -363,9 +356,6 @@ export async function deleteBelt(id: number) {
     const sql = 'DELETE FROM belt WHERE id = $1';
     await query(sql, [id]);
     
-    revalidateTag("belts", {});
-    revalidateTag(`belt:${id}`, {});
-    revalidatePath(`/ad/belts`);
     
     return { 
       success: true, 
@@ -395,9 +385,6 @@ export async function toggleBeltStatus(id: number, is_active: boolean) {
     
     const result = await query<Belt>(sql, [is_active, id]);
 
-    revalidateTag("belts", {});
-    revalidateTag(`belt:${id}`, {});
-    revalidatePath(`/ad/belts`);
     
     return { 
       success: true, 

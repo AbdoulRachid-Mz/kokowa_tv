@@ -370,7 +370,6 @@ export async function createUser(userData: CreateUserData) {
       validatedData.is_verified,
     ]);
 
-    revalidatePath("/admin/users");
     revalidatePath("/ad/users");
 
     return { 
@@ -425,9 +424,7 @@ export async function updateUser(id: number, userData: UpdateUserData) {
       id,
     ]);
 
-    revalidatePath('/admin/users');
-    revalidatePath(`/admin/users/${id}`);
-    revalidatePath(`/ad/users/${id}`);
+    revalidatePath('/ad/users');
     
     return { 
       success: true, 
@@ -465,7 +462,6 @@ export async function deleteUser(id: number) {
     const sql = 'DELETE FROM users WHERE id = $1';
     await query(sql, [id]);
 
-    revalidatePath('/admin/users');
     revalidatePath('/ad/users');
     
     return { 
@@ -594,8 +590,7 @@ export async function changeUserRole(id: number, newRole: string) {
     const sql = 'UPDATE users SET role = $1, updated_at = CURRENT_TIMESTAMP WHERE id = $2';
     await query(sql, [newRole, id]);
 
-    revalidatePath('/admin/users');
-    revalidatePath(`/admin/users/${id}`);
+    revalidatePath('/ad/users');
     
     return { 
       success: true, 

@@ -1,4 +1,3 @@
-// app/api/database/route.ts
 import { NextRequest, NextResponse } from 'next/server';
 import { getTablesList, getTableInfo, getDatabaseSummary } from '@/actions/database';
 import { withAdminAuth, ApiContext } from '@/lib/server/api-handler';

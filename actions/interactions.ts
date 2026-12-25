@@ -5,7 +5,6 @@ import { requireSelfOrStaff } from "@/lib/server/access";
 
 import { query, queryOne } from '@/lib/db/neon-client';
 import { interactionSchema } from '@/validation/schemas';
-import { revalidatePath } from 'next/cache';
 import { EntityType, Interaction, InteractionFilters, InteractionType, PaginatedResponse } from '@/types';
 
 export async function getInteractions(
@@ -198,7 +197,6 @@ export async function createInteraction(jsonData: any) {
       'increment'
     );
 
-    revalidatePath('/interactions');
     return { 
       success: true, 
       id: result[0].id,
@@ -230,7 +228,6 @@ export async function deleteInteraction(id: number) {
       'decrement'
     );
     
-    revalidatePath('/interactions');
     return { 
       success: true, 
       message: 'Interaction supprimée avec succès' 

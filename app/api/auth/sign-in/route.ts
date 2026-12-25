@@ -1,4 +1,3 @@
-// app/api/auth/sign-in/route.ts
 import { NextRequest } from 'next/server';
 import { apiHandler, ApiContext } from '@/lib/server/api-handler';
 import { signInWithEmailAndPassword } from 'firebase/auth';

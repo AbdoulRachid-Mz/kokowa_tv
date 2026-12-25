@@ -534,8 +534,8 @@ export async function updatePhase(id: number, formData: FormData) {
 
     revalidatePath('/editions');
     revalidatePath(`/editions/${validatedData.edition_id}`);
-    revalidatePath(`/phases/${id}`);
-    revalidatePath('/phases');
+    revalidatePath(`/ad/phases/${id}`);
+    revalidatePath('/ad/phases');
     revalidateTag("phases", {});
     revalidateTag(`phase:${id}`, {});
     return { 
@@ -571,7 +571,7 @@ export async function togglePhaseStatus(id: number, isActive: boolean) {
 
     revalidatePath('/editions');
     revalidatePath(`/editions/${existing.edition_id}`);
-    revalidatePath('/phases');
+    revalidatePath('/ad/phases');
     revalidateTag("phases", {});
     revalidateTag(`phase:${id}`, {});
     return { 

@@ -1,26 +1,24 @@
 import HomePage from "@/components/pages/home/home-page";
 import { Metadata } from "next";
-import { getArticles } from "@/actions/articles";
+import { getHomeData } from "@/lib/server/home-data";
 import { SITE } from "@/lib/site";
 
 export const revalidate = 180;
 const appLogo = SITE.logo;
 const appUrl = SITE.url;
+const TITLE = "Kokowa TV : la lutte traditionnelle du Niger en direct";
 
 // cache page
 export const metadata: Metadata = {
-  title: "Kokowa TV - Accueil",
-  description:
-    "Découvrez et profitez du meilleur contenu télévisuel avec Kokowa TV, votre plateforme de lutte traditionnelle Nigerienne préférée.",
+  title: TITLE,
+  description: SITE.description,
   keywords: [
-    "streaming",
-    "lutte",
-    "combat",
-    "sport",
-    "Nigerienne",
-    "culture",
-    "films",
-    "Kokowa TV",
+    "lutte traditionnelle",
+    "kokowa",
+    "Niger",
+    "sabre national",
+    "combats en direct",
+    "résultats de lutte",
   ],
   authors: [
     { name: "Abdoul Rachid AWAL", url: "https://abdoulrachid.com/" },
@@ -33,9 +31,8 @@ export const metadata: Metadata = {
     locale: "fr_FR",
     url: appUrl,
     siteName: "Kokowa TV",
-    title: "Kokowa TV - Accueil",
-    description:
-      "Découvrez et profitez du meilleur contenu télévisuel avec Kokowa TV, votre plateforme de lutte traditionnelle Nigerienne préférée.",
+    title: TITLE,
+    description: SITE.description,
     images: [
       {
         url: appLogo,
@@ -47,24 +44,12 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Kokowa TV - Accueil",
-    description:
-      "Découvrez et profitez du meilleur contenu télévisuel avec Kokowa TV, votre plateforme de lutte traditionnelle Nigerienne préférée.",
+    title: TITLE,
+    description: SITE.description,
     images: [appLogo],
   },
 };
 
 export default async function Home() {
-  // Les actualités sont un plus : l'accueil s'affiche même si elles ne répondent pas
-  const articles = await getArticles({
-    status: "published",
-    limit: 3,
-    with_author: false,
-    with_media: false,
-  }).then(
-    (result) => result.data,
-    () => [],
-  );
-
-  return <HomePage articles={articles} />;
+  return <HomePage {...await getHomeData()} />;
 }

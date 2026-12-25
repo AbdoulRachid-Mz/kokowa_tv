@@ -53,7 +53,7 @@ export async function GET(request: NextRequest) {
   } catch (error) {
     console.error("SESSION API ERROR:", error);
 
-    // 🔥 cookie invalide → on nettoie implicitement côté client
+    // cookie invalide → on nettoie implicitement côté client
     return NextResponse.json(
       {
         user: null,

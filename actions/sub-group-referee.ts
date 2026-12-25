@@ -145,7 +145,6 @@ export async function assignMatchReferee(
       revalidatePath(`/ad/matches/${matchId}`);
       if (matchInfo.sub_group_id) {
         revalidatePath(`/ad/sub-groups/${matchInfo.sub_group_id}`);
-        revalidatePath(`/ad/sub-groups/${matchInfo.sub_group_id}/matches`);
         revalidatePath(`/ad/sub-groups/${matchInfo.sub_group_id}/matches/${matchId}`);
       }
       if (matchInfo.group_id) {
@@ -234,7 +233,6 @@ export async function assignSubGroupReferee(
     // 5. Invalidation sécurisée du cache
     try {
       revalidatePath(`/ad/sub-groups/${subGroupId}`);
-      revalidatePath(`/ad/sub-groups/${subGroupId}/matches`);
       if (subGroup.group_id) {
         revalidatePath(`/ad/phase-groups/${subGroup.group_id}`);
         revalidatePath(`/ad/phase-groups/${subGroup.group_id}/organisation`);

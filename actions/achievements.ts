@@ -392,7 +392,7 @@ export async function syncMatchOfficialAchievements(
     }
 
     // Revalidation des chemins
-    revalidatePath(`/ad/fighters/achievements`);
+    revalidatePath(`/ad/achievements`);
     revalidatePath(`/ad/editions/${editionId}`);
     revalidatePath(`/editions/${editionId}`);
 

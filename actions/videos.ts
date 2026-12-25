@@ -205,7 +205,7 @@ export async function createVideo(formData: FormData) {
       publishedAt,
     ]);
 
-    revalidatePath('/videos');
+    revalidatePath('/ad/videos');
     revalidatePath('/');
     revalidateTag("videos", {});
     return { 
@@ -285,9 +285,9 @@ export async function updateVideo(id: number, formData: FormData) {
       id,
     ]);
 
-    revalidatePath('/videos');
-    revalidatePath(`/videos/${id}`);
-    revalidatePath(`/videos/${validatedData.slug}`);
+    revalidatePath('/ad/videos');
+    revalidatePath(`/ad/videos/${id}`);
+    revalidatePath(`/ad/videos/${validatedData.slug}`);
     revalidatePath('/');
     revalidateTag("videos", {});
     revalidateTag(`video:${id}`, {});
@@ -312,7 +312,7 @@ export async function deleteVideo(id: number) {
     const sql = 'DELETE FROM videos WHERE id = $1';
     await query(sql, [id]);
     
-    revalidatePath('/videos');
+    revalidatePath('/ad/videos');
     revalidatePath('/');
     revalidateTag("videos", {});
     revalidateTag(`video:${id}`, {});
@@ -354,7 +354,7 @@ export async function likeVideo(id: number) {
     
     await query(sql, [id]);
     
-    revalidatePath('/videos');
+    revalidatePath('/ad/videos');
     return { success: true, message: 'Vidéo likée' };
   } catch (error) {
     console.error('Error in likeVideo:', error);

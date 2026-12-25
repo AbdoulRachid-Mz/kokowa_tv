@@ -251,8 +251,7 @@ export async function createNotification(formData: FormData) {
       }
     }
 
-    revalidatePath('/notifications');
-    revalidatePath('/dashboard');
+    revalidatePath('/ad/notifications');
     return { 
       success: true, 
       id: result[0].id,
@@ -276,7 +275,7 @@ export async function markNotificationAsRead(id: number) {
     
     await query(sql, [id]);
 
-    revalidatePath('/notifications');
+    revalidatePath('/ad/notifications');
     return { success: true, message: 'Notification marquée comme lue' };
   } catch (error) {
     console.error('Error in markNotificationAsRead:', error);
@@ -295,7 +294,7 @@ export async function markAllNotificationsAsRead(userId: number) {
     
     await query(sql, [userId]);
 
-    revalidatePath('/notifications');
+    revalidatePath('/ad/notifications');
     return { success: true, message: 'Toutes les notifications marquées comme lues' };
   } catch (error) {
     console.error('Error in markAllNotificationsAsRead:', error);
@@ -314,7 +313,7 @@ export async function deleteNotification(id: number) {
     const sql = 'DELETE FROM notifications WHERE id = $1';
     await query(sql, [id]);
 
-    revalidatePath('/notifications');
+    revalidatePath('/ad/notifications');
     return { 
       success: true, 
       message: 'Notification supprimée avec succès' 
