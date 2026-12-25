@@ -339,7 +339,7 @@ export default function CompetitionsPage() {
             transition={{ delay: 0.4 }}
             className="mt-20"
           >
-            <div className="flex items-center justify-between mb-6">
+            <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
               <Typography variant="h3" weight="bold">
                 Compétitions en Vedette
               </Typography>

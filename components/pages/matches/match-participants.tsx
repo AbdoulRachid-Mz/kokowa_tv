@@ -1,284 +1,88 @@
-// components/matches/match-participants.tsx
-'use client'
+"use client";
 
-import { motion } from 'framer-motion'
-import { Typography } from '@/components/ui/typography'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Badge } from '@/components/ui/badge'
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
-import { Button } from '@/components/ui/button'
-import { Match } from '@/types'
-import { 
-  Trophy, 
-  Award, 
-  Target, 
-  TrendingUp, 
-  MapPin, 
-  Users,
-  Sword,
-  Shield,
-  Star
-} from 'lucide-react'
-import Link from 'next/link'
+import Link from "next/link";
+import { Trophy } from "lucide-react";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { cn } from "@/lib/utils";
+import type { Match } from "@/types";
 
-interface MatchParticipantsProps {
-  match: Match
+interface ParticipantProps {
+  fighter: Match["fighter1"];
+  regionName?: string;
+  isWinner: boolean;
 }
 
-export function MatchParticipants({ match }: MatchParticipantsProps) {
-  const hasWinner = match.winner_fighter_id !== null
-  
+function Participant({ fighter, regionName, isWinner }: ParticipantProps) {
+  const name = fighter ? `${fighter.first_name} ${fighter.last_name}` : "À déterminer";
+
+  return (
+    <div
+      className={cn(
+        "flex min-w-0 flex-1 flex-col items-center gap-3 rounded-xl border p-4 text-center sm:p-6",
+        isWinner && "border-emerald-500/40 bg-emerald-500/10",
+      )}
+    >
+      <Avatar className="h-20 w-20 sm:h-24 sm:w-24">
+        <AvatarImage src={fighter?.profile_image || undefined} alt="" className="object-cover" />
+        <AvatarFallback className="bg-primary/10 text-2xl text-primary">
+          {fighter?.first_name?.charAt(0) || "?"}
+        </AvatarFallback>
+      </Avatar>
+
+      <div className="min-w-0 max-w-full">
+        <p className="font-semibold break-words sm:text-lg">{name}</p>
+        {fighter?.nickname && (
+          <p className="text-sm text-muted-foreground italic">« {fighter.nickname} »</p>
+        )}
+        {regionName && <p className="text-sm text-muted-foreground">{regionName}</p>}
+      </div>
+
+      {isWinner && (
+        <Badge className="border-emerald-500/30 bg-emerald-500/15 text-emerald-700 dark:text-emerald-400">
+          <Trophy aria-hidden="true" />
+          Vainqueur
+        </Badge>
+      )}
+
+      {fighter && (
+        <Button variant="outline" size="sm" className="mt-auto" asChild>
+          <Link href={`/fighters/${fighter.id}`} aria-label={`Voir le profil de ${name}`}>
+            Voir le profil
+          </Link>
+        </Button>
+      )}
+    </div>
+  );
+}
+
+export function MatchParticipants({ match }: { match: Match }) {
+  const { region1, region2 } = match.sub_group ?? {};
+  // L'ordre des régions du groupe ne suit pas toujours celui des lutteurs
+  const regionOf = (fighter: Match["fighter1"], fallback: typeof region1) =>
+    ([region1, region2].find((region) => region && region.id === fighter?.region_id) ?? fallback)?.name;
+  const winnerId = match.winner_fighter_id;
+
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="flex items-center justify-between">
-          <span>Participants</span>
-          {hasWinner && (
-            <Badge variant="secondary" className="gap-2">
-              <Trophy className="h-4 w-4" />
-              Match terminé
-            </Badge>
-          )}
-        </CardTitle>
+        <CardTitle>Lutteurs</CardTitle>
       </CardHeader>
-      <CardContent>
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-          {/* Lutteur 1 */}
-          <motion.div
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.5 }}
-            className={`p-6 rounded-xl border-2 ${
-              hasWinner && match.winner_fighter_id === match.fighter1_id
-                ? 'border-green-200 bg-green-50'
-                : 'border-blue-200 bg-blue-50'
-            }`}
-          >
-            <div className="flex flex-col items-center text-center">
-              {/* Avatar et nom */}
-              <div className="mb-6">
-                <Avatar className="h-24 w-24 mb-4 border-4 border-white shadow-lg">
-                  {match.fighter1?.profile_image ? (
-                    <AvatarImage src={match.fighter1.profile_image} alt={match.fighter1.first_name} />
-                  ) : (
-                    <AvatarFallback className="text-2xl bg-blue-100 text-blue-600">
-                      {match.fighter1?.first_name?.charAt(0) || '?'}
-                    </AvatarFallback>
-                  )}
-                </Avatar>
-                
-                <Typography variant="h3" weight="bold" className="mb-2">
-                  {match.fighter1 ? `${match.fighter1.first_name} ${match.fighter1.last_name}` : 'À déterminer'}
-                </Typography>
-                
-                {match.fighter1?.nickname && (
-                  <Typography variant="body-base" theme="muted" className="italic">
-                    "{match.fighter1.nickname}"
-                  </Typography>
-                )}
-              </div>
-
-              {/* Statut de vainqueur */}
-              {hasWinner && (
-                <div className="mb-6">
-                  {match.winner_fighter_id === match.fighter1_id ? (
-                    <Badge className="gap-2 px-4 py-2 bg-green-500 hover:bg-green-600">
-                      <Trophy className="h-4 w-4" />
-                      VAINQUEUR
-                    </Badge>
-                  ) : (
-                    <Badge variant="outline" className="gap-2 px-4 py-2">
-                      <Shield className="h-4 w-4" />
-                      PERDANT
-                    </Badge>
-                  )}
-                </div>
-              )}
-
-              {/* Statistiques */}
-              <div className="w-full space-y-4">
-                {match.fighter1?.ranking && (
-                  <div className="flex items-center justify-between p-3 bg-white rounded-lg">
-                    <Typography variant="body-sm" theme="muted" className="flex items-center gap-2">
-                      <TrendingUp className="h-4 w-4" />
-                      Classement
-                    </Typography>
-                    <Typography variant="body-base" weight="bold">
-                      #{match.fighter1.ranking}
-                    </Typography>
-                  </div>
-                )}
-
-                {match.fighter1?.region && (
-                  <div className="flex items-center justify-between p-3 bg-white rounded-lg">
-                    <Typography variant="body-sm" theme="muted" className="flex items-center gap-2">
-                      <MapPin className="h-4 w-4" />
-                      Région
-                    </Typography>
-                    <Typography variant="body-base" weight="medium">
-                      {match.fighter1.region.name}
-                    </Typography>
-                  </div>
-                )}
-
-                {match.fighter1?.is_champion && (
-                  <div className="flex items-center justify-between p-3 bg-white rounded-lg">
-                    <Typography variant="body-sm" theme="muted" className="flex items-center gap-2">
-                      <Award className="h-4 w-4 text-yellow-500" />
-                      Titre
-                    </Typography>
-                    <Badge variant="outline" className="gap-1">
-                      <Star className="h-3 w-3 text-yellow-500" />
-                      Champion
-                    </Badge>
-                  </div>
-                )}
-              </div>
-
-              {/* Bouton profil */}
-              {match.fighter1 && (
-                <Button variant="outline" className="w-full mt-6 gap-2" asChild>
-                  <Link href={`/fighters/${match.fighter1.slug}`}>
-                    <Users className="h-4 w-4" />
-                    Voir le profil complet
-                  </Link>
-                </Button>
-              )}
-            </div>
-          </motion.div>
-
-          {/* VS */}
-          <div className="hidden lg:flex items-center justify-center">
-            <div className="relative">
-              <div className="absolute inset-0 flex items-center justify-center">
-                <div className="h-48 w-1 bg-gradient-to-b from-blue-400 via-purple-400 to-red-400 rounded-full" />
-              </div>
-              <div className="relative bg-white p-6 rounded-full border-4 border-white shadow-xl">
-                <div className="h-20 w-20 rounded-full bg-gradient-to-br from-blue-500 to-red-500 flex items-center justify-center">
-                  <Typography variant="h2" weight="bold" className="text-white">
-                    VS
-                  </Typography>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Lutteur 2 */}
-          <motion.div
-            initial={{ opacity: 0, x: 20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.5, delay: 0.2 }}
-            className={`p-6 rounded-xl border-2 ${
-              hasWinner && match.winner_fighter_id === match.fighter2_id
-                ? 'border-green-200 bg-green-50'
-                : 'border-red-200 bg-red-50'
-            }`}
-          >
-            <div className="flex flex-col items-center text-center">
-              {/* Avatar et nom */}
-              <div className="mb-6">
-                <Avatar className="h-24 w-24 mb-4 border-4 border-white shadow-lg">
-                  {match.fighter2?.profile_image ? (
-                    <AvatarImage src={match.fighter2.profile_image} alt={match.fighter2.first_name} />
-                  ) : (
-                    <AvatarFallback className="text-2xl bg-red-100 text-red-600">
-                      {match.fighter2?.first_name?.charAt(0) || '?'}
-                    </AvatarFallback>
-                  )}
-                </Avatar>
-                
-                <Typography variant="h3" weight="bold" className="mb-2">
-                  {match.fighter2 ? `${match.fighter2.first_name} ${match.fighter2.last_name}` : 'À déterminer'}
-                </Typography>
-                
-                {match.fighter2?.nickname && (
-                  <Typography variant="body-base" theme="muted" className="italic">
-                    "{match.fighter2.nickname}"
-                  </Typography>
-                )}
-              </div>
-
-              {/* Statut de vainqueur */}
-              {hasWinner && (
-                <div className="mb-6">
-                  {match.winner_fighter_id === match.fighter2_id ? (
-                    <Badge className="gap-2 px-4 py-2 bg-green-500 hover:bg-green-600">
-                      <Trophy className="h-4 w-4" />
-                      VAINQUEUR
-                    </Badge>
-                  ) : (
-                    <Badge variant="outline" className="gap-2 px-4 py-2">
-                      <Shield className="h-4 w-4" />
-                      PERDANT
-                    </Badge>
-                  )}
-                </div>
-              )}
-
-              {/* Statistiques */}
-              <div className="w-full space-y-4">
-                {match.fighter2?.ranking && (
-                  <div className="flex items-center justify-between p-3 bg-white rounded-lg">
-                    <Typography variant="body-sm" theme="muted" className="flex items-center gap-2">
-                      <TrendingUp className="h-4 w-4" />
-                      Classement
-                    </Typography>
-                    <Typography variant="body-base" weight="bold">
-                      #{match.fighter2.ranking}
-                    </Typography>
-                  </div>
-                )}
-
-                {match.fighter2?.region && (
-                  <div className="flex items-center justify-between p-3 bg-white rounded-lg">
-                    <Typography variant="body-sm" theme="muted" className="flex items-center gap-2">
-                      <MapPin className="h-4 w-4" />
-                      Région
-                    </Typography>
-                    <Typography variant="body-base" weight="medium">
-                      {match.fighter2.region.name}
-                    </Typography>
-                  </div>
-                )}
-
-                {match.fighter2?.is_champion && (
-                  <div className="flex items-center justify-between p-3 bg-white rounded-lg">
-                    <Typography variant="body-sm" theme="muted" className="flex items-center gap-2">
-                      <Award className="h-4 w-4 text-yellow-500" />
-                      Titre
-                    </Typography>
-                    <Badge variant="outline" className="gap-1">
-                      <Star className="h-3 w-3 text-yellow-500" />
-                      Champion
-                    </Badge>
-                  </div>
-                )}
-              </div>
-
-              {/* Bouton profil */}
-              {match.fighter2 && (
-                <Button variant="outline" className="w-full mt-6 gap-2" asChild>
-                  <Link href={`/fighters/${match.fighter2.slug}`}>
-                    <Users className="h-4 w-4" />
-                    Voir le profil complet
-                  </Link>
-                </Button>
-              )}
-            </div>
-          </motion.div>
-        </div>
-
-        {/* VS sur mobile */}
-        <div className="lg:hidden flex justify-center my-6">
-          <div className="bg-gradient-to-r from-blue-400 to-red-400 p-4 rounded-full">
-            <div className="h-16 w-16 rounded-full bg-white flex items-center justify-center">
-              <Typography variant="h4" weight="bold" className="bg-gradient-to-r from-blue-600 to-red-600 bg-clip-text text-transparent">
-                VS
-              </Typography>
-            </div>
-          </div>
-        </div>
+      <CardContent className="flex items-stretch gap-2 px-3 sm:gap-4 sm:px-6">
+        <Participant
+          fighter={match.fighter1}
+          regionName={regionOf(match.fighter1, region1)}
+          isWinner={!!winnerId && winnerId === match.fighter1_id}
+        />
+        <span className="self-center text-sm font-bold text-primary">VS</span>
+        <Participant
+          fighter={match.fighter2}
+          regionName={regionOf(match.fighter2, region2)}
+          isWinner={!!winnerId && winnerId === match.fighter2_id}
+        />
       </CardContent>
     </Card>
-  )
+  );
 }

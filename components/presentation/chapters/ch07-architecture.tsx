@@ -117,21 +117,17 @@ export function ChapterArchitecture() {
       </section>
 
       <section>
-        <h2>Rôle du middleware</h2>
+        <h2>Contrôle des accès</h2>
         <p>
-          Le middleware Next.js s'exécute sur l'<strong>Edge Runtime</strong> (aucun accès Node.js complet),
-          ce qui impose des contraintes strictes : pas d'import Firebase Admin, pas d'accès à la base de données.
-          Il procède à une vérification JWT légère du cookie de session Firebase pour éviter la page de connexion aux utilisateurs déjà connectés.
-          L'identité et le rôle sont toujours vérifiés côté serveur, dans les routes et les actions.
+          L'identité et le rôle sont toujours vérifiés <strong>côté serveur</strong>, dans chaque route d'API et
+          chaque action, à partir du jeton Firebase. L'interface d'administration ajoute une redirection de confort.
         </p>
         <div className="not-prose bg-muted/30 rounded-lg p-4 border border-border/50">
-          <p className="text-sm font-mono text-muted-foreground">middleware.ts (Edge Runtime)</p>
-          <ul className="mt-2 text-sm space-y-1">
-            <li>✅ Routes publiques → passage sans vérification</li>
-            <li>✅ Routes <code>/api/*</code> → passage sans vérification (auth gérée au niveau handler)</li>
-            <li>🔒 Routes <code>/ad/**</code> → JWT requis + rôle admin/editor/moderator/fighter_manager</li>
-            <li>🔒 Routes <code>/dashboard/**</code> → JWT requis + tout rôle authentifié</li>
-            <li>↩️ Non authentifié → redirection <code>/auth/sign-in?redirect=...</code></li>
+          <ul className="text-sm space-y-1">
+            <li>✅ Pages publiques → affichées sans connexion</li>
+            <li>🔒 Routes <code>/api/*</code> et actions → jeton et rôle vérifiés par le serveur</li>
+            <li>🔒 Pages <code>/ad/**</code> → administrateur, éditeur, modérateur ou gestionnaire de lutteurs</li>
+            <li>↩️ Non connecté → redirection <code>/auth/sign-in?redirect=...</code></li>
           </ul>
         </div>
       </section>

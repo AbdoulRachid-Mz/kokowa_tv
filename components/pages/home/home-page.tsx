@@ -2,7 +2,8 @@
 "use client";
 
 import { CtaSection } from "./sections/cta-section";
-import { FeaturedContentSection } from "./sections/featured-content-section";
+import { LatestArticlesSection } from "./sections/latest-articles-section";
+import type { Article } from "@/types";
 import { FeaturesSection } from "./sections/features-section";
 import { HeroSection } from "./sections/hero-section";
 import { motion } from "framer-motion";
@@ -11,7 +12,7 @@ import { LiveMatchesSection } from "./sections/live-matches-section";
 import { StatsSection } from "./sections/stats-section";
 import { TeamSection } from "./sections/team-section";
 
-export default function HomePage() {
+export default function HomePage({ articles }: { articles: Article[] }) {
   return (
     <motion.div
       initial={{ opacity: 0 }}
@@ -32,7 +33,7 @@ export default function HomePage() {
         <ImpactSection />
         <LiveMatchesSection />
         <TeamSection />
-        <FeaturedContentSection />
+        <LatestArticlesSection articles={articles} />
         <CtaSection />
       </div>
     </motion.div>

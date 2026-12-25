@@ -22,6 +22,7 @@ const ACHIEVEMENT_COLUMNS = new Set(Object.keys(teamAchievementSchema.shape));
  * Récupère la liste des membres de l'équipe avec filtres et pagination
  */
 export async function getTeamMembers(filters: TeamMemberFilters = {}): Promise<PaginatedResponse<TeamMember>> {
+  await requireStaff(); // e-mails et téléphones : jamais publics
   // "use cache";
   // // cacheTag("teams");
   // cacheLife({
@@ -127,6 +128,7 @@ export async function getTeamMembers(filters: TeamMemberFilters = {}): Promise<P
  * Récupère un membre de l'équipe par son ID
  */
 export async function getTeamMemberById(id: number, with_achievements = true): Promise<TeamMember | null> {
+  await requireStaff(); // e-mails et téléphones : jamais publics
   // "use cache";
   // // cacheTag("teams", `team:${id}`);
   // cacheLife({

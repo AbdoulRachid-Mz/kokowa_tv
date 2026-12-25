@@ -480,7 +480,7 @@ export function AchievementForm({
         if (onSuccess) {
           onSuccess();
         } else {
-          router.push("/admin/fighter-achievements-archives");
+          router.push("/ad/achievements");
           router.refresh();
         }
       } else {

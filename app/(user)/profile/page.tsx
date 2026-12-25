@@ -73,7 +73,7 @@ export default function ProfilePage() {
               Vous devez être connecté pour voir votre profil
             </Typography>
             <Button asChild>
-              <Link href="/auth/signin">
+              <Link href="/auth/sign-in?redirect=/profile">
                 Se connecter
               </Link>
             </Button>

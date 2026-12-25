@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { redirectAfterSignIn } from "@/lib/safe-redirect";
 import { useAuthContext } from "@/contexts/auth-context";
 import {
   firebaseSignInWithEmail,
@@ -14,7 +15,13 @@ export default function SignInPage() {
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
 
-  const { loading } = useAuthContext();
+  const { user, loading } = useAuthContext();
+
+  // Déjà connecté : inutile de montrer le formulaire. La vérification se fait ici, avec la
+  // session réelle : un ancien cookie encore valide ne doit pas empêcher de se reconnecter.
+  useEffect(() => {
+    if (!loading && user) router.replace(redirectAfterSignIn());
+  }, [loading, user, router]);
 
   const [formData, setFormData] = useState({
     email: "",
@@ -53,7 +60,7 @@ export default function SignInPage() {
       }
 
       toast.success("Connexion réussie");
-      router.push("/");
+      router.replace(redirectAfterSignIn());
     } catch (err: any) {
       console.error("Erreur inattendue connexion :", err);
       const msg = err?.message || "Une erreur inattendue est survenue";
@@ -77,7 +84,7 @@ export default function SignInPage() {
         return;
       }
       toast.success("Connexion réussie");
-      router.push("/");
+      router.replace(redirectAfterSignIn());
     } catch (err: any) {
       console.error("Erreur inattendue connexion Google :", err);
       const msg = err?.message || "Une erreur inattendue est survenue lors de la connexion Google";

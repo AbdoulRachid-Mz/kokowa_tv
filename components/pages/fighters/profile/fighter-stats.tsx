@@ -58,6 +58,9 @@ export function FighterStats({ stats, fighter }: FighterStatsProps) {
     }
   ]
 
+  // Un temps à zéro veut dire « non chronométré » : on ne l'affiche pas
+  const visibleCards = statCards.filter((stat) => stat.value !== "0m")
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
@@ -74,7 +77,7 @@ export function FighterStats({ stats, fighter }: FighterStatsProps) {
         <CardContent className="space-y-6">
           {/* Main stats */}
           <div className="grid grid-cols-2 gap-4">
-            {statCards.map((stat, index) => (
+            {visibleCards.map((stat) => (
               <div key={stat.title} className="text-center">
                 <div className={`inline-flex p-3 rounded-xl ${stat.bgColor} mb-2`}>
                   <stat.icon className={`h-6 w-6 ${stat.color}`} />
@@ -85,7 +88,7 @@ export function FighterStats({ stats, fighter }: FighterStatsProps) {
                 <Typography variant="body-sm" theme="muted">
                   {stat.title}
                 </Typography>
-                {stat.percentage && (
+                {!!stat.percentage && (
                   <Progress value={stat.percentage} className="mt-2" />
                 )}
               </div>

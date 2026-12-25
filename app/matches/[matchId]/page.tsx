@@ -19,9 +19,6 @@ import { Separator } from "@/components/ui/separator";
 import {
   ArrowLeft,
   RefreshCw,
-  Share2,
-  Bookmark,
-  Bell,
   Zap,
 } from "lucide-react";
 import Link from "next/link";
@@ -29,30 +26,16 @@ import { useQuery } from "@tanstack/react-query";
 import { MatchDetailHeader } from "@/components/pages/matches/match-detail-header";
 import { MatchParticipants } from "@/components/pages/matches/match-participants";
 import { MatchStatistics } from "@/components/pages/matches/match-statistics";
-import { MatchTimeline } from "@/components/pages/matches/match-timeline";
 import { Match } from "@/types";
 import { useRealtimeMatch } from "@/hooks/realtime/use-realtime-match";
 import { MatchComments } from "@/components/pages/matches/match-comments";
-import { useInteractions } from "@/hooks/use-interactions";
-import { Heart } from "lucide-react";
+import { EntityActions } from "@/components/shared/entity-actions";
 
 export default function MatchDetailPage() {
   const params = useParams();
   const router = useRouter();
   const [activeTab, setActiveTab] = useState("overview");
   const matchId = parseInt(params.matchId as string);
-
-  // Hook d'interactions (like, bookmark, follow, share)
-  const {
-    liked,
-    bookmarked,
-    followed,
-    loading: interactionLoading,
-    handleLike,
-    handleBookmark,
-    handleFollow,
-    handleShare,
-  } = useInteractions("match", !isNaN(matchId) ? matchId : 0);
 
   // ─── Fallback PostgreSQL via React Query ────────────────────────
   const {
@@ -181,10 +164,9 @@ export default function MatchDetailPage() {
               onValueChange={setActiveTab}
               className="mb-6"
             >
-              <TabsList className="grid grid-cols-4">
-                <TabsTrigger value="overview">Vue d'ensemble</TabsTrigger>
+              <TabsList>
+                <TabsTrigger value="overview">Résumé</TabsTrigger>
                 <TabsTrigger value="statistics">Statistiques</TabsTrigger>
-                <TabsTrigger value="timeline">Chronologie</TabsTrigger>
                 <TabsTrigger value="comments">Commentaires</TabsTrigger>
               </TabsList>
 
@@ -332,8 +314,7 @@ export default function MatchDetailPage() {
                             Phase
                           </Typography>
                           <Typography variant="body-base" weight="medium">
-                            {match.sub_group.group?.phase?.name}(
-                            {match.sub_group.group?.phase?.phase_type})
+                            {match.sub_group.group?.phase?.name}
                           </Typography>
                         </div>
 
@@ -404,11 +385,6 @@ export default function MatchDetailPage() {
                 <MatchStatistics match={match} />
               </TabsContent>
 
-              {/* Chronologie */}
-              <TabsContent value="timeline" className="mt-6">
-                <MatchTimeline match={match} />
-              </TabsContent>
-
               {/* Commentaires */}
               <TabsContent value="comments" className="mt-6">
                 <MatchComments matchId={matchId} />
@@ -434,41 +410,7 @@ export default function MatchDetailPage() {
                       </span>
                     </div>
                   )}
-                  <Button
-                    variant={followed ? "default" : "outline"}
-                    className="w-full gap-2"
-                    onClick={handleFollow}
-                    disabled={interactionLoading}
-                  >
-                    <Bell className={`h-4 w-4 ${followed ? "fill-current" : ""}`} />
-                    {followed ? "Combat suivi" : "Suivre ce combat"}
-                  </Button>
-                  <Button
-                    variant={liked ? "default" : "outline"}
-                    className="w-full gap-2"
-                    onClick={handleLike}
-                    disabled={interactionLoading}
-                  >
-                    <Heart className={`h-4 w-4 ${liked ? "fill-current text-red-500" : ""}`} />
-                    {liked ? "Aimé" : "J'aime"}
-                  </Button>
-                  <Button
-                    variant={bookmarked ? "default" : "outline"}
-                    className="w-full gap-2"
-                    onClick={handleBookmark}
-                    disabled={interactionLoading}
-                  >
-                    <Bookmark className={`h-4 w-4 ${bookmarked ? "fill-current" : ""}`} />
-                    {bookmarked ? "Sauvegardé" : "Sauvegarder"}
-                  </Button>
-                  <Button
-                    variant="outline"
-                    className="w-full gap-2"
-                    onClick={() => handleShare("copy")}
-                  >
-                    <Share2 className="h-4 w-4" />
-                    Partager
-                  </Button>
+                  <EntityActions entityType="match" entityId={matchId} />
                   <Button
                     variant="outline"
                     className="w-full gap-2"

@@ -1425,7 +1425,7 @@ export default function SubGroupFormV2({
                         variant="ghost"
                         size="sm"
                         onClick={() =>
-                          router.push(`/admin/sub-groups/${sg.id}/edit`)
+                          router.push(`/ad/sub-groups/${sg.id}/edit`)
                         }
                       >
                         Modifier

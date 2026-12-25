@@ -486,7 +486,7 @@ export default function EditionFormPage() {
                       variant="outline"
                       className="w-full"
                       onClick={() =>
-                        router.push(`/ad/editions/${editionId}/figthers`)
+                        router.push(`/ad/editions/${editionId}/fighters`)
                       }
                     >
                       <Users className="h-4 w-4 mr-2" />

@@ -25,7 +25,15 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { MatchesList } from "@/components/pages/matches/matches-list";
 import { MatchesStats } from "@/components/pages/matches/matches-stats";
-import { MatchFilters } from "@/types";
+import { formatMatchStatus } from "@/utils/format-labels";
+import { MatchFilters, MatchStatusGroup } from "@/types";
+
+const TABS: { value: MatchStatusGroup; label: string; empty: string }[] = [
+  { value: "all", label: "Tous", empty: "Aucun combat à afficher." },
+  { value: "live", label: "En direct", empty: "Aucun combat en direct pour le moment." },
+  { value: "upcoming", label: "À venir", empty: "Aucun combat programmé pour le moment." },
+  { value: "completed", label: "Terminés", empty: "Aucun combat terminé." },
+];
 
 function MatchesContent() {
   const router = useRouter();
@@ -33,9 +41,15 @@ function MatchesContent() {
 
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
   const [showFilters, setShowFilters] = useState(true);
-  const [activeTab, setActiveTab] = useState<
-    "all" | "live" | "upcoming" | "completed"
-  >("all");
+  const [activeTab, setActiveTab] = useState<MatchStatusGroup>("all");
+
+  // `?tab=live` ouvre directement l'onglet demandé
+  const requestedTab = searchParams.get("tab");
+  useEffect(() => {
+    if (requestedTab === "live" || requestedTab === "upcoming" || requestedTab === "completed") {
+      setActiveTab(requestedTab);
+    }
+  }, [requestedTab]);
 
   // Extraire les filtres initiaux depuis l'URL (searchParams)
   const initialUrlFilters = useMemo<MatchFilters>(() => {
@@ -79,18 +93,19 @@ function MatchesContent() {
   // Hook des matches avec autoFetch TOUJOURS à true pour garantir le chargement initial immédiat
   const {
     matches,
-    matchesByStatus,
+    counts,
     isLoading,
     error,
     stats,
+    updateFilter,
     updateFilters,
     refetch,
     goToPage,
     nextPage,
     prevPage,
   } = useMatches({
-    initialFilters: appliedFilters,
-    priorityOrder: true,
+    initialFilters: { ...appliedFilters, status_group: "all" },
+    priorityOrder: false, // L'ordre vient du serveur
     autoFetch: true, // Corrigé : Ne jamais laisser false au chargement initial
   });
 
@@ -120,21 +135,10 @@ function MatchesContent() {
     updateFilters(merged);
   }, [filterState.buildFilters, initialUrlFilters, updateFilters]);
 
-  // Filtrer les matches selon l'onglet actif
-  const getFilteredMatches = () => {
-    switch (activeTab) {
-      case "live":
-        return matchesByStatus.live;
-      case "upcoming":
-        return matchesByStatus.upcoming;
-      case "completed":
-        return matchesByStatus.completed;
-      default:
-        return matches;
-    }
-  };
-
-  const filteredMatches = getFilteredMatches();
+  // L'onglet filtre côté serveur : il porte sur tous les combats, pas sur la page affichée
+  useEffect(() => {
+    updateFilter("status_group", activeTab);
+  }, [activeTab, updateFilter]);
 
   if (error) {
     return (
@@ -167,7 +171,7 @@ function MatchesContent() {
 
       <div className="container mx-auto px-4 py-6">
         {/* Stats et filtres rapides */}
-        <MatchesStats stats={stats} />
+        <MatchesStats counts={counts} />
 
         {/* Contrôles principaux */}
         <div className="flex flex-col lg:flex-row gap-6 mb-8">
@@ -242,8 +246,7 @@ function MatchesContent() {
 
               <div className="flex items-center gap-4">
                 <Typography variant="body-sm" theme="muted">
-                  {filteredMatches.length} match
-                  {filteredMatches.length !== 1 ? "es" : ""}
+                  {counts[activeTab]} combat{counts[activeTab] > 1 ? "s" : ""}
                 </Typography>
                 <Button
                   variant="outline"
@@ -283,7 +286,7 @@ function MatchesContent() {
                     <Badge variant="secondary">Rencontre #{appliedFilters.sub_group_id}</Badge>
                   )}
                   {appliedFilters.status && (
-                    <Badge variant="secondary">Statut : {appliedFilters.status}</Badge>
+                    <Badge variant="secondary">Statut : {formatMatchStatus(appliedFilters.status)}</Badge>
                   )}
                   {appliedFilters.date && (
                     <Badge variant="secondary">Date : {appliedFilters.date}</Badge>
@@ -314,128 +317,33 @@ function MatchesContent() {
               onValueChange={(v: any) => setActiveTab(v)}
               className="mb-8"
             >
-              <TabsList className="grid grid-cols-4">
-                <TabsTrigger value="all" className="gap-2">
-                  Tous
-                  <Badge variant="secondary" className="ml-1">
-                    {stats.total}
-                  </Badge>
-                </TabsTrigger>
-                <TabsTrigger value="live" className="gap-2">
-                  En direct
-                  <Badge variant="destructive" className="ml-1">
-                    {stats.live}
-                  </Badge>
-                </TabsTrigger>
-                <TabsTrigger value="upcoming" className="gap-2">
-                  À venir
-                  <Badge variant="outline" className="ml-1">
-                    {stats.upcoming}
-                  </Badge>
-                </TabsTrigger>
-                <TabsTrigger value="completed" className="gap-2">
-                  Terminés
-                  <Badge variant="outline" className="ml-1">
-                    {stats.completed}
-                  </Badge>
-                </TabsTrigger>
+              <TabsList className="w-full">
+                {TABS.map((tab) => (
+                  <TabsTrigger key={tab.value} value={tab.value}>
+                    {tab.label}
+                  </TabsTrigger>
+                ))}
               </TabsList>
 
-              {/* Contenu des onglets */}
-              <TabsContent value="all" className="mt-6">
-                {isLoading ? (
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    {Array.from({ length: 6 }).map((_, i) => (
-                      <div
-                        key={i}
-                        className="h-64 bg-muted animate-pulse rounded-xl"
-                      />
-                    ))}
-                  </div>
-                ) : viewMode === "grid" ? (
-                  <MatchesGrid matches={filteredMatches} />
-                ) : (
-                  <MatchesList matches={filteredMatches} />
-                )}
-              </TabsContent>
-
-              <TabsContent value="live" className="mt-6">
-                {isLoading ? (
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    {Array.from({ length: 3 }).map((_, i) => (
-                      <div
-                        key={i}
-                        className="h-64 bg-muted animate-pulse rounded-xl"
-                      />
-                    ))}
-                  </div>
-                ) : matchesByStatus.live.length === 0 ? (
-                  <div className="text-center py-12">
-                    <Typography variant="h4" className="mb-4">
-                      Aucun combat en direct
-                    </Typography>
-                    <Typography variant="body-base" theme="muted">
-                      Aucun combat n'est actuellement en cours.
-                    </Typography>
-                  </div>
-                ) : viewMode === "grid" ? (
-                  <MatchesGrid matches={matchesByStatus.live} />
-                ) : (
-                  <MatchesList matches={matchesByStatus.live} />
-                )}
-              </TabsContent>
-
-              <TabsContent value="upcoming" className="mt-6">
-                {isLoading ? (
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    {Array.from({ length: 3 }).map((_, i) => (
-                      <div
-                        key={i}
-                        className="h-64 bg-muted animate-pulse rounded-xl"
-                      />
-                    ))}
-                  </div>
-                ) : matchesByStatus.upcoming.length === 0 ? (
-                  <div className="text-center py-12">
-                    <Typography variant="h4" className="mb-4">
-                      Aucun combat à venir
-                    </Typography>
-                    <Typography variant="body-base" theme="muted">
-                      Aucun combat n'est programmé pour le moment.
-                    </Typography>
-                  </div>
-                ) : viewMode === "grid" ? (
-                  <MatchesGrid matches={matchesByStatus.upcoming} />
-                ) : (
-                  <MatchesList matches={matchesByStatus.upcoming} />
-                )}
-              </TabsContent>
-
-              <TabsContent value="completed" className="mt-6">
-                {isLoading ? (
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    {Array.from({ length: 3 }).map((_, i) => (
-                      <div
-                        key={i}
-                        className="h-64 bg-muted animate-pulse rounded-xl"
-                      />
-                    ))}
-                  </div>
-                ) : matchesByStatus.completed.length === 0 ? (
-                  <div className="text-center py-12">
-                    <Typography variant="h4" className="mb-4">
-                      Aucun combat terminé
-                    </Typography>
-                    <Typography variant="body-base" theme="muted">
-                      Aucun combat n'a été terminé récemment.
-                    </Typography>
-                  </div>
-                ) : viewMode === "grid" ? (
-                  <MatchesGrid matches={matchesByStatus.completed} />
-                ) : (
-                  <MatchesList matches={matchesByStatus.completed} />
-                )}
-              </TabsContent>
+              {TABS.map((tab) => (
+                <TabsContent key={tab.value} value={tab.value} className="mt-6">
+                  {isLoading ? (
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                      {Array.from({ length: 6 }).map((_, i) => (
+                        <div key={i} className="h-64 bg-muted animate-pulse rounded-xl" />
+                      ))}
+                    </div>
+                  ) : matches.length === 0 ? (
+                    <p className="rounded-lg border border-dashed p-10 text-center text-muted-foreground">
+                      {tab.empty}
+                    </p>
+                  ) : viewMode === "grid" ? (
+                    <MatchesGrid matches={matches} />
+                  ) : (
+                    <MatchesList matches={matches} />
+                  )}
+                </TabsContent>
+              ))}
             </Tabs>
 
             {/* Pagination fonctionnelle */}

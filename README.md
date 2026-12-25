@@ -76,7 +76,7 @@ FIREBASE_ANDROID_APP_ID=1:123456789:android:1234abcd
 FIREBASE_IOS_APP_ID=1:123456789:ios:5678efgh
 
 # Sécurité & CORS
-CORS_ALLOWED_ORIGINS=https://kokowatv.com,https://admin.kokowatv.com,http://localhost:3000
+CORS_ALLOWED_ORIGINS=https://kokowa-tv-nextjs-app.vercel.app,http://localhost:3000
 
 # Upstash Redis (Rate Limiting)
 UPSTASH_REDIS_REST_URL=https://sample.upstash.io

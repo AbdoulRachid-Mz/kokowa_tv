@@ -165,7 +165,7 @@ export function ChampionsSection() {
                           Début
                         </Typography>
                         <Typography variant="body-sm" weight="medium">
-                          {champion.debutYear || 'N/A'}
+                          {champion.debutYear || '—'}
                         </Typography>
                       </div>
                       <div className="text-center">
@@ -176,7 +176,7 @@ export function ChampionsSection() {
                           Poids
                         </Typography>
                         <Typography variant="body-sm" weight="medium">
-                          {champion.weight ? `${champion.weight} kg` : 'N/A'}
+                          {champion.weight ? `${champion.weight} kg` : '—'}
                         </Typography>
                       </div>
                     </div>

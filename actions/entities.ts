@@ -898,6 +898,13 @@ function applyEntityFilters(
     case 'matches':
       addFilter(`${tableName}.status = $${builder['params'].length + 1}`, filters.status);
       addFilter(`${tableName}.sub_group_id = $${builder['params'].length + 1}`, filters.sub_group_id);
+      // Un combat appartient à une phase et à une édition par sa rencontre
+      for (const [column, value] of [['p.edition_id', filters.edition_id], ['p.id', filters.phase_id]]) {
+        addFilter(
+          `EXISTS (SELECT 1 FROM sub_groups sg JOIN phase_groups pg ON pg.id = sg.group_id JOIN phases p ON p.id = pg.phase_id WHERE sg.id = ${tableName}.sub_group_id AND ${column} = $${builder['params'].length + 1})`,
+          value,
+        );
+      }
       addFilter(`${tableName}.match_date >= $${builder['params'].length + 1}`, filters.date_from);
       addFilter(`${tableName}.match_date <= $${builder['params'].length + 1}`, filters.date_to);
       addFilter(`${tableName}.is_active = $${builder['params'].length + 1}`, filters.is_active);

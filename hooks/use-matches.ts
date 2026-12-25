@@ -2,8 +2,8 @@
 'use client';
 
 import { useState, useCallback, useMemo } from 'react';
-import { Match, MatchFilters } from '@/types';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { Match, MatchFilters, MatchStatusCounts } from '@/types';
+import { keepPreviousData, useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { getMatches } from '@/actions/matches';
 
@@ -29,10 +29,13 @@ export function useMatches({
   const {
     data,
     isLoading,
+    isPlaceholderData,
     error,
     refetch
   } = useQuery({
     queryKey: ['matches', filters],
+    // Garde les compteurs affichés pendant un changement d'onglet ou de page
+    placeholderData: keepPreviousData,
     queryFn: async () => {
       const params = new URLSearchParams();
       Object.entries(filters).forEach(([key, value]) => {
@@ -181,37 +184,21 @@ export function useMatches({
 
   // Stats rapides
   const stats = useMemo(() => {
-    const matches = organizedMatches;
-    const live = matches.filter(m => m.status === 'live' || m.status === 'round_break' || m.status === 'reclamation');
-    const upcoming = matches.filter(m => m.status === 'scheduled');
-    const completed = matches.filter(m => m.status === 'completed');
-
     return {
-      total: matches.length,
-      live: live.length,
-      upcoming: upcoming.length,
-      completed: completed.length,
       currentPage: filters.page || 1,
       totalPages: data?.pagination?.totalPages || 1,
       hasNext: data?.pagination?.totalPages ? (filters.page || 1) < data.pagination.totalPages : false,
       hasPrev: (filters.page || 1) > 1
     };
-  }, [organizedMatches, data, filters.page]);
+  }, [data, filters.page]);
 
   return {
     // Données
     matches: organizedMatches,
-    matchesByStatus: {
-      live: organizedMatches.filter(m => m.status === 'live' || m.status === 'round_break' || m.status === 'reclamation'),
-      upcoming: organizedMatches.filter(m => m.status === 'scheduled'),
-      completed: organizedMatches.filter(m => m.status === 'completed'),
-      others: organizedMatches.filter(m =>
-        !['live', 'round_break', 'reclamation', 'scheduled', 'completed'].includes(m.status)
-      )
-    },
+    counts: (data?.status_counts ?? { all: 0, live: 0, upcoming: 0, completed: 0 }) as MatchStatusCounts,
 
     // États
-    isLoading,
+    isLoading: isLoading || isPlaceholderData,
     error,
     filters,
     stats,
@@ -273,7 +260,7 @@ export function useLiveMatches({ limit = 10 }: UseLiveMatchesOptions = {}) {
     refetch
   } = useQuery({
     queryKey: ['liveMatches', { limit }],
-    queryFn: () => getMatches({ status: 'live', limit }),
+    queryFn: () => getMatches({ status_group: 'live', limit }),
     refetchInterval: false,
     staleTime: 30000,
   });

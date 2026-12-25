@@ -8,11 +8,11 @@ import { FighterHeader } from './profile/fighter-header'
 import { FighterStats } from './profile/fighter-stats'
 import { LoadingScreen } from '@/components/layout/loading-screen'
 import { FighterAchievements } from './profile/fighter-achievements'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { FighterBio } from './profile/fighter-bio'
 import { FighterMatches } from './profile/fighter-matches'
 import { FighterCards } from './profile/fighter-cards'
 import { FighterTransfers } from './profile/fighter-transfers'
-import { FighterTimeline } from './profile/fighter-timeline'
 import { ErrorState } from '@/components/ui/error-state'
 
 interface FighterProfilePageProps {
@@ -54,12 +54,14 @@ export default function FighterProfilePage({ fighterId }: FighterProfilePageProp
         title="Lutteur non trouvé"
         message="Le lutteur que vous recherchez n'existe pas ou a été supprimé."
         actionLabel="Retour aux lutteurs"
-        actionHref="/ad/fighters"
+        actionHref="/fighters"
       />
     )
   }
 
-  const { fighter, region, stats, achievements, transfers, cards, editions } = fighterData?.fighter || {}
+  // La région, les statistiques et les cartons sont rangés dans la fiche du lutteur
+  const fighter = fighterData?.fighter
+  const { region, stats, achievements, transfers, cards } = fighter ?? {}
 
   return (
     <motion.div
@@ -78,29 +80,38 @@ export default function FighterProfilePage({ fighterId }: FighterProfilePageProp
         <FighterHeader fighter={fighter} region={region} />
 
         <div className="container mx-auto px-4 py-8">
-          <div className="grid lg:grid-cols-3 gap-8">
-            {/* Sidebar */}
-            <div className="lg:col-span-1 space-y-8">
-              <FighterStats stats={stats} fighter={fighter} />
-              <FighterCards cards={cards || []} />
-              <FighterTransfers transfers={transfers || []} />
-            </div>
+          <Tabs defaultValue="infos">
+            <TabsList className="mb-4 w-full sm:w-fit">
+              <TabsTrigger value="infos">Infos</TabsTrigger>
+              <TabsTrigger value="stats">Statistiques</TabsTrigger>
+              <TabsTrigger value="matches">Combats</TabsTrigger>
+              {achievements?.length > 0 && <TabsTrigger value="titles">Palmarès</TabsTrigger>}
+            </TabsList>
 
-            {/* Main content */}
-            <div className="lg:col-span-2 space-y-8">
+            <TabsContent value="infos" className="space-y-6">
               <FighterBio fighter={fighter} />
-              <FighterAchievements achievements={achievements || []} />
+              {transfers?.length > 0 && <FighterTransfers transfers={transfers} />}
+            </TabsContent>
+
+            <TabsContent value="stats" className="space-y-6">
+              <FighterStats stats={stats} fighter={fighter} />
+              {cards?.length > 0 && <FighterCards cards={cards} />}
+            </TabsContent>
+
+            <TabsContent value="matches">
               <FighterMatches
                 matches={matchesData?.matches?.all || []}
                 loading={matchesLoading}
                 fighterId={fighterId}
               />
-              <FighterTimeline 
-                matches={matchesData?.matches?.all || []} 
-                fighterId={fighterId}
-              />
-            </div>
-          </div>
+            </TabsContent>
+
+            {achievements?.length > 0 && (
+              <TabsContent value="titles">
+                <FighterAchievements achievements={achievements} />
+              </TabsContent>
+            )}
+          </Tabs>
         </div>
       </div>
     </motion.div>

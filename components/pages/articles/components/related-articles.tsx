@@ -45,7 +45,7 @@ export function RelatedArticles({ articles }: RelatedArticlesProps) {
       className="py-12"
     >
       {/* Header */}
-      <div className="flex items-center justify-between mb-8">
+      <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
         <div>
           <Typography variant="h3" weight="bold" className="mb-2">
             Articles similaires
@@ -71,7 +71,7 @@ export function RelatedArticles({ articles }: RelatedArticlesProps) {
             whileHover={{ y: -8 }}
             className="group relative"
           >
-            <Link href={`/articles/${article.slug}`} className="block">
+            <Link href={`/articles/${encodeURIComponent(article.slug)}`} className="block">
               <div className="rounded-2xl border bg-card overflow-hidden hover:shadow-xl transition-all duration-300 h-full">
                 {/* Image */}
                 {article.featured_image && (

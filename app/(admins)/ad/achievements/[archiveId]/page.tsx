@@ -69,7 +69,7 @@ export default function ArchiveDetailPage() {
       
       if (result.success) {
         toast.success("Palmarès restauré avec succès");
-        router.push("/ad/archives");
+        router.push("/ad/achievements");
       } else {
         throw new Error(result.message || "Erreur lors de la restauration");
       }
@@ -111,7 +111,7 @@ export default function ArchiveDetailPage() {
         <Typography variant="h3" className="mb-4">
           Archive non trouvée
         </Typography>
-        <Button onClick={() => router.push("/ad/archives")}>
+        <Button onClick={() => router.push("/ad/achievements")}>
           Retour aux archives
         </Button>
       </div>
@@ -163,7 +163,7 @@ export default function ArchiveDetailPage() {
                 modifier
               </Button>
               <Button
-                onClick={() => router.push("/ad/archives")}
+                onClick={() => router.push("/ad/achievements")}
                 variant="outline"
               >
                 Retour

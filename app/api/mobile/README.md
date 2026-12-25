@@ -8,7 +8,7 @@ Ce document constitue la référence officielle du contrat d'interface (API Cont
 
 ### URL de Base
 - **Développement** : `http://<IP_HOTE>:3000/api/mobile`
-- **Production** : `https://api.kokowatv.com/api/mobile` (ou `https://kokowatv.com/api/mobile`)
+- **Production** : `https://kokowa-tv-nextjs-app.vercel.app/api/mobile`
 
 ### En-têtes Requis
 

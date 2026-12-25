@@ -3,7 +3,6 @@
 
 import { motion } from 'framer-motion'
 import { Typography } from '@/components/ui/typography'
-import { Button } from '@/components/ui/button'
 import { 
   Trophy, 
   MapPin, 
@@ -13,11 +12,11 @@ import {
   Share2,
   Bookmark,
   Heart,
-  Users,
-  Flag
+  Users
 } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
-import { InteractionButton } from '@/components/shared/interactions-button'
+import { EntityActions } from '@/components/shared/entity-actions'
+import { SITE } from '@/lib/site'
 import Image from 'next/image'
 
 interface FighterHeaderProps {
@@ -34,21 +33,18 @@ export function FighterHeader({ fighter, region }: FighterHeaderProps) {
   return (
     <section className="relative">
       {/* Cover image */}
-      <div className="relative h-64 md:h-80 lg:h-96 overflow-hidden">
-        {fighter.coverImage ? (
-          <Image
-            src={fighter.coverImage}
-            alt={`${fighter.firstName} ${fighter.lastName}`}
-            fill
-            className="object-cover"
-            priority
-          />
-        ) : (
-          <div className="absolute inset-0 bg-gradient-to-r from-primary/20 via-secondary/20 to-primary/20" />
-        )}
+      <div className="relative h-48 sm:h-64 lg:h-80 overflow-hidden rounded-b-2xl">
+        <Image
+          src={fighter.coverImage || SITE.defaultCover}
+          alt=""
+          fill
+          sizes="100vw"
+          className="object-cover"
+          priority
+        />
         
         {/* Gradient overlay */}
-        <div className="absolute inset-0 bg-gradient-to-t from-background via-background/80 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-background via-background/20 to-transparent" />
       </div>
 
       <div className="container mx-auto px-4 relative -mt-24">
@@ -60,7 +56,7 @@ export function FighterHeader({ fighter, region }: FighterHeaderProps) {
             transition={{ duration: 0.5 }}
             className="relative lg:w-64"
           >
-            <div className="relative h-64 lg:h-auto aspect-square rounded-2xl border-4 border-background overflow-hidden bg-background shadow-2xl">
+            <div className="relative h-40 sm:h-56 lg:h-auto aspect-square rounded-2xl border-4 border-background overflow-hidden bg-background shadow-2xl">
               {fighter.profileImage ? (
                 <Image
                   src={fighter.profileImage}
@@ -78,12 +74,13 @@ export function FighterHeader({ fighter, region }: FighterHeaderProps) {
                 </div>
               )}
               
-              {/* Ranking badge */}
-              <div className="absolute top-4 right-4">
-                <Badge className="font-bold text-lg bg-primary text-primary-foreground">
-                  #{fighter.ranking || 'NR'}
-                </Badge>
-              </div>
+              {fighter.ranking > 0 && (
+                <div className="absolute top-4 right-4">
+                  <Badge className="font-bold text-lg bg-primary text-primary-foreground">
+                    #{fighter.ranking}
+                  </Badge>
+                </div>
+              )}
 
               {/* Champion badge */}
               {fighter.isChampion && (
@@ -137,7 +134,7 @@ export function FighterHeader({ fighter, region }: FighterHeaderProps) {
                       Âge
                     </Typography>
                     <Typography variant="body-base" weight="medium">
-                      {age ? `${age} ans` : 'N/A'}
+                      {age ? `${age} ans` : 'Non renseigné'}
                     </Typography>
                   </div>
                 </div>
@@ -151,7 +148,7 @@ export function FighterHeader({ fighter, region }: FighterHeaderProps) {
                       Poids
                     </Typography>
                     <Typography variant="body-base" weight="medium">
-                      {fighter.weight ? `${fighter.weight} kg` : 'N/A'}
+                      {fighter.weight ? `${fighter.weight} kg` : 'Non renseigné'}
                     </Typography>
                   </div>
                 </div>
@@ -165,62 +162,14 @@ export function FighterHeader({ fighter, region }: FighterHeaderProps) {
                       Taille
                     </Typography>
                     <Typography variant="body-base" weight="medium">
-                      {fighter.height ? `${fighter.height} m` : 'N/A'}
+                      {fighter.height ? `${fighter.height} m` : 'Non renseigné'}
                     </Typography>
                   </div>
                 </div>
               </div>
-
-              {/* Region flag */}
-              {region?.flagImage && (
-                <div className="flex items-center gap-3">
-                  <div className="p-2 rounded-lg bg-gray-500/10">
-                    <Flag className="h-5 w-5 text-gray-600" />
-                  </div>
-                  <div>
-                    <Typography variant="body-sm" theme="muted">
-                      Drapeau régional
-                    </Typography>
-                    <div className="flex items-center gap-2">
-                      <div 
-                        className="h-6 w-10 rounded border"
-                        style={{
-                          background: region.color ? `linear-gradient(135deg, ${region.color} 50%, transparent 50%)` : 'gray',
-                        }}
-                      />
-                      <Typography variant="body-sm">
-                        {region.code}
-                      </Typography>
-                    </div>
-                  </div>
-                </div>
-              )}
 
               {/* Interaction buttons */}
-              <div className="flex flex-wrap gap-3 pt-4">
-                <InteractionButton
-                  type="like"
-                  entityType="fighter"
-                  entityId={fighter.id}
-                  size="lg"
-                />
-                <InteractionButton
-                  type="follow"
-                  entityType="fighter"
-                  entityId={fighter.id}
-                  size="lg"
-                />
-                <InteractionButton
-                  type="bookmark"
-                  entityType="fighter"
-                  entityId={fighter.id}
-                  size="lg"
-                />
-                <Button variant="outline" size="lg" className="gap-2">
-                  <Share2 className="h-4 w-4" />
-                  Partager
-                </Button>
-              </div>
+              <EntityActions entityType="fighter" entityId={fighter.id} className="pt-2" />
             </div>
           </div>
         </div>

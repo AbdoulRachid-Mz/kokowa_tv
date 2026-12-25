@@ -13,17 +13,17 @@ export default function PresentationLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="min-h-screen flex bg-background">
-      {/* Sidebar de navigation (fixe sur desktop) */}
-      <div className="hidden lg:flex lg:w-72 lg:fixed lg:inset-y-0 lg:flex-col z-30">
-        <PresentationSidebar className="h-full" />
+    <div className="flex gap-8">
+      {/* Sommaire : suit le défilement sous l'en-tête du site */}
+      <div className="sticky top-20 hidden h-[calc(100dvh-6rem)] w-72 shrink-0 lg:block">
+        <PresentationSidebar className="h-full overflow-hidden rounded-xl border" />
       </div>
 
       {/* Contenu principal */}
-      <div className="flex-1 lg:pl-72">
-        <main className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-10 py-10">
+      <div className="min-w-0 flex-1">
+        <div className="mx-auto max-w-4xl py-4">
           {children}
-        </main>
+        </div>
       </div>
     </div>
   );

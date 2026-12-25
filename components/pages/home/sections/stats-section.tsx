@@ -37,8 +37,7 @@ export function StatsSection() {
       icon: Swords,
       title: "Lutteurs Actifs",
       value: animatedValues.fighters,
-      suffix: "+",
-      description: "Professionnels enregistrés",
+      description: "Lutteurs enregistrés",
       color: "text-blue-600",
       bgColor: "bg-blue-500/10"
     },
@@ -46,7 +45,6 @@ export function StatsSection() {
       icon: Trophy,
       title: "Compétitions",
       value: animatedValues.competitions,
-      suffix: "+",
       description: "Événements organisés",
       color: "text-amber-600",
       bgColor: "bg-amber-500/10"
@@ -55,7 +53,6 @@ export function StatsSection() {
       icon: MapPin,
       title: "Régions",
       value: animatedValues.regions,
-      suffix: "+",
       description: "Territoires participants",
       color: "text-emerald-600",
       bgColor: "bg-emerald-500/10"
@@ -64,7 +61,6 @@ export function StatsSection() {
       icon: Target,
       title: "Combats Joués",
       value: animatedValues.matches,
-      suffix: "+",
       description: "Rencontres organisées",
       color: "text-purple-600",
       bgColor: "bg-purple-500/10"
@@ -141,7 +137,7 @@ export function StatsSection() {
 
                   {/* Value */}
                   <Typography variant="h3" weight="bold" className="mb-2">
-                    {stat.value.toLocaleString()}{stat.suffix}
+                    {stat.value.toLocaleString("fr-FR")}
                   </Typography>
 
                   {/* Title */}
@@ -187,7 +183,7 @@ export function StatsSection() {
             </div>
             <div className="text-center p-4 rounded-xl bg-muted/30">
               <Typography variant="body-sm" theme="muted" className="mb-1">
-                Combat en Direct
+                Combats à venir
               </Typography>
               <Typography variant="h4" weight="bold">
                 {stats.upcoming_matches}

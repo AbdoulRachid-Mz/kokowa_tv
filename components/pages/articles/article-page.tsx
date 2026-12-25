@@ -42,7 +42,7 @@ export default function ArticlePage({
       <ArticleHero article={article} />
       
       <div className="">
-        <div className="grid lg:grid-cols-12 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           {/* Actions (partage, like, bookmark) */}
           <div className="lg:col-span-1">
             <ArticleActions article={article} />

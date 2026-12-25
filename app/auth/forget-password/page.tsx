@@ -216,7 +216,7 @@ export default function ForgetPasswordPage() {
 
               <div className="text-center">
                 <Link
-                  href="/auth/signin"
+                  href="/auth/sign-in"
                   className="font-medium text-orange-600 hover:text-orange-500 text-sm"
                 >
                   ← Retour à la connexion

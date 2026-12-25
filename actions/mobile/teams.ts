@@ -1,7 +1,6 @@
 "use server";
 
 import { query, queryOne } from "@/lib/db/neon-client";
-import { TeamMember, TeamAchievement } from "@/types";
 
 /**
  * Récupère la liste complète de l'équipe avec statistiques pour le mobile
@@ -79,38 +78,5 @@ export async function getMobileTeamMembers() {
       message: "Erreur serveur: " + (error as Error).message,
       data: null 
     };
-  }
-}
-
-/**
- * Récupère les détails complets d'un membre pour le mobile
- */
-export async function getMobileTeamMemberDetails(id: number) {
-  if (isNaN(id)) return { success: false, error: "ID invalide" };
-  
-  try {
-    const [member, achievements] = await Promise.all([
-      queryOne<TeamMember>(`SELECT * FROM team_members WHERE id = $1`, [id]),
-      query<TeamAchievement>(
-        `SELECT * FROM team_achievements 
-         WHERE team_member_id = $1 
-         ORDER BY achievement_date DESC`,
-        [id],
-      ),
-    ]);
-    if (!member) {
-      return { success: false, error: "Member not found" };
-    }
-
-    return {
-      success: true,
-      data: {
-        ...member,
-        achievements
-      }
-    };
-  } catch (error) {
-    console.error(`Error fetching mobile team member ${id}:`, error);
-    return { success: false, error: "Failed to fetch member details" };
   }
 }

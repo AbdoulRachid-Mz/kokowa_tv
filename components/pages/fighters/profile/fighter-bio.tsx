@@ -16,7 +16,6 @@ import {
 } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { InteractionButton } from '@/components/shared/interactions-button'
 
 interface FighterBioProps {
   fighter: any
@@ -81,21 +80,6 @@ export function FighterBio({ fighter }: FighterBioProps) {
               <User className="h-5 w-5 text-primary" />
               Biographie
             </CardTitle>
-            <div className="flex gap-2">
-              <InteractionButton
-                type="like"
-                entityType="fighter"
-                entityId={fighter.id}
-                iconOnly
-                count={0}
-              />
-              <InteractionButton
-                type="bookmark"
-                entityType="fighter"
-                entityId={fighter.id}
-                iconOnly
-              />
-            </div>
           </div>
         </CardHeader>
         <CardContent className="space-y-6">
@@ -163,7 +147,7 @@ export function FighterBio({ fighter }: FighterBioProps) {
               )}
               {fighter.ranking && fighter.ranking <= 10 && (
                 <Badge variant="outline" className="border-yellow-500/30 text-yellow-600">
-                  Top 10 Mondial
+                  Top 10
                 </Badge>
               )}
             </div>

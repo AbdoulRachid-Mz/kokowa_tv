@@ -227,16 +227,16 @@ export default function AdminPage() {
       href: "/ad/articles/create",
     },
     {
-      label: "Upload Vidéo",
+      label: "Ajouter une vidéo",
       icon: Video,
       color: "bg-red-500",
-      href: "/ad/media/upload",
+      href: "/ad/videos/create",
     },
     {
-      label: "Voir Calendrier",
+      label: "Voir les combats",
       icon: Calendar,
       color: "bg-cyan-500",
-      href: "/ad/calendar",
+      href: "/ad/matches",
     },
     {
       label: "Notifications",

@@ -526,7 +526,7 @@ export default function PhaseDetailPage() {
                 </Typography>
                 <Button
                   onClick={() =>
-                    router.push(`/admin/phases/${phaseId}/matches`)
+                    router.push(`/ad/matches?phase_id=${phaseId}`)
                   }
                 >
                   <Swords className="h-4 w-4 mr-2" />

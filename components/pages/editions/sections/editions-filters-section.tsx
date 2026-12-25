@@ -13,15 +13,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Slider } from "@/components/ui/slider";
 import {
   Search,
   Filter,
   Calendar,
   Trophy,
   X,
-  ChevronDown,
-  ChevronUp,
   RefreshCw,
 } from "lucide-react";
 import { useEditionsFilters } from "@/hooks/use-editions";
@@ -50,7 +47,6 @@ export function EditionsFiltersSection({
     hasFilters,
   } = useEditionsFilters();
 
-  const [isExpanded, setIsExpanded] = useState(false);
   const { competitions } = useCompetitions({ limit: 50 });
 
   // Générer les années (dernières 20 années)
@@ -88,7 +84,7 @@ export function EditionsFiltersSection({
           className="bg-card/50 backdrop-blur-sm rounded-2xl border p-6"
         >
           {/* Header */}
-          <div className="flex items-center justify-between mb-6">
+          <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
             <div className="flex items-center gap-3">
               <Filter className="h-5 w-5 text-primary" />
               <Typography variant="h5" weight="medium">
@@ -101,24 +97,6 @@ export function EditionsFiltersSection({
               )}
             </div>
             <div className="flex items-center gap-2">
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => setIsExpanded(!isExpanded)}
-                className="gap-2"
-              >
-                {isExpanded ? (
-                  <>
-                    <ChevronUp className="h-4 w-4" />
-                    Réduire
-                  </>
-                ) : (
-                  <>
-                    <ChevronDown className="h-4 w-4" />
-                    Plus de filtres
-                  </>
-                )}
-              </Button>
               <Button
                 variant="outline"
                 size="sm"
@@ -228,127 +206,6 @@ export function EditionsFiltersSection({
               </SelectContent>
             </Select>
           </div>
-
-          {/* Expanded filters */}
-          {isExpanded && (
-            <motion.div
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: "auto" }}
-              exit={{ opacity: 0, height: 0 }}
-              transition={{ duration: 0.3 }}
-              className="border-t pt-6 mt-6"
-            >
-              <Typography variant="h6" className="mb-4">
-                Filtres Avancés
-              </Typography>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {/* Participants range */}
-                <div>
-                  <Typography
-                    variant="body-sm"
-                    weight="medium"
-                    className="mb-3"
-                  >
-                    Nombre de participants
-                  </Typography>
-                  <Slider
-                    defaultValue={[0, 100]}
-                    max={500}
-                    step={10}
-                    className="w-full"
-                  />
-                  <div className="flex justify-between text-sm text-muted-foreground mt-2">
-                    <span>0</span>
-                    <span>500+</span>
-                  </div>
-                </div>
-
-                {/* Date range */}
-                <div>
-                  <Typography
-                    variant="body-sm"
-                    weight="medium"
-                    className="mb-3"
-                  >
-                    Période
-                  </Typography>
-                  <div className="flex gap-2">
-                    <Input type="date" placeholder="De" className="flex-1" />
-                    <Input type="date" placeholder="À" className="flex-1" />
-                  </div>
-                </div>
-
-                {/* Sort options */}
-                <div>
-                  <Typography
-                    variant="body-sm"
-                    weight="medium"
-                    className="mb-3"
-                  >
-                    Trier par
-                  </Typography>
-                  <Select defaultValue="year-desc" disabled={loading}>
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="year-desc">Année (récente)</SelectItem>
-                      <SelectItem value="year-asc">Année (ancienne)</SelectItem>
-                      <SelectItem value="participants-desc">
-                        Participants (haut)
-                      </SelectItem>
-                      <SelectItem value="participants-asc">
-                        Participants (bas)
-                      </SelectItem>
-                      <SelectItem value="edition-desc">
-                        Édition (récente)
-                      </SelectItem>
-                      <SelectItem value="edition-asc">
-                        Édition (ancienne)
-                      </SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-              </div>
-
-              {/* Advanced options */}
-              <div className="mt-6 grid grid-cols-2 md:grid-cols-4 gap-4">
-                <label className="flex items-center gap-2 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    className="rounded"
-                    disabled={loading}
-                  />
-                  <Typography variant="body-sm">Avec phases</Typography>
-                </label>
-                <label className="flex items-center gap-2 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    className="rounded"
-                    disabled={loading}
-                  />
-                  <Typography variant="body-sm">Avec lutteurs</Typography>
-                </label>
-                <label className="flex items-center gap-2 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    className="rounded"
-                    disabled={loading}
-                  />
-                  <Typography variant="body-sm">Avec régions</Typography>
-                </label>
-                <label className="flex items-center gap-2 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    className="rounded"
-                    disabled={loading}
-                  />
-                  <Typography variant="body-sm">Actives uniquement</Typography>
-                </label>
-              </div>
-            </motion.div>
-          )}
         </motion.div>
       </div>
     </section>

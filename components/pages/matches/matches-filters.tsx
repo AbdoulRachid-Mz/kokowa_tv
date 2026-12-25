@@ -91,7 +91,7 @@ export function MatchesFilters({
       className="bg-card rounded-xl border p-6 sticky top-6"
     >
       {/* Header des filtres */}
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
         <div className="flex items-center gap-3">
           <Filter className="h-5 w-5 text-muted-foreground" />
           <Typography variant="h5" weight="medium">

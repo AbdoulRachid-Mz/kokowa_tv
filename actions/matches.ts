@@ -7,7 +7,7 @@ import { updateMatch as updateMatchCore } from './matches-2';
 import { pool, query, queryOne } from '@/lib/db/neon-client';
 import { matchSchema } from '@/validation/schemas';
 import { revalidatePath, cacheTag, revalidateTag, cacheLife } from 'next/cache';
-import { Match, MatchFilters, PaginatedResponse } from '@/types';
+import { Match, MatchFilters, MatchStatusCounts, PaginatedResponse } from '@/types';
 import { z } from 'zod';
 import { sendPushToCategory } from '@/lib/push';
 import { isMatchPushEnabledCached } from '@/lib/server/push-settings';
@@ -15,9 +15,16 @@ import { PoolClient } from 'pg';
 
 import { emitMatchEvent, emitRealtimeEvent } from '@/lib/realtime/emit';
 
+// Conditions fixes : aucune valeur venant de l'utilisateur
+const STATUS_GROUP_SQL = {
+  live: "m.status IN ('live', 'round_break', 'reclamation')",
+  upcoming: "m.status = 'scheduled'",
+  completed: "m.status = 'completed'",
+} as const;
+
 export async function getMatches(
   filters: MatchFilters = {}
-): Promise<PaginatedResponse<Match>> {
+): Promise<PaginatedResponse<Match> & { status_counts?: MatchStatusCounts }> {
   // "use cache";
   // // cacheTag("matches");
   // cacheLife({
@@ -34,6 +41,7 @@ export async function getMatches(
       group_id,
       competition_id,
       status,
+      status_group,
       date,
       date_from,
       date_to,
@@ -166,7 +174,8 @@ export async function getMatches(
             'first_name', f1.first_name,
             'last_name', f1.last_name,
             'nickname', f1.nickname,
-            'ranking', f1.ranking
+            'ranking', f1.ranking,
+            'profile_image', f1.profile_image
           )
         ELSE NULL END as fighter1,
         CASE WHEN f2.id IS NOT NULL THEN
@@ -175,7 +184,8 @@ export async function getMatches(
             'first_name', f2.first_name,
             'last_name', f2.last_name,
             'nickname', f2.nickname,
-            'ranking', f2.ranking
+            'ranking', f2.ranking,
+            'profile_image', f2.profile_image
           )
         ELSE NULL END as fighter2,
         CASE WHEN wf.id IS NOT NULL THEN
@@ -281,14 +291,30 @@ export async function getMatches(
 
     // Requête pour le total
     const countSql = `
-      SELECT COUNT(DISTINCT m.id) as total
+      SELECT
+        COUNT(DISTINCT m.id) as total,
+        COUNT(DISTINCT m.id) FILTER (WHERE ${STATUS_GROUP_SQL.live}) as live,
+        COUNT(DISTINCT m.id) FILTER (WHERE ${STATUS_GROUP_SQL.upcoming}) as upcoming,
+        COUNT(DISTINCT m.id) FILTER (WHERE ${STATUS_GROUP_SQL.completed}) as completed
       FROM matches m
       ${joinClause}
       ${whereClause}
     `;
 
-    const countResult = await query<{ total: string }>(countSql, params);
-    const total = parseInt(countResult[0]?.total ?? '0');
+    const [countRow] = await query<Record<'total' | 'live' | 'upcoming' | 'completed', string>>(countSql, params);
+    const counts: MatchStatusCounts = {
+      all: Number(countRow?.total ?? 0),
+      live: Number(countRow?.live ?? 0),
+      upcoming: Number(countRow?.upcoming ?? 0),
+      completed: Number(countRow?.completed ?? 0),
+    };
+    const total = counts[status_group ?? 'all'];
+    const groupClause = status_group && status_group !== 'all' ? `AND ${STATUS_GROUP_SQL[status_group]}` : '';
+    const orderClause = status_group
+      ? `CASE WHEN ${STATUS_GROUP_SQL.live} THEN 0 WHEN ${STATUS_GROUP_SQL.upcoming} THEN 1 ELSE 2 END,
+         CASE WHEN ${STATUS_GROUP_SQL.upcoming} THEN m.match_date END ASC,
+         m.match_date DESC, m.id DESC`
+      : 'm.match_date ASC, m.match_number ASC';
 
     // Pagination
     const validatedPage = Math.max(1, page);
@@ -302,7 +328,8 @@ export async function getMatches(
       FROM matches m
       ${joinClause}
       ${whereClause}
-      ORDER BY m.match_date ASC, m.match_number ASC
+      ${groupClause}
+      ORDER BY ${orderClause}
       LIMIT $${params.length + 1} OFFSET $${params.length + 2}
     `;
 
@@ -317,7 +344,8 @@ export async function getMatches(
         limit: validatedLimit,
         total,
         totalPages
-      }
+      },
+      ...(status_group ? { status_counts: counts } : {}),
     };
   } catch (error) {
     console.error('Error in getMatches:', error);
@@ -461,7 +489,8 @@ export async function getMatchById(id: number, options: {
                 'edition', JSON_BUILD_OBJECT(
                   'id', ce.id,
                   'edition_number', ce.edition_number,
-                  'year', ce.year
+                  'year', ce.year,
+                  'competition', JSON_BUILD_OBJECT('id', c.id, 'name', c.name)
                 )
                 ` : `'edition', NULL`}
               )
@@ -478,7 +507,9 @@ export async function getMatchById(id: number, options: {
                 'first_name', f1.first_name,
                 'last_name', f1.last_name,
                 'nickname', f1.nickname,
-                'ranking', f1.ranking
+                'ranking', f1.ranking,
+                'region_id', f1.region_id,
+                'profile_image', f1.profile_image
               )
             ELSE NULL
           END as fighter1,
@@ -489,7 +520,9 @@ export async function getMatchById(id: number, options: {
                 'first_name', f2.first_name,
                 'last_name', f2.last_name,
                 'nickname', f2.nickname,
-                'ranking', f2.ranking
+                'ranking', f2.ranking,
+                'region_id', f2.region_id,
+                'profile_image', f2.profile_image
               )
             ELSE NULL
           END as fighter2,
@@ -521,6 +554,7 @@ export async function getMatchById(id: number, options: {
             (SELECT JSON_AGG(
               JSON_BUILD_OBJECT(
                 'id', fc.id,
+                'fighter_id', fc.fighter_id,
                 'card_type', fc.card_type,
                 'card_reason', fc.card_reason,
                 'minute_given', fc.minute_given,
@@ -549,7 +583,7 @@ export async function getMatchById(id: number, options: {
         ${with_sub_group ? 'LEFT JOIN sub_groups sg ON m.sub_group_id = sg.id' : ''}
         ${with_sub_group && with_group ? 'LEFT JOIN phase_groups pg ON sg.group_id = pg.id' : ''}
         ${with_sub_group && with_group && with_phase ? 'LEFT JOIN phases p ON pg.phase_id = p.id' : ''}
-        ${with_sub_group && with_group && with_phase && with_edition ? 'LEFT JOIN competition_editions ce ON p.edition_id = ce.id' : ''}
+        ${with_sub_group && with_group && with_phase && with_edition ? 'LEFT JOIN competition_editions ce ON p.edition_id = ce.id LEFT JOIN competitions c ON ce.competition_id = c.id' : ''}
         ${with_sub_group && with_regions ? 'LEFT JOIN regions r1 ON sg.region1_id = r1.id' : ''}
         ${with_sub_group && with_regions ? 'LEFT JOIN regions r2 ON sg.region2_id = r2.id' : ''}
         ${with_sub_group && with_belts ? 'LEFT JOIN belt b1 ON sg.belt_region1 = b1.id' : ''}

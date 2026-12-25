@@ -1,6 +1,7 @@
 // app/privacy/page.tsx
 "use client";
 
+import { SITE } from "@/lib/site";
 import { Card, CardContent } from "@/components/ui/card";
 import { Typography } from "@/components/ui/typography";
 import { Separator } from "@/components/ui/separator";
@@ -94,9 +95,8 @@ export default function PrivacyPolicyPage() {
       title: "9. Contact et DPO",
       content: "Pour toute question concernant cette politique de confidentialité ou pour exercer vos droits RGPD, vous pouvez nous contacter :",
       list: [
-        "Email : privacy@kokowa.tv",
-        "Adresse : Kokowa TV, [votre adresse]",
-        "Délégué à la Protection des Données : dpo@kokowa.tv"
+        `E-mail : ${SITE.supportEmail}`,
+        `Adresse : ${SITE.name}, ${SITE.address}`
       ]
     }
   ];

@@ -4,6 +4,7 @@
 import { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
 import { Typography } from '@/components/ui/typography'
+import { formatMatchResult } from '@/utils/format-labels'
 import { Badge } from '@/components/ui/badge'
 import { Match } from '@/types'
 import { 
@@ -160,9 +161,9 @@ export function MatchDetailHeader({ match }: MatchDetailHeaderProps) {
               {match.match_result && (
                 <Badge variant="secondary" className="gap-2">
                   <Trophy className="h-3 w-3" />
-                  {match.match_result === 'fighter1_win' ? 'Victoire Lutteur 1' :
-                   match.match_result === 'fighter2_win' ? 'Victoire Lutteur 2' :
-                   'Combat nul'}
+                  {match.winner_fighter
+                    ? `Victoire de ${match.winner_fighter.first_name} ${match.winner_fighter.last_name}`
+                    : formatMatchResult(match.match_result)}
                 </Badge>
               )}
             </div>
@@ -189,7 +190,7 @@ export function MatchDetailHeader({ match }: MatchDetailHeaderProps) {
               <Typography variant="body-lg" theme="muted">
                 {match.sub_group.group.phase.edition.competition.name} • 
                 Édition {match.sub_group.group.phase.edition.edition_number} • 
-                Phase {match.sub_group.group.phase.name}
+                {match.sub_group.group.phase.name}
               </Typography>
             )}
           </div>

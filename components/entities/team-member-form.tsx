@@ -251,7 +251,7 @@ export function TeamMemberForm({
                           <Mail className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
                           <Input
                             className="pl-9"
-                            placeholder="email@kokowa.tv"
+                            placeholder="prenom.nom@exemple.com"
                             {...field}
                           />
                         </div>

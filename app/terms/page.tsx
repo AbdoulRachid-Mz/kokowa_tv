@@ -1,6 +1,7 @@
 // app/terms/page.tsx
 "use client";
 
+import { SITE } from "@/lib/site";
 import { Card, CardContent } from "@/components/ui/card";
 import { Typography } from "@/components/ui/typography";
 import { Separator } from "@/components/ui/separator";
@@ -62,7 +63,7 @@ export default function TermsOfServicePage() {
     {
       icon: Mail,
       title: "10. Contact",
-      content: "Pour toute question concernant ces conditions d'utilisation, vous pouvez nous contacter à : legal@kokowa.tv"
+      content: `Pour toute question concernant ces conditions d'utilisation, vous pouvez nous contacter à : ${SITE.supportEmail}`
     }
   ];
 

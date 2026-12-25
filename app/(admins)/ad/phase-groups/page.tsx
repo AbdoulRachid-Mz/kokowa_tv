@@ -130,10 +130,6 @@ export default function PhaseGroupsPage() {
     router.push(`/ad/phase-groups/${group.id}/edit`);
   };
 
-  const handleManageMatches = (group: PhaseGroup) => {
-    router.push(`/ad/phase-groups/${group.id}/matches`);
-  };
-
   return (
     <EntityList
       title="Gestion des Groupes"

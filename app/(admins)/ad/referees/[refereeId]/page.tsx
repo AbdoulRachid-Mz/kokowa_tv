@@ -79,7 +79,7 @@ export default function RefereeDetailPage() {
     return (
       <div className="container mx-auto py-6">
         <Typography variant="h2">Arbitre non trouvé</Typography>
-        <Button onClick={() => router.push("/admin/referees")}>
+        <Button onClick={() => router.push("/ad/referees")}>
           Retour à la liste
         </Button>
       </div>

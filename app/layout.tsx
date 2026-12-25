@@ -7,49 +7,25 @@ import { AppSettingsProvider } from "@/contexts/app-settings-context";
 import { ThemeProvider } from "@/providers/theme-provider";
 import { MainLayout } from "@/components/layout/main-layout";
 import QueryProvider from "@/providers/query-provider";
-import localFont from 'next/font/local'
 import { Suspense } from "react";
+import { SITE } from "@/lib/site";
 
 const inter = Inter({ subsets: ["latin"] });
-// const inter = localFont({
-//   src: [
-//     {
-//       path: './fonts/inter/static/Inter_18pt-Regular.woff2',
-//       weight: '400',
-//       style: 'normal',
-//     },
-//     {
-//       path: './fonts/inter/static/Inter_24pt-BoldItalic.woff2',
-//       weight: '700',
-//       style: 'normal',
-//     },
-//     {
-//       path: './fonts/inter/static/Inter_18pt-Italic.woff2', 
-//       weight: '400',
-//       style: 'italic',
-//     },
-//     {
-//       path: './fonts/inter/static/Inter_24pt-Italic.woff2',
-//       weight: '700',
-//       style: 'italic',
-//     },
-//     // thin
-//   ],
-// })
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE.url),
   title: {
-    default: "Lutte Traditionnelle",
-    template: "%s | Lutte Traditionnelle"
+    default: SITE.name,
+    template: `%s | ${SITE.name}`
   },
   icons: {
-    icon: "/logo/primary.jpeg",
+    icon: SITE.logo,
   },
   description: "Kokowa TV — Plateforme officielle de gestion, de couverture en direct et de diffusion de la lutte traditionnelle nigérienne (Sabre National). Back-office administratif, scores temps réel, API mobile et gestion des palmarès.",
   keywords: ["lutte", "traditionnelle", "kokowa", "sabre national", "compétition", "sport", "match", "lutteur", "combat", "niger", "palmares", "temps reel"],
-  authors: [{ name: "Lutte Traditionnelle" }],
-  creator: "Lutte Traditionnelle",
-  publisher: "Lutte Traditionnelle",
+  authors: [{ name: SITE.name }],
+  creator: SITE.name,
+  publisher: SITE.name,
   formatDetection: {
     email: false,
     address: false,
@@ -58,16 +34,15 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "fr_FR",
-    url: "https://lutte-traditionnelle.com",
-    title: "Lutte Traditionnelle",
+    url: SITE.url,
+    title: SITE.name,
     description: "Kokowa TV — Plateforme officielle de gestion, de couverture en direct et de diffusion de la lutte traditionnelle nigérienne (Sabre National).",
-    siteName: "Lutte Traditionnelle",
+    siteName: SITE.name,
   },
   twitter: {
     card: "summary_large_image",
-    title: "Lutte Traditionnelle",
+    title: SITE.name,
     description: "Kokowa TV — Plateforme officielle de gestion, de couverture en direct et de diffusion de la lutte traditionnelle nigérienne (Sabre National).",
-    creator: "@lutte_traditionnelle",
   },
   robots: {
     index: true,
@@ -85,7 +60,6 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  maximumScale: 1,
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "white" },
     { media: "(prefers-color-scheme: dark)", color: "black" },

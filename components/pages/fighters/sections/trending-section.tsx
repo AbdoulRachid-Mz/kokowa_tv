@@ -213,7 +213,7 @@ export function TrendingSection() {
                               Poids
                             </Typography>
                             <Typography variant="body-sm" weight="medium">
-                              {fighter.weight ? `${fighter.weight} kg` : 'N/A'}
+                              {fighter.weight ? `${fighter.weight} kg` : '—'}
                             </Typography>
                           </div>
                           <div>
@@ -221,7 +221,7 @@ export function TrendingSection() {
                               Taille
                             </Typography>
                             <Typography variant="body-sm" weight="medium">
-                              {fighter.height ? `${fighter.height} m` : 'N/A'}
+                              {fighter.height ? `${fighter.height} m` : '—'}
                             </Typography>
                           </div>
                           <div>
@@ -229,7 +229,7 @@ export function TrendingSection() {
                               Début
                             </Typography>
                             <Typography variant="body-sm" weight="medium">
-                              {fighter.debutYear || 'N/A'}
+                              {fighter.debutYear || '—'}
                             </Typography>
                           </div>
                         </div>

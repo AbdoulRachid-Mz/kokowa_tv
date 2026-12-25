@@ -1,9 +1,11 @@
 import HomePage from "@/components/pages/home/home-page";
 import { Metadata } from "next";
+import { getArticles } from "@/actions/articles";
+import { SITE } from "@/lib/site";
 
 export const revalidate = 180;
-const appLogo = "https://kokowa.tv/logo.png";
-const appUrl = process.env.NEXT_PUBLIC_APP_URL;
+const appLogo = SITE.logo;
+const appUrl = SITE.url;
 
 // cache page
 export const metadata: Metadata = {
@@ -52,6 +54,17 @@ export const metadata: Metadata = {
   },
 };
 
-export default function Home() {
-  return <HomePage />;
+export default async function Home() {
+  // Les actualités sont un plus : l'accueil s'affiche même si elles ne répondent pas
+  const articles = await getArticles({
+    status: "published",
+    limit: 3,
+    with_author: false,
+    with_media: false,
+  }).then(
+    (result) => result.data,
+    () => [],
+  );
+
+  return <HomePage articles={articles} />;
 }

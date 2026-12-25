@@ -193,7 +193,7 @@ export default function EditionDetailPage() {
   };
 
   const handleReplace = (edition: CompetitionEdition) => {
-    router.push(`/ad/editions/${edition.id}/replace`);
+    router.push(`/ad/editions/${edition.id}/fighters/replace`);
   };
 
   const handleViewPhase = (phase: Phase) => {
@@ -469,7 +469,7 @@ export default function EditionDetailPage() {
                   variant="outline"
                   className="w-full justify-start"
                   onClick={() =>
-                    router.push(`/ad/editions/${editionId}/matches`)
+                    router.push(`/ad/matches?edition_id=${editionId}`)
                   }
                 >
                   <Swords className="h-4 w-4 mr-2" />
@@ -664,7 +664,7 @@ export default function EditionDetailPage() {
                 <Typography variant="body-sm" theme="muted" className="mb-4">
                   Consultez et gérez tous les matchs de cette édition
                 </Typography>
-                <Button onClick={() => router.push(`/admin/editions/${editionId}/matches`)}>
+                <Button onClick={() => router.push(`/ad/matches?edition_id=${editionId}`)}>
                   <Swords className="h-4 w-4 mr-2" />
                   Voir les Matchs
                 </Button>

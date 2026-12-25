@@ -4,7 +4,7 @@
 import { motion, Variants } from 'framer-motion'
 import { Button } from '@/components/ui/button'
 import { Typography } from '@/components/ui/typography'
-import { ArrowRight, Play, Trophy, Users, Target } from 'lucide-react'
+import { ArrowRight, Trophy, Users } from 'lucide-react'
 import Link from 'next/link'
 import { useScreenSize } from '@/hooks/use-screen'
 
@@ -32,7 +32,7 @@ export function HeroSection() {
   }
 
   return (
-    <section className="relative min-h-[90vh] flex items-center justify-center overflow-hidden">
+    <section className="relative min-h-[70vh] flex items-center justify-center overflow-hidden">
       {/* Background elements */}
       <div className="absolute inset-0">
         <motion.div
@@ -85,7 +85,7 @@ export function HeroSection() {
                   initial={{ width: 0 }}
                   animate={{ width: "100%" }}
                   transition={{ delay: 0.8, duration: 1 }}
-                  className="absolute bottom-2 left-0 h-2 bg-primary/30 -z-10 rounded-full"
+                  className="absolute bottom-0 left-0 h-1 sm:bottom-2 sm:h-2 bg-primary/30 -z-10 rounded-full"
                 />
               </span>
             </Typography>
@@ -103,45 +103,6 @@ export function HeroSection() {
             </Typography>
           </motion.div>
 
-          {/* Stats preview */}
-          <motion.div 
-            variants={itemVariants}
-            className="flex flex-wrap justify-center gap-8 mb-12"
-          >
-            <div className="text-center">
-              <Typography variant="h3" weight="bold" className="text-primary">
-                500+
-              </Typography>
-              <Typography variant="body-sm" theme="muted">
-                Lutteurs
-              </Typography>
-            </div>
-            <div className="text-center">
-              <Typography variant="h3" weight="bold" className="text-primary">
-                50+
-              </Typography>
-              <Typography variant="body-sm" theme="muted">
-                Compétitions
-              </Typography>
-            </div>
-            <div className="text-center">
-              <Typography variant="h3" weight="bold" className="text-primary">
-                15+
-              </Typography>
-              <Typography variant="body-sm" theme="muted">
-                Régions
-              </Typography>
-            </div>
-            <div className="text-center">
-              <Typography variant="h3" weight="bold" className="text-primary">
-                1000+
-              </Typography>
-              <Typography variant="body-sm" theme="muted">
-                Combats
-              </Typography>
-            </div>
-          </motion.div>
-
           {/* CTA Buttons */}
           <motion.div 
             variants={itemVariants}
@@ -154,35 +115,11 @@ export function HeroSection() {
               </Link>
             </Button>
             <Button size="lg" variant="outline" className="gap-2" asChild>
-              <Link href="/auth/register">
+              <Link href="/auth/sign-up">
                 <Users className="h-4 w-4" />
                 Rejoindre la Communauté
               </Link>
             </Button>
-          </motion.div>
-
-          {/* Video preview */}
-          <motion.div 
-            variants={itemVariants}
-            className="mt-16 relative"
-          >
-            <div className="relative rounded-2xl overflow-hidden border shadow-2xl">
-              <div className="absolute inset-0 bg-gradient-to-t from-background/80 to-transparent z-10" />
-              <div className="aspect-video bg-gradient-to-br from-primary/20 to-secondary/20 flex items-center justify-center">
-                <Button 
-                  variant="ghost" 
-                  size="icon" 
-                  className="h-16 w-16 rounded-full bg-white/10 backdrop-blur-sm hover:bg-white/20"
-                >
-                  <Play className="h-8 w-8 text-white" fill="white" />
-                </Button>
-              </div>
-              <div className="absolute bottom-4 left-4 z-20">
-                <Typography variant="body-sm" className="text-white">
-                  Découvrez notre plateforme en 2 minutes
-                </Typography>
-              </div>
-            </div>
           </motion.div>
         </motion.div>
       </div>

@@ -77,7 +77,7 @@ export function EditionsGridSection({ editions, loading, pagination, refetch }: 
         return { label: 'TERMINÉE', color: 'bg-purple-600' }
       }
     }
-    return { label: 'N/A', color: 'bg-gray-600' }
+    return { label: 'À venir', color: 'bg-gray-600' }
   }
 
   // Mémoriser l'affichage des éditions pour éviter les re-rendus
@@ -108,7 +108,7 @@ export function EditionsGridSection({ editions, loading, pagination, refetch }: 
     <section className="py-12">
       <div className="container mx-auto px-4">
         {/* Header */}
-        <div className="flex items-center justify-between mb-8">
+        <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
           <div>
             <Typography variant="h3" weight="bold" className="mb-2">
               Toutes les Éditions
@@ -370,7 +370,7 @@ export function EditionsGridSection({ editions, loading, pagination, refetch }: 
                               </Link>
                             </Button>
                             <Button size="sm" variant="outline" asChild>
-                              <Link href={`/editions/${edition.id}/phases`}>
+                              <Link href={`/editions/${edition.id}?tab=phases`}>
                                 <Play className="h-4 w-4 mr-2" />
                                 Phases
                               </Link>

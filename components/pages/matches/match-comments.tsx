@@ -166,7 +166,7 @@ export function MatchComments({ matchId }: MatchCommentsProps) {
               Connectez-vous pour participer à la discussion et commenter ce match.
             </Typography>
             <Button asChild size="sm" variant="outline" className="gap-2">
-              <Link href={`/auth/login?redirect=/matches/${matchId}`}>
+              <Link href={`/auth/sign-in?redirect=/matches/${matchId}`}>
                 <LogIn className="h-4 w-4" />
                 Se connecter
               </Link>

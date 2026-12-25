@@ -1,31 +1,20 @@
-import { NextPage } from "next";
-import Head from "next/head";
+import type { Metadata } from "next";
 import Link from "next/link";
+import { ShieldX } from "lucide-react";
+import { StatusPage } from "@/components/layout/status-page";
+import { Button } from "@/components/ui/button";
 
-const UnauthorizedPage: NextPage = () => {
+export const metadata: Metadata = { title: "Accès refusé", robots: { index: false } };
+
+export default function UnauthorizedPage() {
   return (
-    <>
-      <Head>
-        <title>Non autorisé</title>
-      </Head>
-      <div className="min-h-screen flex items-center justify-center bg-background">
-        <div className="text-center">
-          <h1 className="text-4xl font-bold text-primary mb-4">
-            401 - Non autorisé
-          </h1>
-          <p className="text-primary-dark mb-6">
-            Vous n'avez pas les permissions pour accéder à cette page.
-          </p>
-          <Link
-            href="/"
-            className="inline-block px-6 py-3 bg-primary text-white rounded hover:bg-primary-dark transition"
-          >
-            Retour à l'accueil
-          </Link>
-        </div>
-      </div>
-    </>
+    <StatusPage
+      icon={ShieldX}
+      code="403"
+      title="Accès refusé"
+      message="Votre compte n'a pas les droits nécessaires pour ouvrir cette page."
+    >
+      <Button asChild><Link href="/">Retour à l&apos;accueil</Link></Button>
+    </StatusPage>
   );
-};
-
-export default UnauthorizedPage;
+}

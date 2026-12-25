@@ -1,39 +1,22 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { motion } from "framer-motion";
 import { Typography } from "@/components/ui/typography";
-import { getMobileTeamMembers } from "@/actions/mobile/teams";
-import { TeamMember } from "@/types";
+import { getPublicTeam } from "@/actions/public-team";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Users, Star, Award, ChevronRight } from "lucide-react";
+import { Users, Star, Award } from "lucide-react";
 import Image from "next/image";
-import Link from "next/link";
-import { Button } from "@/components/ui/button";
 
 export function TeamSection() {
-  const [members, setMembers] = useState<TeamMember[]>([]);
-  const [loading, setLoading] = useState(true);
+  const { data: members = [] } = useQuery({
+    queryKey: ["public-team"],
+    queryFn: () => getPublicTeam(),
+    staleTime: 60 * 60 * 1000,
+  });
 
-  useEffect(() => {
-    const fetchTeam = async () => {
-      try {
-        const result = await getMobileTeamMembers();
-        if (result.success && result.data?.members) {
-          // Safely cast unknown data to TeamMember[] after type check
-          setMembers((result.data.members as unknown as TeamMember[]) || []);
-        }
-      } catch (error) {
-        console.error("Error fetching team for home section:", error);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchTeam();
-  }, []);
-
-  if (loading || members.length === 0) return null;
+  if (members.length === 0) return null;
 
   return (
     <section className="py-24 relative overflow-hidden">
@@ -61,22 +44,10 @@ export function TeamSection() {
               </Typography>
             </motion.div>
           </div>
-          <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            viewport={{ once: true }}
-          >
-            <Button asChild variant="ghost" className="group">
-              <Link href="/team" className="flex items-center gap-2">
-                Voir toute l'équipe
-                <ChevronRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
-              </Link>
-            </Button>
-          </motion.div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-          {members.slice(0, 4).map((member, index) => (
+          {members.map((member, index) => (
             <motion.div
               key={member.id}
               initial={{ opacity: 0, y: 30 }}
@@ -89,8 +60,8 @@ export function TeamSection() {
                   {/* Image Container */}
                   <div className="relative aspect-[4/5] rounded-3xl overflow-hidden shadow-2xl group-hover:shadow-primary/20 transition-all duration-500">
                     <Image
-                      src={member.profile_image || "/icons/avatar/3dboy.png"}
-                      alt={member.first_name || member.last_name}
+                      src={member.profile_image || "/avatar/3dboy.png"}
+                      alt={`${member.first_name ?? ""} ${member.last_name ?? ""}`.trim()}
                       fill
                       className="object-cover transition-transform duration-700 group-hover:scale-110"
                     />
@@ -100,13 +71,15 @@ export function TeamSection() {
                       <div className="flex gap-2 mb-3">
                         {member.is_lead && (
                           <Badge className="bg-yellow-500 hover:bg-yellow-600 text-black border-none">
-                            <Award className="h-3 w-3 mr-1" /> Lead
+                            <Award className="h-3 w-3 mr-1" /> Responsable
                           </Badge>
                         )}
                       </div>
-                      <p className="text-white/80 text-xs line-clamp-3 italic">
-                        "{member.bio || member.quote || "Passionné par l'excellence et le partage."}"
-                      </p>
+                      {(member.bio || member.quote) && (
+                        <p className="text-white/80 text-xs line-clamp-3 italic">
+                          {member.bio || member.quote}
+                        </p>
+                      )}
                     </div>
 
                     {/* Quick Stats on Image */}
@@ -123,7 +96,7 @@ export function TeamSection() {
                   {/* Info */}
                   <div className="text-center md:text-left px-2">
                     <Typography variant="h4" weight="bold" className="group-hover:text-primary transition-colors">
-                      {member.first_name || member.last_name}
+                      {member.first_name} {member.last_name}
                     </Typography>
                     <Typography variant="caption1" theme="muted" className="uppercase tracking-widest font-semibold text-[10px]">
                       {member.role}

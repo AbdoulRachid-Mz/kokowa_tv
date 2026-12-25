@@ -62,7 +62,7 @@ export function EditionsCurrentSection({ editions, loading }: EditionsCurrentSec
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.6 }}
-          className="flex items-center justify-between mb-8"
+          className="flex flex-wrap items-center justify-between gap-4 mb-8"
         >
           <div>
             <div className="flex items-center gap-3 mb-2">
@@ -158,7 +158,7 @@ export function EditionsCurrentSection({ editions, loading }: EditionsCurrentSec
                       <div className="text-center">
                         <Clock className="h-5 w-5 text-muted-foreground mx-auto mb-1" />
                         <Typography variant="body-sm" weight="medium">
-                          {activePhase ? 'Phase ' + activePhase.phase_order : 'N/A'}
+                          {activePhase ? 'Phase ' + activePhase.phase_order : '—'}
                         </Typography>
                         <Typography variant="caption1" theme="muted">
                           Phase actuelle
@@ -194,7 +194,7 @@ export function EditionsCurrentSection({ editions, loading }: EditionsCurrentSec
                         </Link>
                       </Button>
                       <Button size="sm" variant="outline" className="gap-2" asChild>
-                        <Link href={`/editions/${edition.id}/phases`}>
+                        <Link href={`/editions/${edition.id}?tab=phases`}>
                           <Calendar className="h-4 w-4" />
                           Phases
                         </Link>

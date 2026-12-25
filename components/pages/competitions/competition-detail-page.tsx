@@ -167,7 +167,7 @@ export default function CompetitionDetailPage({ competitionId }: CompetitionDeta
             </motion.div>
 
             {/* Header */}
-            <div className="grid lg:grid-cols-2 gap-8 items-start">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
               <motion.div variants={itemVariants}>
                 <div className="flex items-center gap-3 mb-4">
                   <div className={`h-3 w-3 rounded-full ${getStatusColor(competition.status)}`} />
@@ -322,7 +322,7 @@ export default function CompetitionDetailPage({ competitionId }: CompetitionDeta
 
               {/* Editions Tab */}
               <TabsContent value="editions" className="space-y-8">
-                <div className="flex items-center justify-between mb-6">
+                <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
                   <Typography variant="h3" weight="bold">
                     Toutes les éditions
                   </Typography>
@@ -428,8 +428,8 @@ export default function CompetitionDetailPage({ competitionId }: CompetitionDeta
                                   </div>
                                 </div>
                                 
-                                <div className="flex items-center justify-between">
-                                  <div className="flex items-center gap-4">
+                                <div className="flex flex-wrap items-center justify-between gap-2">
+                                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
                                     <div className="flex items-center gap-2">
                                       <Users className="h-4 w-4" />
                                       <Typography variant="body-sm">
@@ -621,7 +621,7 @@ export default function CompetitionDetailPage({ competitionId }: CompetitionDeta
 
               {/* Info Tab */}
               <TabsContent value="info">
-                <div className="grid lg:grid-cols-2 gap-8">
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
                   <div className="space-y-6">
                     <Typography variant="h4" weight="bold" className="mb-4">
                       Informations générales

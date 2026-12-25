@@ -54,7 +54,7 @@ Toutes les routes API s'appuient sur le gestionnaire unifié `@/lib/server/api-h
 ### Fonctionnalités Clés du Middleware
 
 1. **Sécurité CORS Dynamique** :
-   - Autorise uniquement les origines légitimes configurées dans `CORS_ALLOWED_ORIGINS` (ex: `https://kokowatv.com`, `http://localhost:3000`).
+   - Autorise uniquement les origines légitimes configurées dans `CORS_ALLOWED_ORIGINS` (ex: `https://kokowa-tv-nextjs-app.vercel.app`, `http://localhost:3000`).
    - Gère les requêtes préliminaires `OPTIONS` avec les en-têtes `Access-Control-Allow-Methods`, `Access-Control-Allow-Headers`, et `Access-Control-Max-Age: 86400`.
 
 2. **Attestation d'Intégrité Firebase App Check** :

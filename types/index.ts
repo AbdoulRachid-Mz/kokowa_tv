@@ -715,7 +715,13 @@ export interface SubGroupFilters extends BaseFilters {
   with_edition_regions?: boolean;
 }
 
+/** Regroupement des statuts utilisé par les onglets de la page des combats */
+export type MatchStatusGroup = 'all' | 'live' | 'upcoming' | 'completed';
+export type MatchStatusCounts = Record<MatchStatusGroup, number>;
+
 export interface MatchFilters extends BaseFilters {
+  /** Ajoute les totaux par groupe à la réponse et trie : en direct, à venir, puis résultats récents */
+  status_group?: MatchStatusGroup;
   sub_group_id?: number;
   edition_id?: number;
   phase_id?: number;

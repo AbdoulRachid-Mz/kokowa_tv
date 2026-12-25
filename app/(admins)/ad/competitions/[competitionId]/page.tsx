@@ -324,7 +324,7 @@ export default function CompetitionDetailPage() {
              <Button 
               variant="outline" 
               className="w-full justify-start"
-              onClick={() => router.push(`/ad/competitions/${competitionId}/phases`)}
+              onClick={() => router.push("/ad/phases")}
             >
               <Trophy className="h-4 w-4 mr-2" />
               Gérer les Phases

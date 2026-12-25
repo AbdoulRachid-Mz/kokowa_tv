@@ -8,20 +8,23 @@ import { MatchFilters as MatchFiltersComponent } from "./match-filters";
 import { Button } from "@/components/ui/button";
 import { Calendar, Trophy, Users, Clock } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
-// import { MatchCard } from './match-card';
 import { StatsCard } from "@/components/dashboard/stats-card";
 import { EntityList } from "@/components/shared/entity-list";
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { MatchCard } from "@/components/entities/entity-cards";
 
 export default function MatchesPage() {
   const { deleteHandler } = useEntityDelete();
   const router = useRouter();
+  // Lien « Voir les combats » d'une édition ou d'une phase
+  const searchParams = useSearchParams();
   const entities = useEntities<Match, MatchFilters>({
     entityType: "matches",
     initialFilters: {
       status: undefined,
+      edition_id: Number(searchParams.get("edition_id")) || undefined,
+      phase_id: Number(searchParams.get("phase_id")) || undefined,
     },
     initialLimit: 20,
     initialSortBy: "match_date",
@@ -110,7 +113,13 @@ export default function MatchesPage() {
       {/* Composant de liste principal */}
       <EntityList
         title="Combats"
-        description="Gérez tous les combats de lutte traditionnelle"
+        description={
+          filters.edition_id
+            ? "Combats de l'édition choisie"
+            : filters.phase_id
+              ? "Combats de la phase choisie"
+              : "Gérez tous les combats de lutte traditionnelle"
+        }
         entityType="matches"
         data={entities.data}
         total={entities.total}

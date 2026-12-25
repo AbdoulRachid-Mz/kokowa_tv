@@ -6,6 +6,15 @@ import { Metadata } from 'next';
 import ArticlePage from '@/components/pages/articles/article-page';
 import { incrementArticleViewCount } from '@/actions/articles';
 
+/** Next transmet l'adresse encodée : un slug avec espaces ou accents doit être décodé. */
+function decodeSlug(slug: string): string {
+  try {
+    return decodeURIComponent(slug);
+  } catch {
+    return slug;
+  }
+}
+
 interface Props {
   params: Promise<{ slug: string }>
 }
@@ -14,7 +23,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   
   try {
-    const article = await getArticleBySlug(slug, { with_relations: true });
+    const article = await getArticleBySlug(decodeSlug(slug), { with_relations: true });
+    // Un brouillon ne se lit pas sur le site public
+    if (article.status !== "published") throw new Error("Article non publié");
     
     return {
       title: article.meta_title || article.title,
@@ -63,7 +74,9 @@ export default async function ArticleDetailPage({ params }: Props) {
   const { slug } = await params;
   
   try {
-    const article = await getArticleBySlug(slug, { with_relations: true });
+    const article = await getArticleBySlug(decodeSlug(slug), { with_relations: true });
+    // Un brouillon ne se lit pas sur le site public
+    if (article.status !== "published") throw new Error("Article non publié");
     
     // Incrémenter le compteur de vues
     await incrementArticleViewCount(article.id);

@@ -52,7 +52,7 @@ export default function EditProfilePage() {
               Vous devez être connecté pour modifier votre profil
             </Typography>
             <Button asChild>
-              <Link href="/auth/signin">
+              <Link href="/auth/sign-in?redirect=/profile/edit">
                 Se connecter
               </Link>
             </Button>

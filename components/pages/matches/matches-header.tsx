@@ -4,7 +4,7 @@
 import { motion } from 'framer-motion'
 import { Typography } from '@/components/ui/typography'
 import { Button } from '@/components/ui/button'
-import { Target, Calendar, TrendingUp, ArrowRight } from 'lucide-react'
+import { Target } from 'lucide-react'
 import Link from 'next/link'
 
 export function MatchesHeader() {
@@ -47,22 +47,9 @@ export function MatchesHeader() {
             {/* Actions */}
             <div className="flex flex-wrap gap-4">
               <Button size="lg" className="gap-2" asChild>
-                <Link href="/matches/live">
+                <Link href="/matches?tab=live">
                   <Target className="h-4 w-4" />
                   Combats en Direct
-                </Link>
-              </Button>
-              <Button size="lg" variant="outline" className="gap-2" asChild>
-                <Link href="/calendar">
-                  <Calendar className="h-4 w-4" />
-                  Calendrier Complet
-                </Link>
-              </Button>
-              <Button size="lg" variant="ghost" className="gap-2" asChild>
-                <Link href="/stats">
-                  <TrendingUp className="h-4 w-4" />
-                  Statistiques
-                  <ArrowRight className="h-4 w-4" />
                 </Link>
               </Button>
             </div>

@@ -25,9 +25,9 @@ export function PresentationSidebar({ className }: SidebarProps) {
           <div className="flex items-center gap-3 mb-2">
             <span className="text-2xl">🏆</span>
             <div>
-              <h1 className="text-lg font-bold text-foreground group-hover:text-primary transition-colors">
+              <p className="text-lg font-bold text-foreground group-hover:text-primary transition-colors">
                 Kokowa TV
-              </h1>
+              </p>
               <p className="text-xs text-muted-foreground leading-tight">
                 Dossier de Présentation
               </p>

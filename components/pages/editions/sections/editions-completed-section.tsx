@@ -73,7 +73,7 @@ export function EditionsCompletedSection({
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.6 }}
-          className="flex items-center justify-between mb-8"
+          className="flex flex-wrap items-center justify-between gap-4 mb-8"
         >
           <div>
             <div className="flex items-center gap-3 mb-2">
@@ -290,7 +290,7 @@ export function EditionsCompletedSection({
                                 "fr-FR",
                                 { month: "short" }
                               )
-                            : "N/A"}
+                            : "—"}
                         </Typography>
                         <Typography variant="caption1" theme="muted">
                           Mois
@@ -333,7 +333,7 @@ export function EditionsCompletedSection({
                         className="gap-2"
                         asChild
                       >
-                        <Link href={`/editions/${edition.id}/results`}>
+                        <Link href={`/editions/${edition.id}?tab=results`}>
                           <Trophy className="h-4 w-4" />
                           Résultats
                         </Link>

@@ -281,7 +281,7 @@ const TextLoupe = ({
 export function Typography({
   variant = "body-base",
   children,
-  component = "div",
+  component,
   theme = "black",
   weight = "regular",
   className,
@@ -311,42 +311,9 @@ export function Typography({
   const [copied, setCopied] = useState(false);
   const triggerConfetti = useConfetti(confettiIntensity);
 
-  const getDefaultComponent = () => {
-    if (component) return component;
-
-    switch (variant) {
-      case "display":
-      case "h1":
-        return "h1";
-      case "h2":
-        return "h2";
-      case "h3":
-        return "h3";
-      case "h4":
-        return "h4";
-      case "h5":
-        return "h5";
-      case "h6":
-        return "h6";
-      case "label":
-        return "label";
-      case "small":
-      case "caption1":
-      case "caption2":
-      case "caption3":
-      case "caption4":
-        return "small";
-      case "lead":
-      case "body-lg":
-      case "body-base":
-      case "body-sm":
-      case "muted":
-      default:
-        return "p";
-    }
-  };
-
-  const Component = getDefaultComponent();
+  // Titres de page et de section : vraies balises, lues par Google et les lecteurs d'écran.
+  // Les autres styles servent aussi à des chiffres ou des étiquettes : ils restent neutres.
+  const Component = component ?? (variant === "h1" || variant === "h2" ? variant : "div");
 
   let variantStyles = "";
   let colorStyles = "";
@@ -358,22 +325,22 @@ export function Typography({
   switch (variant) {
     case "display":
       variantStyles =
-        "text-5xl sm:text-6xl md:text-7xl leading-none tracking-tight";
+        "text-3xl sm:text-5xl md:text-7xl leading-none tracking-tight";
       break;
     case "h1":
       variantStyles =
-        "text-4xl sm:text-5xl md:text-6xl leading-tight tracking-tight";
+        "text-2xl sm:text-4xl md:text-5xl lg:text-6xl leading-tight tracking-tight";
       break;
     case "h2":
       variantStyles =
-        "text-3xl sm:text-4xl md:text-5xl leading-tight tracking-tight";
+        "text-2xl sm:text-3xl md:text-5xl leading-tight tracking-tight";
       break;
     case "h3":
       variantStyles =
-        "text-2xl sm:text-3xl md:text-4xl leading-tight tracking-tight";
+        "text-xl sm:text-2xl md:text-4xl leading-tight tracking-tight";
       break;
     case "h4":
-      variantStyles = "text-xl sm:text-2xl md:text-3xl leading-tight";
+      variantStyles = "text-lg sm:text-xl md:text-3xl leading-tight";
       break;
     case "h5":
       variantStyles = "text-lg sm:text-xl md:text-2xl leading-tight";

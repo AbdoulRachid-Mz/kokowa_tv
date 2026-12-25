@@ -1,7 +1,9 @@
 // app/api/matches/route.ts - VERSION CORRIGÉE
 import { NextRequest, NextResponse } from 'next/server';
 import { getMatches, createMatch } from '@/actions/matches'; // Note: correction du nom d'import
-import { MatchFilters } from '@/types';
+import { MatchFilters, MatchStatusGroup } from '@/types';
+
+const STATUS_GROUPS: readonly string[] = ['all', 'live', 'upcoming', 'completed'] satisfies MatchStatusGroup[];
 
 export async function GET(request: NextRequest) {
   try {
@@ -13,7 +15,10 @@ export async function GET(request: NextRequest) {
     const groupParam = searchParams.get('group_id') || searchParams.get('group');
     const competitionParam = searchParams.get('competition_id') || searchParams.get('competition');
 
+    const statusGroup = searchParams.get('status_group');
+
     const filters: MatchFilters = {
+      status_group: statusGroup && STATUS_GROUPS.includes(statusGroup) ? (statusGroup as MatchStatusGroup) : undefined,
       sub_group_id: subGroupParam ? Number(subGroupParam) : undefined,
       edition_id: editionParam ? Number(editionParam) : undefined,
       phase_id: phaseParam ? Number(phaseParam) : undefined,

@@ -8,7 +8,10 @@ import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { MessageSquare, Heart, MoreVertical, Send } from 'lucide-react'
+import Link from 'next/link'
+import { usePathname } from 'next/navigation'
 import { useAuthContext } from '@/contexts/auth-context'
+import { signInUrl } from '@/lib/safe-redirect'
 import { createMessage, getMessages } from '@/actions/messages'
 import { Message } from '@/types'
 import { format } from 'date-fns'
@@ -22,6 +25,7 @@ interface ArticleCommentsProps {
 
 export function ArticleComments({ articleId }: ArticleCommentsProps) {
   const { user } = useAuthContext()
+  const pathname = usePathname()
   const [comments, setComments] = useState<Message[]>([])
   const [newComment, setNewComment] = useState('')
   const [loading, setLoading] = useState(true)
@@ -250,7 +254,7 @@ export function ArticleComments({ articleId }: ArticleCommentsProps) {
       className="mt-16"
     >
       {/* Header */}
-      <div className="flex items-center justify-between mb-8">
+      <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
         <Typography variant="h3" weight="bold">
           Commentaires
         </Typography>
@@ -311,10 +315,10 @@ export function ArticleComments({ articleId }: ArticleCommentsProps) {
           </Typography>
           <div className="flex gap-4 justify-center">
             <Button asChild>
-              <a href="/auth/login">Se connecter</a>
+              <Link href={signInUrl(pathname)}>Se connecter</Link>
             </Button>
             <Button variant="outline" asChild>
-              <a href="/auth/register">Créer un compte</a>
+              <Link href="/auth/sign-up">Créer un compte</Link>
             </Button>
           </div>
         </motion.div>

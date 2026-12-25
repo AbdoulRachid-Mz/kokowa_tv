@@ -129,7 +129,7 @@ export function ArticleSidebar({ article, popularArticles }: ArticleSidebarProps
                 transition={{ delay: 0.1 * index }}
               >
                 <Link 
-                  href={`/articles/${popularArticle.slug}`}
+                  href={`/articles/${encodeURIComponent(popularArticle.slug)}`}
                   className="group block"
                 >
                   <div className="flex items-start gap-3 p-3 rounded-lg hover:bg-accent transition-colors">

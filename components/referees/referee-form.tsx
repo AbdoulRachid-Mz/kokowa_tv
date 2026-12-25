@@ -90,7 +90,7 @@ export function RefereeForm({ referee, isEditing = false }: RefereeFormProps) {
       });
 
       if (response.ok) {
-        router.push('/admin/referees');
+        router.push('/ad/referees');
         router.refresh();
       } else {
         const error = await response.json();

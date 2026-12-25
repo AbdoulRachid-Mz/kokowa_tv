@@ -1,78 +1,23 @@
 "use client";
 
-import * as React from "react";
 import { Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
 import { Button } from "@/components/ui/button";
-import { Typography } from "../ui/typography";
 
 export function ThemeToggle() {
-  const { theme, setTheme } = useTheme();
-  const [mounted, setMounted] = React.useState(false);
-
-  // On attend que le composant soit monté pour éviter les erreurs d'hydratation
-  React.useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  if (!mounted) return null;
-
-  // Fonction qui bascule le thème
-  const toggleTheme = () => {
-    setTheme(theme === "dark" ? "light" : "dark");
-  };
+  const { resolvedTheme, setTheme } = useTheme();
 
   return (
-    <Button variant="outline" size="icon" onClick={toggleTheme}>
-      <Typography hasTooltip tooltipContent="changer de theme">
-        <div className="relative">
-          {theme === "light" ? (
-            <Sun className="h-[1.2rem] w-[1.2rem] rotate-0 scale-100 transition-all" />
-          ) : (
-            <Moon className="h-[1.2rem] w-[1.2rem] rotate-0 scale-100 transition-all" />
-          )}
-        </div>
-        <span className="sr-only">Changer de thème</span>
-      </Typography>
+    <Button
+      variant="ghost"
+      size="icon"
+      aria-label="Changer de thème"
+      title="Changer de thème"
+      onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
+    >
+      {/* L'icône suit le thème par CSS : rien à attendre du JavaScript */}
+      <Sun className="size-4 dark:hidden" />
+      <Moon className="hidden size-4 dark:block" />
     </Button>
   );
 }
-
-// import * as React from "react"
-// import { Moon, Sun } from "lucide-react"
-// import { useTheme } from "next-themes"
-
-// import { Button } from "@/components/ui/button"
-// import {
-//   DropdownMenu,
-//   DropdownMenuContent,
-//   DropdownMenuItem,
-//   DropdownMenuTrigger,
-// } from "@/components/ui/dropdown-menu"
-
-// export function ModeToggle() {
-//   const { setTheme } = useTheme()
-
-//   return (
-//     <DropdownMenu>
-//       <DropdownMenuTrigger asChild>
-//         <Button variant="outline" size="icon">
-//           <Sun className="h-[1.2rem] w-[1.2rem] rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
-//           <Moon className="absolute h-[1.2rem] w-[1.2rem] rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
-//           <span className="sr-only">Toggle theme</span>
-//         </Button>
-//       </DropdownMenuTrigger>
-//       <DropdownMenuContent align="end">
-//         <DropdownMenuItem onClick={() => setTheme("light")}>
-//           Light
-//         </DropdownMenuItem>
-//         <DropdownMenuItem onClick={() => setTheme("dark")}>
-//           Dark
-//         </DropdownMenuItem>
-//         <DropdownMenuItem onClick={() => setTheme("system")}>
-//           System
-//         </DropdownMenuItem>
-//       </DropdownMenuContent>
-//     </DropdownMenu>
-//   )
-// }

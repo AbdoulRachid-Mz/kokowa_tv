@@ -109,7 +109,7 @@ export function EditionsUpcomingSection({editions, loading}: EditionsSectionProp
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.6 }}
-          className="flex items-center justify-between mb-8"
+          className="flex flex-wrap items-center justify-between gap-4 mb-8"
         >
           <div>
             <div className="flex items-center gap-3 mb-2">
@@ -209,7 +209,7 @@ export function EditionsUpcomingSection({editions, loading}: EditionsSectionProp
                         <Typography variant="body-sm" weight="medium">
                           {edition.start_date ? 
                             new Date(edition.start_date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }) : 
-                            'N/A'}
+                            '—'}
                         </Typography>
                         <Typography variant="caption1" theme="muted">
                           Début
@@ -289,7 +289,7 @@ export function EditionsUpcomingSection({editions, loading}: EditionsSectionProp
             </Typography>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Button size="lg" className="gap-2" asChild>
-                <Link href="/auth/register">
+                <Link href="/auth/sign-up">
                   <Bell className="h-4 w-4" />
                   S'inscrire aux alertes
                 </Link>

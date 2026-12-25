@@ -4,7 +4,7 @@
 import { motion } from 'framer-motion'
 import { Typography } from '@/components/ui/typography'
 import { Button } from '@/components/ui/button'
-import { ArrowRight, Shield, Users, Target, Check } from 'lucide-react'
+import { ArrowRight, Shield, Target, Check } from 'lucide-react'
 import Link from 'next/link'
 
 export function CtaSection() {
@@ -94,45 +94,19 @@ export function CtaSection() {
             </div>
 
             {/* CTA Buttons */}
-            <div className="flex flex-col sm:flex-row gap-4 justify-center items-center mb-16">
+            <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
               <Button size="lg" className="gap-2 group" asChild>
-                <Link href="/auth/register">
-                  Commencer Gratuitement
+                <Link href="/auth/sign-up">
+                  Créer un compte
                   <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
                 </Link>
               </Button>
               <Button size="lg" variant="outline" className="gap-2" asChild>
-                <Link href="/contact">
-                  <Users className="h-4 w-4" />
-                  Demander une Démo
+                <Link href="/matches">
+                  <Target className="h-4 w-4" />
+                  Voir les combats
                 </Link>
               </Button>
-            </div>
-
-            {/* Stats */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-              {[
-                { label: "Organisations", value: "150+" },
-                { label: "Compétitions", value: "500+" },
-                { label: "Satisfaction", value: "98%" },
-                { label: "Support", value: "24/7" }
-              ].map((stat, index) => (
-                <motion.div
-                  key={stat.label}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: 0.3 + index * 0.1, duration: 0.5 }}
-                  className="text-center"
-                >
-                  <Typography variant="h3" weight="bold" className="text-primary">
-                    {stat.value}
-                  </Typography>
-                  <Typography variant="body-sm" theme="muted">
-                    {stat.label}
-                  </Typography>
-                </motion.div>
-              ))}
             </div>
           </motion.div>
         </div>

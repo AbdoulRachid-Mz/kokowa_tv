@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { redirectAfterSignIn } from "@/lib/safe-redirect";
 import { useAuthContext } from "@/contexts/auth-context";
 import { toast } from "sonner";
 import {
@@ -68,7 +69,7 @@ export default function SignUpPage() {
       }
 
       toast.success("Compte créé avec succès !");
-      router.push("/");
+      router.replace(redirectAfterSignIn());
     } catch (err: any) {
       const msg = err?.message || "Erreur lors de la création du compte";
       setError(msg);
@@ -92,7 +93,7 @@ export default function SignUpPage() {
       }
 
       toast.success("Connexion Google réussie !");
-      router.push("/");
+      router.replace(redirectAfterSignIn());
     } catch (err: any) {
       const msg = err?.message || "Erreur lors de la connexion Google";
       setError(msg);

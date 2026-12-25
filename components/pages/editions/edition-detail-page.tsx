@@ -1,6 +1,8 @@
 // components/editions/edition-detail-page.tsx
 'use client'
 
+import { useState } from 'react'
+import { useSearchParams } from 'next/navigation'
 import { motion, Variants } from 'framer-motion'
 import { Typography } from '@/components/ui/typography'
 import { Button } from '@/components/ui/button'
@@ -23,13 +25,17 @@ import Link from 'next/link'
 import { Badge } from '@/components/ui/badge'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { CompetitionEdition } from '@/types'
-import { InteractionButton } from '@/components/shared/interactions-button'
+import { EntityActions } from '@/components/shared/entity-actions'
 
 interface EditionDetailPageProps {
   edition: CompetitionEdition
 }
 
+const TABS = ['overview', 'participants', 'phases', 'results', 'stats']
+
 export default function EditionDetailPage({ edition }: EditionDetailPageProps) {
+  const requestedTab = useSearchParams().get('tab') ?? ''
+  const [showAllFighters, setShowAllFighters] = useState(false)
   const participantCount = (edition.fighters?.length || 0) + (edition.regions?.length || 0)
   const completedPhases = edition.phases?.filter(p => p.is_completed).length || 0
   const totalPhases = edition.phases?.length || 0
@@ -49,7 +55,7 @@ export default function EditionDetailPage({ edition }: EditionDetailPageProps) {
         return { label: 'TERMINÉE', color: 'bg-purple-600', icon: Trophy }
       }
     }
-    return { label: 'N/A', color: 'bg-gray-600', icon: Clock }
+    return { label: 'À venir', color: 'bg-gray-600', icon: Clock }
   }
 
   const status = getStatus()
@@ -111,27 +117,7 @@ export default function EditionDetailPage({ edition }: EditionDetailPageProps) {
                 </Typography>
               </div>
 
-              <div className="flex items-center gap-3">
-                <InteractionButton
-                  type="like"
-                  entityType="edition"
-                  entityId={edition.id}
-                  iconOnly
-                  size="lg"
-                />
-                <InteractionButton
-                  type="bookmark"
-                  entityType="edition"
-                  entityId={edition.id}
-                  iconOnly
-                  size="lg"
-                  variant="outline"
-                />
-                <Button size="lg" variant="outline" className="gap-2">
-                  <Share2 className="h-4 w-4" />
-                  Partager
-                </Button>
-              </div>
+              <EntityActions entityType="edition" entityId={edition.id} />
             </div>
 
             {/* Stats */}
@@ -202,7 +188,7 @@ export default function EditionDetailPage({ edition }: EditionDetailPageProps) {
 
       {/* Main content */}
       <div className="container mx-auto px-4 py-12">
-        <Tabs defaultValue="overview" className="w-full">
+        <Tabs defaultValue={TABS.includes(requestedTab) ? requestedTab : 'overview'} className="w-full">
           <TabsList className="grid grid-cols-2 lg:grid-cols-5 mb-8">
             <TabsTrigger value="overview" className="gap-2">
               <Eye className="h-4 w-4" />
@@ -410,7 +396,7 @@ export default function EditionDetailPage({ edition }: EditionDetailPageProps) {
                   Lutteurs ({edition.fighters?.length || 0})
                 </Typography>
                 <div className="space-y-3">
-                  {edition.fighters?.slice(0, 8).map((fighter: any) => (
+                  {edition.fighters?.slice(0, showAllFighters ? undefined : 8).map((fighter: any) => (
                     <div
                       key={fighter.id}
                       className="flex items-center gap-3 p-3 rounded-lg hover:bg-muted/50 transition-colors"
@@ -442,11 +428,9 @@ export default function EditionDetailPage({ edition }: EditionDetailPageProps) {
                     </div>
                   ))}
                 </div>
-                {edition.fighters && edition.fighters.length > 8 && (
-                  <Button variant="outline" className="w-full mt-4" asChild>
-                    <Link href={`/editions/${edition.id}/fighters`}>
-                      Voir tous les lutteurs
-                    </Link>
+                {!showAllFighters && edition.fighters && edition.fighters.length > 8 && (
+                  <Button variant="outline" className="w-full mt-4" onClick={() => setShowAllFighters(true)}>
+                    Voir tous les lutteurs
                   </Button>
                 )}
               </motion.div>
