@@ -1,6 +1,6 @@
 // lib/actions/app-settings.ts
 'use server';
-import { requireAdmin } from "@/lib/server/action-guard";
+import { requireAdmin, requireStaff } from "@/lib/server/action-guard";
 
 import { query, queryOne } from '@/lib/db/neon-client';
 import { appSettingSchema, appSettingUpdateSchema } from '@/validation/schemas';
@@ -8,11 +8,14 @@ import { revalidatePath } from 'next/cache';
 import { AppSetting, AppSettingFilters, PaginatedResponse, AppSettings } from '@/types';
 
 // Cache mémoire serveur pour éliminer la latence sur les lectures répétitives
-let cachedSettings: AppSettings | null = null;
+let cachedSettings: Partial<AppSettings> | null = null;
 let cacheTimestamp = 0;
 const CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes
 
-export async function invalidateAppSettingsCache() {
+// Réglages non publics en base, mais nécessaires à l'affichage du site
+const SITE_SETTING_KEYS = ['match_duration', 'max_breaks_per_match'];
+
+async function invalidateAppSettingsCache() {
   cachedSettings = null;
   cacheTimestamp = 0;
 }
@@ -20,6 +23,7 @@ export async function invalidateAppSettingsCache() {
 export async function getAppSettings(
   filters: AppSettingFilters = {}
 ): Promise<PaginatedResponse<AppSetting>> {
+  await requireStaff(); // contient aussi les réglages non publics
   try {
     const {
       category,
@@ -104,7 +108,8 @@ export async function getAppSettings(
   }
 }
 
-export async function getAppSettingByKey(key: string) {
+// Interne : non exportée, sinon n'importe quel réglage serait lisible du navigateur
+async function getAppSettingByKey(key: string) {
   try {
     const sql = 'SELECT * FROM app_settings WHERE setting_key = $1';
     const result = await queryOne<AppSetting>(sql, [key]);
@@ -125,6 +130,7 @@ export async function getAppSettingByKey(key: string) {
 }
 
 export async function getAppSettingsByCategory(category: string) {
+  await requireStaff();
   try {
     const sql = 'SELECT * FROM app_settings WHERE category = $1 ORDER BY setting_key';
     const result = await query<AppSetting>(sql, [category]);
@@ -157,14 +163,16 @@ export async function getPublicAppSettings() {
 }
 
 
-export async function getAllAppSettings(): Promise<AppSettings> {
+/** Réglages du site, lus par tous les visiteurs : uniquement ceux marqués publics. */
+export async function getAllAppSettings(): Promise<Partial<AppSettings>> {
   // Vérifier le cache mémoire serveur
   if (cachedSettings && Date.now() - cacheTimestamp < CACHE_TTL_MS) {
     return cachedSettings;
   }
   try {
-    const sql = 'SELECT * FROM app_settings ORDER BY category, setting_key';
-    const result = await query<AppSetting>(sql);
+    const sql = `SELECT setting_key, setting_value, setting_type FROM app_settings
+      WHERE is_public = true OR setting_key = ANY($1) ORDER BY category, setting_key`;
+    const result = await query<AppSetting>(sql, [SITE_SETTING_KEYS]);
 
     // Build a complete AppSettings object with safe fallbacks
     const settings: Partial<AppSettings> = {};
@@ -195,17 +203,12 @@ export async function getAllAppSettings(): Promise<AppSettings> {
       }
     });
 
-    // ✅ S'assurer que toutes les clés de AppSettings existent avec des valeurs par défaut
-    const defaultSettings: AppSettings = {
-      sub_group_default_period: 'matin',
+    // Valeurs par défaut des réglages publics
+    const defaultSettings: Partial<AppSettings> = {
       latest_app_version: '1.0.0',
-      points_per_draw: 1,
-      points_per_win: 3,
       is_under_maintenance: false,
       is_update_required: false,
-      test_mode: false,
       test_message: 'Mode test active.',
-      send_match_push: true,
       app_update_url: '',
     };
  
@@ -218,15 +221,10 @@ export async function getAllAppSettings(): Promise<AppSettings> {
     console.error('Error in getAllAppSettings:', error);
     // ✅ Retourner des valeurs par défaut en cas d'erreur grave
     return {
-      sub_group_default_period: 'matin',
       latest_app_version: '1.0.0',
-      points_per_draw: 1,
-      points_per_win: 3,
       is_under_maintenance: false,
       is_update_required: false,
-      test_mode: false,
       test_message: 'Mode test active.',
-      send_match_push: true,
       app_update_url: '',
     };
   }

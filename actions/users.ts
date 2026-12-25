@@ -340,6 +340,7 @@ export async function getUserIdFromAuthId(authId?: string | null): Promise<numbe
 }
 
 export async function createUser(userData: CreateUserData) {
+  await assertAdmin();
   try {
     // Validate user data with Zod schema
     const validatedData = userSchema.parse(userData);
@@ -358,10 +359,7 @@ export async function createUser(userData: CreateUserData) {
       validatedData.username,
       validatedData.email,
       validatedData.password_hash,
-      // Seul un admin peut attribuer un rôle élevé
-      (validatedData.role && validatedData.role !== 'user' && !(await hasRole('admin')))
-        ? 'user'
-        : (validatedData.role || 'user'),
+      validatedData.role || 'user',
       validatedData.first_name || null,
       validatedData.last_name || null,
       validatedData.profile_picture || null,
@@ -387,6 +385,7 @@ export async function createUser(userData: CreateUserData) {
 }
 
 export async function updateUser(id: number, userData: UpdateUserData) {
+  await assertAdmin();
   try {
     const existing = await getUserById(id);
     if (!existing) {
@@ -414,10 +413,7 @@ export async function updateUser(id: number, userData: UpdateUserData) {
     await query(sql, [
       userData.username || existing.username,
       userData.email || existing.email,
-      // Seul un admin peut modifier le rôle d'un utilisateur
-      (userData.role && userData.role !== existing.role && !(await hasRole('admin')))
-        ? existing.role
-        : (userData.role || existing.role),
+      userData.role || existing.role,
       userData.first_name ?? existing.first_name ?? null,
       (userData.last_name ?? existing.last_name) ?? null,
       (userData.profile_picture || existing.profile_picture) ?? null,

@@ -1,6 +1,7 @@
 // app/api/app-settings/route.ts
 import { NextRequest, NextResponse } from 'next/server';
 import { getAppSettings, createAppSetting, getAllAppSettings, getPublicAppSettings } from '@/actions/app-settings';
+import { errorStatus } from '@/lib/server/access';
 
 export async function GET(request: NextRequest) {
   try {
@@ -33,7 +34,7 @@ export async function GET(request: NextRequest) {
     console.error('API Error GET /api/app-settings:', error);
     return NextResponse.json(
       { error: error.message || 'Erreur lors de la récupération des paramètres' },
-      { status: 500 }
+      { status: errorStatus(error) }
     );
   }
 }

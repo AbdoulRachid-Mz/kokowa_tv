@@ -3,18 +3,12 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
 interface DecodedTokenPayload {
-  uid?: string;
-  user_id?: string;
-  sub?: string;
-  email?: string;
-  role?: string;
   exp?: number;
-  iss?: string;
-  [key: string]: any;
 }
 
 /**
- * Décode de manière sécurisée et légère le payload d'un JWT (ID Token ou Session Cookie Firebase)
+ * Lit le contenu d'un JWT SANS vérifier sa signature : ne jamais s'en servir pour
+ * identifier quelqu'un ou accorder un droit (seulement pour éviter la page de connexion).
  * Compatible avec l'environnement Edge de Next.js (aucune dépendance Node.js native).
  */
 function decodeJwtPayload(token: string): DecodedTokenPayload | null {
@@ -91,10 +85,6 @@ export async function proxy(request: NextRequest) {
     }
   }
 
-  const uid = tokenPayload?.uid || tokenPayload?.user_id || tokenPayload?.sub || null;
-  const email = tokenPayload?.email || null;
-  const role = tokenPayload?.role || "user";
-
   // 4. Protection des routes d'administration :
   // La vérification des droits administrateur est gérée par le layout client (AdminLayout avec useAuthContext)
   // et les guards API (admin-guard.ts). Le proxy ne bloque plus les requêtes de navigation vers /ad ou /dashboard,
@@ -113,22 +103,12 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(new URL(safeTarget, request.url));
   }
 
-  // 6. Injection des métadonnées de requête dans les headers pour les Server Components & Layouts
+  // 6. Aucune identité n'est transmise par en-tête : le jeton n'est pas vérifié ici.
+  // Les en-têtes x-user-* fournis par le client sont retirés par précaution.
   const requestHeaders = new Headers(request.headers);
-  // Ne jamais relayer des en-têtes d'identité fournis par le client
   for (const name of ["x-user-uid", "x-user-role", "x-user-email"]) requestHeaders.delete(name);
-  requestHeaders.set("x-pathname", pathname);
-  if (isValidSession && uid) {
-    requestHeaders.set("x-user-uid", uid);
-    requestHeaders.set("x-user-role", role);
-    if (email) requestHeaders.set("x-user-email", email);
-  }
 
-  return NextResponse.next({
-    request: {
-      headers: requestHeaders,
-    },
-  });
+  return NextResponse.next({ request: { headers: requestHeaders } });
 }
 
 // Configuration Next.js du matcher : exclure les fichiers statiques, assets et images

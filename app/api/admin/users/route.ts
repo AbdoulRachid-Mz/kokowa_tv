@@ -7,10 +7,10 @@ async function adminHandler(request: NextRequest, user: any) {
   try {
     const users = await query(`
       SELECT 
-        u.*,
-        r.name as region_name
+        u.id, u.username, u.email, u.role, u.first_name, u.last_name,
+        u.profile_picture, u.country, u.is_active, u.is_verified,
+        u.last_login, u.created_at
       FROM users u
-      LEFT JOIN regions r ON u.region_id = r.id
       ORDER BY u.created_at DESC
       LIMIT 50
     `);

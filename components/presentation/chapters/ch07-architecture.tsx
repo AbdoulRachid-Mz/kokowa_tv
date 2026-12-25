@@ -121,9 +121,8 @@ export function ChapterArchitecture() {
         <p>
           Le middleware Next.js s'exécute sur l'<strong>Edge Runtime</strong> (aucun accès Node.js complet),
           ce qui impose des contraintes strictes : pas d'import Firebase Admin, pas d'accès à la base de données.
-          Il procède à une vérification JWT légère du cookie de session Firebase, extrait le rôle utilisateur
-          et injecte les en-têtes <code>x-user-uid</code>, <code>x-user-role</code> et <code>x-user-email</code>
-          pour les couches applicatives en aval.
+          Il procède à une vérification JWT légère du cookie de session Firebase pour éviter la page de connexion aux utilisateurs déjà connectés.
+          L'identité et le rôle sont toujours vérifiés côté serveur, dans les routes et les actions.
         </p>
         <div className="not-prose bg-muted/30 rounded-lg p-4 border border-border/50">
           <p className="text-sm font-mono text-muted-foreground">middleware.ts (Edge Runtime)</p>

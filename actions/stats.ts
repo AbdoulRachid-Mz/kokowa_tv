@@ -4,13 +4,13 @@
 import { query, queryOne } from '@/lib/db/neon-client';
 import { requireStaff } from '@/lib/server/action-guard';
 
-/** Unité de DATE_TRUNC : liste fermée (la valeur vient de l'URL -> anti-injection SQL). */
 // Entier borné, ou rien : la valeur peut venir directement du navigateur (anti-injection SQL).
 function limitClause(value: unknown): string {
   const n = Math.trunc(Number(value));
   return Number.isFinite(n) && n > 0 ? `LIMIT ${Math.min(n, 100)}` : '';
 }
 
+/** Unité de DATE_TRUNC : liste fermée (la valeur vient de l'URL -> anti-injection SQL). */
 function safeGroupBy(value: unknown): 'day' | 'week' | 'month' | 'year' {
   return value === 'day' || value === 'week' || value === 'year' ? value : 'month';
 }
@@ -77,32 +77,50 @@ export interface GlobalStats {
 // FONCTIONS D'AIDE
 // =============================================
 
-function buildWhereClause(filters: StatsFilters): string {
+/** Date « AAAA-MM-JJ » (heure facultative). Toute autre valeur est refusée. */
+function dateFilter(name: string, value: unknown): string | null {
+  if (value === undefined || value === null || value === '') return null;
+  const text = String(value);
+  if (!/^\d{4}-\d{2}-\d{2}(T[\d:.]+(Z|[+-]\d{2}:\d{2})?)?$/.test(text) || Number.isNaN(Date.parse(text))) {
+    throw new Error(`Filtre invalide : ${name}`);
+  }
+  return text;
+}
+
+/** Entier positif. Toute autre valeur est refusée. */
+function intFilter(name: string, value: unknown): number | null {
+  if (value === undefined || value === null || value === '') return null;
+  const n = Number(value);
+  if (!Number.isSafeInteger(n) || n < 0 || n > 2147483647) throw new Error(`Filtre invalide : ${name}`);
+  return n || null;
+}
+
+/**
+ * Filtres venant de l'URL ou du navigateur : les valeurs passent toujours en
+ * paramètres ($1, $2…), jamais dans le texte SQL (anti-injection).
+ * `keyword` vaut 'AND' quand la requête a déjà un WHERE ; `alias` préfixe les colonnes.
+ */
+function buildWhere(
+  filters: StatsFilters,
+  { keyword = 'WHERE', alias = '' }: { keyword?: 'WHERE' | 'AND'; alias?: string } = {},
+): { clause: string; params: (string | number)[] } {
   const conditions: string[] = [];
+  const params: (string | number)[] = [];
+  const add = (left: string, value: string | number | null) => {
+    if (value === null) return;
+    params.push(value);
+    conditions.push(`${left} $${params.length}`);
+  };
 
-  if (filters.date_from) {
-    conditions.push(`created_at >= '${filters.date_from}'`);
-  }
-  if (filters.date_to) {
-    conditions.push(`created_at <= '${filters.date_to}'`);
-  }
-  if (filters.region_id) {
-    conditions.push(`region_id = ${filters.region_id}`);
-  }
-  if (filters.competition_id) {
-    conditions.push(`competition_id = ${filters.competition_id}`);
-  }
-  if (filters.edition_id) {
-    conditions.push(`edition_id = ${filters.edition_id}`);
-  }
-  if (filters.year) {
-    conditions.push(`EXTRACT(YEAR FROM created_at) = ${filters.year}`);
-  }
-  if (filters.month) {
-    conditions.push(`EXTRACT(MONTH FROM created_at) = ${filters.month}`);
-  }
+  add(`${alias}created_at >=`, dateFilter('date_from', filters.date_from));
+  add(`${alias}created_at <=`, dateFilter('date_to', filters.date_to));
+  add(`${alias}region_id =`, intFilter('region_id', filters.region_id));
+  add(`${alias}competition_id =`, intFilter('competition_id', filters.competition_id));
+  add(`${alias}edition_id =`, intFilter('edition_id', filters.edition_id));
+  add(`EXTRACT(YEAR FROM ${alias}created_at) =`, intFilter('year', filters.year));
+  add(`EXTRACT(MONTH FROM ${alias}created_at) =`, intFilter('month', filters.month));
 
-  return conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
+  return { clause: conditions.length > 0 ? `${keyword} ${conditions.join(' AND ')}` : '', params };
 }
 
 // =============================================
@@ -356,7 +374,7 @@ async function computeGlobalStats(): Promise<GlobalStats> {
 
 export async function getUserStats(filters: StatsFilters = {}) {
   await requireStaff(); // lecture réservée à l'équipe
-  const whereClause = buildWhereClause(filters);
+  const where = buildWhere(filters);
 
   const statId = filters.statId;
 
@@ -372,10 +390,10 @@ export async function getUserStats(filters: StatsFilters = {}) {
           COUNT(*) as count,
           ROUND(COUNT(*) * 100.0 / SUM(COUNT(*)) OVER (), 2) as percentage
         FROM users
-        ${whereClause}
+        ${where.clause}
         GROUP BY role
         ORDER BY count DESC
-      `);
+      `, where.params);
       return {
         entity: 'users',
         statId: 'roles',
@@ -400,10 +418,10 @@ export async function getUserStats(filters: StatsFilters = {}) {
           END as status,
           COUNT(*) as count
         FROM users
-        ${whereClause}
+        ${where.clause}
         GROUP BY status
         ORDER BY count DESC
-      `);
+      `, where.params);
       return {
         entity: 'users',
         statId: 'status',
@@ -422,10 +440,10 @@ export async function getUserStats(filters: StatsFilters = {}) {
           DATE_TRUNC('${safeGroupBy(filters.group_by)}', created_at) as period,
           COUNT(*) as count
         FROM users
-        ${whereClause}
+        ${where.clause}
         GROUP BY DATE_TRUNC('${safeGroupBy(filters.group_by)}', created_at)
         ORDER BY period
-      `);
+      `, where.params);
       return {
         entity: 'users',
         statId: 'growth',
@@ -444,11 +462,11 @@ export async function getUserStats(filters: StatsFilters = {}) {
           COALESCE(country, 'Unknown') as country,
           COUNT(*) as count
         FROM users
-        ${whereClause}
+        ${where.clause}
         GROUP BY country
         ORDER BY count DESC
         ${limitClause(filters.limit)}
-      `);
+      `, where.params);
       return {
         entity: 'users',
         statId: 'countries',
@@ -477,8 +495,8 @@ export async function getUserStats(filters: StatsFilters = {}) {
           COUNT(*) FILTER (WHERE role = 'editor') as editors,
           COUNT(*) FILTER (WHERE created_at >= CURRENT_DATE - INTERVAL '1 month') as last_month
         FROM users
-        ${whereClause}
-      `);
+        ${where.clause}
+      `, where.params);
       
       return {
         entity: 'users',
@@ -498,8 +516,8 @@ export async function getUserStats(filters: StatsFilters = {}) {
 }
 
 // 1. Statistiques des Compétitions
-export async function getCompetitionStats(filters: StatsFilters = {}) {
-  const whereClause = buildWhereClause(filters);
+async function getCompetitionStats(filters: StatsFilters = {}) {
+  const where = buildWhere(filters);
   
   // Statistiques de base corrigées selon votre table
   const baseStats = await queryOne<{
@@ -518,8 +536,8 @@ export async function getCompetitionStats(filters: StatsFilters = {}) {
       COUNT(*) FILTER (WHERE status = 'cancelled') as cancelled,
       COUNT(*) FILTER (WHERE status = 'postponed') as postponed
     FROM competitions
-    ${whereClause}
-  `);
+    ${where.clause}
+  `, where.params);
 
   const statId = filters.statId;
   
@@ -563,10 +581,10 @@ export async function getCompetitionStats(filters: StatsFilters = {}) {
           DATE_TRUNC('${safeGroupBy(filters.group_by)}', created_at) as period,
           COUNT(*) as count
         FROM competitions
-        ${whereClause}
+        ${where.clause}
         GROUP BY DATE_TRUNC('${safeGroupBy(filters.group_by)}', created_at)
         ORDER BY period
-      `);
+      `, where.params);
       return {
         entity: 'competitions',
         statId: 'timeline',
@@ -610,8 +628,8 @@ export async function getCompetitionStats(filters: StatsFilters = {}) {
 }
 
 // 2. Statistiques des Lutteurs
-export async function getFighterStats(filters: StatsFilters = {}) {
-  const whereClause = buildWhereClause(filters);
+async function getFighterStats(filters: StatsFilters = {}) {
+  const where = buildWhere(filters);
   
   const statId = filters.statId;
   
@@ -758,8 +776,8 @@ export async function getFighterStats(filters: StatsFilters = {}) {
           AVG(height) as avg_height,
           AVG(EXTRACT(YEAR FROM AGE(CURRENT_DATE, MAKE_DATE(debut_year, 1, 1)))) as avg_experience
         FROM fighters
-        ${whereClause}
-      `);
+        ${where.clause}
+      `, where.params);
       
       return {
         entity: 'fighters',
@@ -779,7 +797,7 @@ export async function getFighterStats(filters: StatsFilters = {}) {
 }
 
 // 3. Statistiques des Régions
-export async function getRegionStats(filters: StatsFilters = {}) {
+async function getRegionStats(filters: StatsFilters = {}) {
   const statId = filters.statId;
   
   switch (statId) {
@@ -936,8 +954,10 @@ export async function getRegionStats(filters: StatsFilters = {}) {
 }
 
 // 4. Statistiques des Matchs
-export async function getMatchStats(filters: StatsFilters = {}) {
-  const whereClause = buildWhereClause(filters);
+async function getMatchStats(filters: StatsFilters = {}) {
+  const where = buildWhere(filters);
+  const andWhere = buildWhere(filters, { keyword: 'AND' });
+  const matchWhere = buildWhere(filters, { alias: 'm.' });
   
   const statId = filters.statId;
   
@@ -953,10 +973,10 @@ export async function getMatchStats(filters: StatsFilters = {}) {
           COUNT(*) as count,
           AVG(EXTRACT(EPOCH FROM total_duration)/60) as avg_duration
         FROM matches
-        ${whereClause}
+        ${where.clause}
         GROUP BY DATE_TRUNC('${safeGroupBy(filters.group_by)}', match_date)
         ORDER BY period
-      `);
+      `, where.params);
       return {
         entity: 'matches',
         statId: 'timeline',
@@ -979,10 +999,10 @@ export async function getMatchStats(filters: StatsFilters = {}) {
           ROUND(COUNT(*) * 100.0 / SUM(COUNT(*)) OVER (), 2) as percentage
         FROM matches
         WHERE match_result IS NOT NULL
-        ${whereClause}
+        ${andWhere.clause}
         GROUP BY match_result
         ORDER BY count DESC
-      `);
+      `, andWhere.params);
       return {
         entity: 'matches',
         statId: 'results',
@@ -1049,10 +1069,10 @@ export async function getMatchStats(filters: StatsFilters = {}) {
         FROM matches m
         JOIN fighters f ON (m.fighter1_id = f.id OR m.fighter2_id = f.id)
         JOIN regions r ON f.region_id = r.id
-        ${whereClause}
+        ${matchWhere.clause}
         GROUP BY r.id, r.name
         ORDER BY match_count DESC
-      `);
+      `, matchWhere.params);
       return {
         entity: 'matches',
         statId: 'regions',
@@ -1085,8 +1105,8 @@ export async function getMatchStats(filters: StatsFilters = {}) {
           AVG(audience_count) as avg_audience,
           SUM(audience_count) as total_audience
         FROM matches
-        ${whereClause}
-      `);
+        ${where.clause}
+      `, where.params);
       
       return {
         entity: 'matches',
@@ -1107,8 +1127,9 @@ export async function getMatchStats(filters: StatsFilters = {}) {
 }
 
 // 5. Statistiques des Transfers
-export async function getTransferStats(filters: StatsFilters = {}) {
-  const whereClause = buildWhereClause(filters);
+async function getTransferStats(filters: StatsFilters = {}) {
+  const where = buildWhere(filters);
+  const andWhere = buildWhere(filters, { keyword: 'AND' });
   
   const statId = filters.statId;
   
@@ -1127,10 +1148,10 @@ export async function getTransferStats(filters: StatsFilters = {}) {
           AVG(transfer_fee) as avg_fee
         FROM fighter_transfers
         WHERE status = 'approved'
-        ${whereClause}
+        ${andWhere.clause}
         GROUP BY DATE_TRUNC('${safeGroupBy(filters.group_by)}', transfer_date)
         ORDER BY period
-      `);
+      `, andWhere.params);
       return {
         entity: 'transfers',
         statId: 'timeline',
@@ -1155,10 +1176,10 @@ export async function getTransferStats(filters: StatsFilters = {}) {
           COALESCE(SUM(transfer_fee), 0) as total_fees,
           AVG(transfer_fee) as avg_fee
         FROM fighter_transfers
-        ${whereClause}
+        ${where.clause}
         GROUP BY status
         ORDER BY count DESC
-      `);
+      `, where.params);
       return {
         entity: 'transfers',
         statId: 'status',
@@ -1182,10 +1203,10 @@ export async function getTransferStats(filters: StatsFilters = {}) {
           COALESCE(SUM(transfer_fee), 0) as total_fees
         FROM fighter_transfers
         WHERE status = 'approved'
-        ${whereClause}
+        ${andWhere.clause}
         GROUP BY EXTRACT(MONTH FROM transfer_date)
         ORDER BY month
-      `);
+      `, andWhere.params);
       return {
         entity: 'transfers',
         statId: 'seasonal',
@@ -1221,8 +1242,8 @@ export async function getTransferStats(filters: StatsFilters = {}) {
           MIN(transfer_fee) as min_fee,
           AVG(contract_duration) as avg_duration
         FROM fighter_transfers
-        ${whereClause}
-      `);
+        ${where.clause}
+      `, where.params);
       
       const recentTransfers = await query<{
         fighter_name: string;
@@ -1276,8 +1297,8 @@ export async function getTransferStats(filters: StatsFilters = {}) {
 }
 
 // 6. Statistiques des Médias
-export async function getMediaStats(filters: StatsFilters = {}) {
-  const whereClause = buildWhereClause(filters);
+async function getMediaStats(filters: StatsFilters = {}) {
+  const where = buildWhere(filters);
   
   const statId = filters.statId;
   
@@ -1295,10 +1316,10 @@ export async function getMediaStats(filters: StatsFilters = {}) {
           COALESCE(SUM(view_count), 0) as total_views,
           COALESCE(AVG(view_count), 0) as avg_views
         FROM articles
-        ${whereClause}
+        ${where.clause}
         GROUP BY status
         ORDER BY count DESC
-      `);
+      `, where.params);
       
       const topArticles = await query<{
         title: string;
@@ -1356,10 +1377,10 @@ export async function getMediaStats(filters: StatsFilters = {}) {
           COALESCE(AVG(view_count), 0) as avg_views,
           COALESCE(SUM(like_count), 0) as total_likes
         FROM videos
-        ${whereClause}
+        ${where.clause}
         GROUP BY category
         ORDER BY count DESC
-      `);
+      `, where.params);
       
       const topVideos = await query<{
         title: string;
@@ -1662,9 +1683,13 @@ async function getEditionSummaryStats(filters: StatsFilters): Promise<StatsRespo
 // IV. FONCTION PRINCIPALE
 // =============================================
 
+// Lues par les pages publiques du site ; le reste sert au tableau de bord.
+const PUBLIC_STATS = ['competitions', 'editions'];
+
 export async function getStats(filters: StatsFilters = {}): Promise<StatsResponse> {
+  if (!PUBLIC_STATS.includes(filters.entity ?? '')) await requireStaff();
   try {
-    const { entity, statId } = filters;
+    const { entity } = filters;
 
     // Si pas d'entité, retourner les stats globales
     if (!entity) {

@@ -11,6 +11,11 @@ import {
 import { teamMemberSchema, teamAchievementSchema, TeamMemberInput, TeamAchievementInput } from "@/validation/schemas";
 import { query, queryOne } from "@/lib/db/neon-client";
 
+// Colonnes modifiables : les clés de `data` viennent du navigateur et deviennent des
+// noms de colonnes SQL, donc tout ce qui n'est pas dans le schéma est ignoré.
+const MEMBER_COLUMNS = new Set(Object.keys(teamMemberSchema.shape));
+const ACHIEVEMENT_COLUMNS = new Set(Object.keys(teamAchievementSchema.shape));
+
 // Membres de l'équipe
 
 /**
@@ -194,6 +199,7 @@ export async function updateTeamMember(id: number, data: Partial<TeamMemberInput
   // Process JSON fields and boolean to tinyint conversion
   const processedData: Record<string, any> = {};
   for (const [key, value] of Object.entries(data)) {
+    if (!MEMBER_COLUMNS.has(key)) continue;
     if (['expertise', 'languages', 'social_links', 'badges'].includes(key) && value !== null && value !== undefined) {
       processedData[key] = JSON.stringify(value);
     } else if (key === 'is_lead' || key === 'is_active') {
@@ -204,6 +210,7 @@ export async function updateTeamMember(id: number, data: Partial<TeamMemberInput
   }
   
   const fields = Object.keys(processedData);
+  if (!fields.length) throw new Error("Aucune donnée valide à mettre à jour");
   const values = Object.values(processedData);
   const setClause = fields.map((field, i) => `${field} = $${i + 2}`).join(", ");
 
@@ -284,12 +291,13 @@ export async function updateTeamAchievement(id: number, data: Partial<TeamAchiev
   
   // Ne pas inclure team_member_id dans la mise à jour (optionnel)
   for (const [key, value] of Object.entries(data)) {
-    if (key !== 'team_member_id') {
+    if (key !== 'team_member_id' && ACHIEVEMENT_COLUMNS.has(key)) {
       processedData[key] = value;
     }
   }
   
   const fields = Object.keys(processedData);
+  if (!fields.length) throw new Error("Aucune donnée valide à mettre à jour");
   const values = Object.values(processedData);
   const setClause = fields.map((field, i) => `${field} = $${i + 2}`).join(", ");
   
