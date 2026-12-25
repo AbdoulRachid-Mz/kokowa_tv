@@ -1,9 +1,7 @@
 import { 
-  createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
   signInWithPopup,
   signOut,
-  updateProfile,
   GoogleAuthProvider
 } from 'firebase/auth';
 import { UserInterface, UserDocument, AuthResponse } from '@/types/user';
@@ -12,64 +10,6 @@ import { auth } from '@/configs/firebase/config';
 const googleProvider = new GoogleAuthProvider();
 
 export class AuthService {
-  // Inscription avec email/mot de passe
-  static async signUp(
-    email: string, 
-    password: string, 
-    userData?: any
-  ): Promise<AuthResponse> {
-    try {
-      // Créer l'utilisateur dans Firebase Auth
-      const userCredential = await createUserWithEmailAndPassword(auth, email, password);
-      const user = userCredential.user;
-
-      // Mettre à jour le profil Firebase si nécessaire
-      if (userData?.displayName) {
-        await updateProfile(user, {
-          displayName: userData.displayName,
-          photoURL: userData.photoURL
-        });
-      }
-
-      // Créer l'utilisateur dans PostgreSQL via l'API
-      const response = await fetch('/api/auth/register', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          uid: user.uid,
-          email: user.email,
-          username: userData?.username || email.split('@')[0],
-          first_name: userData?.first_name || userData?.displayName?.split(' ')[0] || '',
-          last_name: userData?.last_name || userData?.displayName?.split(' ').slice(1).join(' ') || '',
-          phone_number: userData?.phone_number || '',
-          profile_picture: user.photoURL,
-        }),
-      });
-
-      if (!response.ok) {
-        // Rollback: supprimer l'utilisateur Firebase
-        await user.delete();
-        const errorData = await response.json();
-        return {
-          success: false,
-          error: errorData.error || 'Erreur lors de la création du compte'
-        };
-      }
-
-      return {
-        success: true,
-        user: this.formatFirebaseUser(user)
-      };
-    } catch (error: any) {
-      console.error('Erreur lors de l\'inscription:', error);
-      return {
-        success: false,
-        error: this.getAuthErrorMessage(error.code)
-      };
-    }
-  }
-
-  // Connexion avec email/mot de passe
   static async signIn(email: string, password: string): Promise<AuthResponse> {
     try {
       const userCredential = await signInWithEmailAndPassword(auth, email, password);

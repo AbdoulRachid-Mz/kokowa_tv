@@ -5,6 +5,7 @@ import { requireSelfOrStaff } from "@/lib/server/access";
 
 import { query, queryOne } from '@/lib/db/neon-client';
 import { notificationSchema } from '@/validation/schemas';
+import { ZodError } from 'zod';
 import { revalidatePath } from 'next/cache';
 import { Notification, NotificationFilters, PaginatedResponse } from '@/types';
 import { sendPushNotification, sendPushToTopic } from '@/lib/push';
@@ -171,34 +172,28 @@ export async function getNotificationById(id: number, options: {
 }
 
 
+/** Lit le formulaire ; un champ facultatif vide compte comme absent. */
+function parseNotification(formData: FormData) {
+  const text = (key: string) => String(formData.get(key) ?? '').trim() || undefined;
+  const number = (key: string) => (text(key) ? Number(text(key)) : undefined);
+  return notificationSchema.parse({
+    user_id: number('user_id'),
+    title: text('title'),
+    message: text('message'),
+    notification_type: text('notification_type'),
+    entity_type: text('entity_type'),
+    entity_id: number('entity_id'),
+    action_url: text('action_url'),
+    priority: text('priority'),
+    is_read: text('is_read') === 'true',
+    expires_at: text('expires_at'),
+  });
+}
+
 export async function createNotification(formData: FormData) {
   await requireStaff(); // accès contrôlé côté serveur
   try {
-    const rawData = {
-      user_id: formData.get('user_id'),
-      title: formData.get('title'),
-      message: formData.get('message'),
-      notification_type: formData.get('notification_type'),
-      entity_type: formData.get('entity_type'),
-      entity_id: formData.get('entity_id'),
-      action_url: formData.get('action_url'),
-      priority: formData.get('priority'),
-      expires_at: formData.get('expires_at'),
-    };
-
-    const cleanedData = {
-      user_id: Number(rawData.user_id),
-      title: rawData.title as string,
-      message: rawData.message as string,
-      notification_type: rawData.notification_type as 'match_update' | 'fighter_update' | 'competition_update' | 'system_notification' | 'achievement' | 'message',
-      entity_type: rawData.entity_type as string || undefined,
-      entity_id: rawData.entity_id ? Number(rawData.entity_id) : undefined,
-      action_url: rawData.action_url as string || undefined,
-      priority: (rawData.priority as 'low' | 'medium' | 'high') || 'medium',
-      expires_at: rawData.expires_at as string || undefined,
-    };
-
-    const validatedData = notificationSchema.parse(cleanedData);
+    const validatedData = parseNotification(formData);
 
     const sql = `
       INSERT INTO notifications (
@@ -258,11 +253,76 @@ export async function createNotification(formData: FormData) {
       message: 'Notification créée avec succès'
     };
   } catch (error) {
+    if (error instanceof ZodError) throw error;
     console.error('Error in createNotification:', error);
     throw new Error('Erreur lors de la création de la notification');
   }
 }
 
+
+/** Corrige une notification existante, sans la renvoyer sur les téléphones. */
+export async function updateNotification(id: number, formData: FormData) {
+  await requireStaff(); // accès contrôlé côté serveur
+  const data = parseNotification(formData);
+  const updated = await queryOne<{ id: number }>(
+    `UPDATE notifications
+     SET user_id = $1, title = $2, message = $3, notification_type = $4, entity_type = $5,
+         entity_id = $6, action_url = $7, priority = $8, expires_at = $9,
+         updated_at = CURRENT_TIMESTAMP
+     WHERE id = $10
+     RETURNING id`,
+    [
+      data.user_id,
+      data.title,
+      data.message,
+      data.notification_type,
+      data.entity_type ?? null,
+      data.entity_id ?? null,
+      data.action_url ?? null,
+      data.priority,
+      data.expires_at ?? null,
+      id,
+    ],
+  );
+  if (!updated) throw new Error('Notification non trouvée');
+
+  revalidatePath('/ad/notifications');
+  return { success: true, id, message: 'Notification modifiée avec succès' };
+}
+
+export interface NotificationStats {
+  total: number;
+  unread: number;
+  read: number;
+  expired: number;
+  highPriority: number;
+}
+
+/** Compteurs de l'écran « Notifications » de l'administration. */
+export async function getNotificationStats(): Promise<NotificationStats> {
+  await requireStaff();
+  const row = await queryOne<NotificationStats>(`
+    SELECT
+      COUNT(*)::int AS total,
+      (COUNT(*) FILTER (WHERE is_read IS NOT TRUE))::int AS unread,
+      (COUNT(*) FILTER (WHERE is_read))::int AS read,
+      (COUNT(*) FILTER (WHERE expires_at <= CURRENT_TIMESTAMP))::int AS expired,
+      (COUNT(*) FILTER (WHERE priority = 'high'))::int AS "highPriority"
+    FROM notifications
+  `);
+  return row!;
+}
+
+/** Marque comme lues les notifications de tous les utilisateurs (équipe uniquement). */
+export async function markEveryNotificationAsRead() {
+  await requireStaff(); // accès contrôlé côté serveur
+  await query(
+    `UPDATE notifications SET is_read = true, updated_at = CURRENT_TIMESTAMP
+     WHERE is_read IS NOT TRUE`,
+  );
+  revalidatePath('/ad/notifications');
+  return { success: true, message: 'Toutes les notifications sont marquées comme lues' };
+}
 
 export async function markNotificationAsRead(id: number) {
   await getNotificationById(id, { with_relations: false }); // vérifie le propriétaire
@@ -305,11 +365,6 @@ export async function markAllNotificationsAsRead(userId: number) {
 export async function deleteNotification(id: number) {
   await getNotificationById(id, { with_relations: false }); // vérifie le propriétaire
   try {
-    const existing = await getNotificationById(id, { with_relations: false });
-    if (!existing) {
-      throw new Error('Notification non trouvée');
-    }
-
     const sql = 'DELETE FROM notifications WHERE id = $1';
     await query(sql, [id]);
 
@@ -344,63 +399,4 @@ export async function getUnreadNotificationsCount(userId: number) {
     console.error('Error in getUnreadNotificationsCount:', error);
     return 0;
   }
-}
-
-// Fonctions utilitaires pour créer des notifications spécifiques
-export async function createMatchNotification(
-  userId: number, 
-  matchId: number, 
-  title: string, 
-  message: string,
-  priority: 'low' | 'medium' | 'high' = 'medium'
-) {
-  await requireStaff(); // accès contrôlé côté serveur
-  const formData = new FormData();
-  formData.append('user_id', userId.toString());
-  formData.append('title', title);
-  formData.append('message', message);
-  formData.append('notification_type', 'match_update');
-  formData.append('entity_type', 'match');
-  formData.append('entity_id', matchId.toString());
-  formData.append('priority', priority);
-  formData.append('action_url', `/matches/${matchId}`);
-
-  return createNotification(formData);
-}
-
-export async function createSystemNotification(
-  userId: number,
-  title: string,
-  message: string,
-  priority: 'low' | 'medium' | 'high' = 'medium'
-) {
-  await requireStaff(); // accès contrôlé côté serveur
-  const formData = new FormData();
-  formData.append('user_id', userId.toString());
-  formData.append('title', title);
-  formData.append('message', message);
-  formData.append('notification_type', 'system_notification');
-  formData.append('priority', priority);
-
-  return createNotification(formData);
-}
-
-export async function createAchievementNotification(
-  userId: number,
-  achievementId: number,
-  title: string,
-  message: string
-) {
-  await requireStaff(); // accès contrôlé côté serveur
-  const formData = new FormData();
-  formData.append('user_id', userId.toString());
-  formData.append('title', title);
-  formData.append('message', message);
-  formData.append('notification_type', 'achievement');
-  formData.append('entity_type', 'fighter');
-  formData.append('entity_id', achievementId.toString());
-  formData.append('priority', 'high');
-  formData.append('action_url', `/achievements/${achievementId}`);
-
-  return createNotification(formData);
 }

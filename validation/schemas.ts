@@ -667,7 +667,11 @@ export const notificationSchema = z.object({
     .optional(),
   entity_id: z.number().int().positive("ID d'entité invalide").optional(),
   is_read: z.boolean().default(false),
-  action_url: z.string().url("URL d'action invalide").optional(),
+  action_url: z
+    .string()
+    .max(500, "Lien trop long")
+    .regex(/^(https?:\/\/|\/(?!\/))\S+$/i, "Le lien doit commencer par https:// ou par /")
+    .optional(),
   priority: z.enum(["low", "medium", "high"]).default("medium"),
   expires_at: z.string().datetime("Date d'expiration invalide").optional(),
 });

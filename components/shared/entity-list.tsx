@@ -12,16 +12,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Search, Grid, List, Plus, RefreshCw, LayoutGrid, GalleryHorizontal } from "lucide-react";
-import {
-  Pagination,
-  PaginationContent,
-  PaginationEllipsis,
-  PaginationItem,
-  PaginationLink,
-  PaginationNext,
-  PaginationPrevious,
-} from "@/components/ui/pagination";
+import { Search, Grid, List, Plus, RefreshCw, LayoutGrid, GalleryHorizontal, Download } from "lucide-react";
+import { ListPagination } from "@/components/shared/list-pagination";
 import {
   Carousel,
   CarouselContent,
@@ -634,6 +626,23 @@ const getEntityFilters = (entityType: EntityType) => {
   return [...baseFilters, ...(entityFiltersMap[pluralType] || [])];
 };
 
+// Noms de classes complets : Tailwind ne voit pas ceux assemblés à l'exécution.
+type Columns = Record<number, string>;
+const COLUMNS = {
+  mobile: { 1: "grid-cols-1", 2: "grid-cols-2", 3: "grid-cols-3", 4: "grid-cols-4", 5: "grid-cols-5" } as Columns,
+  md: { 1: "md:grid-cols-1", 2: "md:grid-cols-2", 3: "md:grid-cols-3", 4: "md:grid-cols-4", 5: "md:grid-cols-5" } as Columns,
+  lg: { 1: "lg:grid-cols-1", 2: "lg:grid-cols-2", 3: "lg:grid-cols-3", 4: "lg:grid-cols-4", 5: "lg:grid-cols-5" } as Columns,
+  xl: { 1: "xl:grid-cols-1", 2: "xl:grid-cols-2", 3: "xl:grid-cols-3", 4: "xl:grid-cols-4", 5: "xl:grid-cols-5" } as Columns,
+};
+
+const gridColumns = (count: NonNullable<EntityListProps["itemsPerView"]>) =>
+  cn(
+    COLUMNS.mobile[count.mobile ?? 1],
+    COLUMNS.md[count.md ?? 2],
+    COLUMNS.lg[count.lg ?? 2],
+    COLUMNS.xl[count.xl ?? 3],
+  );
+
 export function EntityList<T = any>({
   title,
   description,
@@ -669,20 +678,10 @@ export function EntityList<T = any>({
 
   // Obtenir les filtres pour cette entité
   const entityFilters = useMemo(() => {
-    const allFilters = [...getEntityFilters(entityType), ...availableFilters];
-
-    // Dédupliquer par clé pour éviter les erreurs de clés React (ex: filtres vidéos)
-    const uniqueFilters: Array<any> = [];
-    const seenKeys = new Set<string>();
-
-    for (const filter of allFilters) {
-      if (!seenKeys.has(filter.key)) {
-        seenKeys.add(filter.key);
-        uniqueFilters.push(filter);
-      }
-    }
-
-    return uniqueFilters;
+    // Un filtre défini par la page remplace celui de même clé
+    const byKey = new Map(getEntityFilters(entityType).map((filter) => [filter.key, filter]));
+    for (const filter of availableFilters) byKey.set(filter.key, filter);
+    return [...byKey.values()];
   }, [entityType, availableFilters]);
 
   return (
@@ -703,7 +702,7 @@ export function EntityList<T = any>({
             )}
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             {onViewModeChange && (
               <div className="flex border rounded-lg p-1 bg-muted/50">
                 <Button
@@ -746,14 +745,14 @@ export function EntityList<T = any>({
             )}
 
             {onRefresh && (
-              <Button variant="outline" size="sm" onClick={onRefresh}>
+              <Button variant="outline" size="sm" onClick={onRefresh} aria-label="Actualiser">
                 <RefreshCw className="h-4 w-4" />
               </Button>
             )}
 
           {onExport && (
             <Button variant="outline" size="sm" onClick={onExport}>
-              <Plus className="h-4 w-4 mr-2" />
+              <Download className="h-4 w-4 mr-2" />
               Exporter
             </Button>
           )}
@@ -779,7 +778,8 @@ export function EntityList<T = any>({
             <div className="relative flex-1">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
-                placeholder={`Rechercher des ${title.toLowerCase()}...`}
+                placeholder="Rechercher..."
+                aria-label="Rechercher"
                 value={searchTerm}
                 onChange={(e) => onSearchChange(e.target.value)}
                 className="pl-9"
@@ -794,7 +794,7 @@ export function EntityList<T = any>({
                   value={
                     filter.key === "limit"
                       ? limit.toString()
-                      : (filters[filter.key] ?? "all")
+                      : String(filters[filter.key] ?? "all")
                   }
                   onValueChange={(value) => {
                     if (filter.key === "limit") {
@@ -807,7 +807,7 @@ export function EntityList<T = any>({
                     }
                   }}
                 >
-                  <SelectTrigger className="w-[150px]">
+                  <SelectTrigger className="w-[150px]" aria-label={filter.label}>
                     <SelectValue placeholder={filter.label || filter.key} />
                   </SelectTrigger>
                   <SelectContent>
@@ -873,8 +873,7 @@ export function EntityList<T = any>({
                 Aucun résultat trouvé
               </Typography>
               <Typography variant="body-sm" theme="muted">
-                Aucun {title.toLowerCase()} ne correspond à vos critères de
-                recherche.
+                Aucun élément ne correspond à vos critères de recherche.
               </Typography>
             </div>
           ) : viewMode === "carousel" ? (
@@ -900,9 +899,9 @@ export function EntityList<T = any>({
             <div
               className={cn(
                 "grid gap-4",
-                viewMode === "grid" && `grid-cols-${itemsPerView.mobile} md:grid-cols-${itemsPerView.md} lg:grid-cols-${itemsPerView.lg} xl:grid-cols-${itemsPerView.xl}`,
+                viewMode === "grid" && gridColumns(itemsPerView),
                 viewMode === "list" && "grid-cols-1",
-                viewMode === "compact" && `grid-cols-${itemsPerView.mobile} md:grid-cols-${itemsPerView.md} lg:grid-cols-${itemsPerView.lg} xl:grid-cols-${itemsPerView.xl}`,
+                viewMode === "compact" && gridColumns(itemsPerView),
               )}
             >
               {data.map((item, index) => (
@@ -917,105 +916,12 @@ export function EntityList<T = any>({
 
       {/* Pagination */}
       {totalPages > 1 && (
-        <div className="flex justify-between items-center">
-          <div className="text-sm text-muted-foreground">
+        <div className="flex flex-col sm:flex-row justify-between items-center gap-3">
+          <div className="text-sm text-muted-foreground whitespace-nowrap">
             Affichage de {(page - 1) * limit + 1} à{" "}
             {Math.min(page * limit, total)} sur {total} éléments
           </div>
-          <Pagination>
-            <PaginationContent>
-              <PaginationItem>
-                <PaginationPrevious
-                  href="#"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    if (page > 1) onPageChange(page - 1);
-                  }}
-                  aria-disabled={page <= 1}
-                  className={page <= 1 ? "pointer-events-none opacity-50" : ""}
-                />
-              </PaginationItem>
-
-              {/* Première page */}
-              <PaginationItem>
-                <PaginationLink
-                  href="#"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    onPageChange(1);
-                  }}
-                  isActive={page === 1}
-                >
-                  1
-                </PaginationLink>
-              </PaginationItem>
-
-              {/* Ellipsis avant la fenêtre */}
-              {page > 3 && totalPages > 5 && (
-                <PaginationItem>
-                  <PaginationEllipsis />
-                </PaginationItem>
-              )}
-
-              {/* Fenêtre centrée autour de la page courante */}
-              {Array.from({ length: Math.min(3, totalPages) }, (_, i) => {
-                const center = Math.min(Math.max(page, 3), totalPages - 2);
-                const p = center - 1 + i;
-                if (p <= 1 || p >= totalPages) return null;
-                return (
-                  <PaginationItem key={p}>
-                    <PaginationLink
-                      href="#"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        onPageChange(p);
-                      }}
-                      isActive={page === p}
-                    >
-                      {p}
-                    </PaginationLink>
-                  </PaginationItem>
-                );
-              })}
-
-              {/* Ellipsis après la fenêtre */}
-              {page < totalPages - 2 && totalPages > 5 && (
-                <PaginationItem>
-                  <PaginationEllipsis />
-                </PaginationItem>
-              )}
-
-              {/* Dernière page */}
-              {totalPages > 1 && (
-                <PaginationItem>
-                  <PaginationLink
-                    href="#"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      onPageChange(totalPages);
-                    }}
-                    isActive={page === totalPages}
-                  >
-                    {totalPages}
-                  </PaginationLink>
-                </PaginationItem>
-              )}
-
-              <PaginationItem>
-                <PaginationNext
-                  href="#"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    if (page < totalPages) onPageChange(page + 1);
-                  }}
-                  aria-disabled={page >= totalPages}
-                  className={
-                    page >= totalPages ? "pointer-events-none opacity-50" : ""
-                  }
-                />
-              </PaginationItem>
-            </PaginationContent>
-          </Pagination>
+          <ListPagination page={page} totalPages={totalPages} onPageChange={onPageChange} />
         </div>
       )}
     </div>

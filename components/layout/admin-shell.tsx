@@ -23,6 +23,7 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 import { adminNavigation, findActiveItem } from "@/lib/routes/navigation";
+import { cn } from "@/lib/utils";
 import { Brand } from "./brand";
 import { UserMenu } from "./user-menu";
 
@@ -58,10 +59,20 @@ function AdminSidebar({ isAdmin, activeUrl }: { isAdmin: boolean; activeUrl?: st
                             asChild
                             isActive={isActive}
                             tooltip={title}
-                            className="h-9 data-[active=true]:bg-primary/10 data-[active=true]:text-primary"
+                            className={cn(
+                              "h-10 border-y-2 border-transparent py-0 group-data-[collapsible=icon]:px-0.5! group-data-[collapsible=icon]:py-0!",
+                              "data-[active=true]:border-t-primary data-[active=true]:border-b-green-500 data-[active=true]:bg-secondary data-[active=true]:font-semibold data-[active=true]:text-primary data-[active=true]:shadow-sm",
+                            )}
                           >
                             <Link href={url} onClick={closeOnMobile} aria-current={isActive ? "page" : undefined}>
-                              <Icon aria-hidden />
+                              <span
+                                className={cn(
+                                  "flex size-7 shrink-0 items-center justify-center rounded-md",
+                                  isActive && "bg-primary text-primary-foreground",
+                                )}
+                              >
+                                <Icon className="size-4" aria-hidden />
+                              </span>
                               <span>{title}</span>
                             </Link>
                           </SidebarMenuButton>

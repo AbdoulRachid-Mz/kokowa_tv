@@ -800,13 +800,12 @@ export interface ArchiveFighterAchievement extends BaseEntity {
   position: '1st' | '2nd' | '3rd' | 'finalist' | 'semifinalist' | 'quarterfinalist';
   description?: string;
   medal_image?: string;
-  archived_at: string;
+  is_active?: boolean;
   type?: 'competition' | 'kirari' | 'fair-play' | 'point' | 'walki' | 'dance' | 'tchali_tchali' | 'once_beat' | 'best_beaten' | 'other';
-  archive_reason?: string;
-  original_id: number;
-  
+
   fighter?: Fighter;
   region?: Region;
+  edition?: CompetitionEdition;
 }
 
 export interface ArchiveFighterAchievementFilters extends BaseFilters {
@@ -815,12 +814,12 @@ export interface ArchiveFighterAchievementFilters extends BaseFilters {
   edition_id?: number;
   year?: number;
   position?: string;
-  archive_reason?: string;
   date_from?: string;
   date_to?: string;
   with_fighter?: boolean;
   with_region?: boolean;
   with_edition?: boolean;
+  sort?: string;
 }
 
 

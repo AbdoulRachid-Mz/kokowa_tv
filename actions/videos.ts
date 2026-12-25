@@ -428,6 +428,30 @@ export async function getPopularVideos(limit: number = 10) {
   }
 }
 
+export interface VideoTotals {
+  total: number;
+  live: number;
+  featured: number;
+  totalViews: number;
+  totalLikes: number;
+  avgViews: number;
+}
+
+/** Compteurs de l'écran « Vidéos » de l'administration. */
+export async function getVideoTotals(): Promise<VideoTotals> {
+  const row = await queryOne<VideoTotals>(`
+    SELECT
+      COUNT(*)::int AS total,
+      (COUNT(*) FILTER (WHERE is_live))::int AS live,
+      (COUNT(*) FILTER (WHERE is_featured))::int AS featured,
+      COALESCE(SUM(view_count), 0)::int AS "totalViews",
+      COALESCE(SUM(like_count), 0)::int AS "totalLikes",
+      COALESCE(ROUND(AVG(view_count)), 0)::int AS "avgViews"
+    FROM videos
+  `);
+  return row!;
+}
+
 export async function getVideoStats() {
   // "use cache";
   // cacheTag("videos");

@@ -1,105 +1,42 @@
-// app/admin/archives/[archiveId]/page.tsx
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useParams, useRouter } from "next/navigation";
+import { useQuery } from "@tanstack/react-query";
+import Image from "next/image";
+import { Calendar, EyeOff, History, MapPin, Pen, Trophy, User } from "lucide-react";
 import { Typography } from "@/components/ui/typography";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { api } from "@/lib/api";
-import { ArchiveFighterAchievement } from "@/types";
-import {
-  Edit,
-  ArrowRight,
-  Calendar,
-  User,
-  MapPin,
-  Trophy,
-  History,
-  RotateCcw,
-  Pen,
-} from "lucide-react";
-import Image from "next/image";
-import { toast } from "sonner";
+import { fetchJson } from "@/lib/client/fetch-json";
+import { safeImageSrc } from "@/lib/safe-image-src";
+import { achievementPosition, achievementType } from "@/utils/format-labels";
+import type { ArchiveFighterAchievement } from "@/types";
 
 export default function ArchiveDetailPage() {
   const { archiveId } = useParams();
   const router = useRouter();
   const id = parseInt(archiveId as string);
 
-  const [archive, setArchive] = useState<ArchiveFighterAchievement | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [restoring, setRestoring] = useState(false);
   const [activeTab, setActiveTab] = useState("details");
 
-  useEffect(() => {
-    if (!isNaN(id)) loadArchive();
-  }, [id]);
+  const { data: archive, isPending, error } = useQuery({
+    queryKey: ["entities", "archives", "detail", id],
+    queryFn: () =>
+      fetchJson<ArchiveFighterAchievement>(
+        `/api/archives/${id}?with_fighter=true&with_region=true&with_edition=true`,
+      ),
+    enabled: Number.isInteger(id),
+  });
 
-  const loadArchive = async () => {
-    try {
-      setLoading(true);
-      const response = await fetch(`/api/archives/${id}?with_fighter=true&with_region=true&with_edition=true`);
-      if (response.ok) {
-        const data = await response.json();
-        setArchive(data);
-      } else {
-        throw new Error("Archive non trouvée");
-      }
-    } catch (error) {
-      console.error("Erreur chargement archive:", error);
-      setArchive(null);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleRestore = async () => {
-    if (!confirm("Voulez-vous vraiment restaurer ce palmarès ?")) return;
-    
-    try {
-      setRestoring(true);
-      const response = await fetch(`/api/archives/${id}/restore`, {
-        method: "POST",
-      });
-      
-      const result = await response.json();
-      
-      if (result.success) {
-        toast.success("Palmarès restauré avec succès");
-        router.push("/ad/achievements");
-      } else {
-        throw new Error(result.message || "Erreur lors de la restauration");
-      }
-    } catch (error) {
-      console.error("Erreur:", error);
-      toast.error(error instanceof Error ? error.message : "Erreur lors de la restauration");
-    } finally {
-      setRestoring(false);
-    }
-  };
-
-  const handleEdit = () => {
-    router.push(`/ad/achievements/${id}/edit`)
-  }
-
-  const getPositionColor = (position: string) => {
-    switch (position) {
-      case "1st": return "bg-yellow-100 text-yellow-800 border-yellow-300";
-      case "2nd": return "bg-gray-100 text-gray-800 border-gray-300";
-      case "3rd": return "bg-orange-100 text-orange-800 border-orange-300";
-      default: return "bg-blue-100 text-blue-800 border-blue-300";
-    }
-  };
-
-  if (loading) {
+  if (isPending && Number.isInteger(id)) {
     return (
       <div className="text-center py-20">
         <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto"></div>
         <Typography variant="h3" className="mt-4">
-          Chargement de l'archive...
+          Chargement du palmarès...
         </Typography>
       </div>
     );
@@ -109,14 +46,17 @@ export default function ArchiveDetailPage() {
     return (
       <div className="text-center py-20">
         <Typography variant="h3" className="mb-4">
-          Archive non trouvée
+          {error?.message ?? "Palmarès introuvable"}
         </Typography>
         <Button onClick={() => router.push("/ad/achievements")}>
-          Retour aux archives
+          Retour aux palmarès
         </Button>
       </div>
     );
   }
+
+  const position = achievementPosition(archive.position);
+  const type = achievementType(archive.type);
 
   return (
     <div className="container mx-auto px-4 py-6 space-y-6">
@@ -130,15 +70,19 @@ export default function ArchiveDetailPage() {
               </Typography>
               <div className="flex flex-wrap gap-2">
                 <Badge variant="secondary">
-                  <History className="h-3 w-3 mr-1" />
-                  Archive
+                  <span aria-hidden className="mr-1">{type.icon}</span>
+                  {type.label}
                 </Badge>
-                <Badge className={getPositionColor(archive.position)}>
+                <Badge className={position.color}>
                   <Trophy className="h-3 w-3 mr-1" />
-                  {archive.position === "1st" ? "🥇 1er" :
-                   archive.position === "2nd" ? "🥈 2ème" :
-                   archive.position === "3rd" ? "🥉 3ème" : archive.position}
+                  {position.icon} {position.label}
                 </Badge>
+                {archive.is_active === false && (
+                  <Badge variant="outline">
+                    <EyeOff className="h-3 w-3 mr-1" />
+                    Masqué du site
+                  </Badge>
+                )}
                 <Badge variant="outline">
                   <Calendar className="h-3 w-3 mr-1" />
                   {archive.year}
@@ -147,20 +91,9 @@ export default function ArchiveDetailPage() {
             </div>
 
             <div className="flex flex-col sm:flex-row gap-2">
-              <Button
-                onClick={handleRestore}
-                disabled={restoring}
-                variant="default"
-              >
-                <RotateCcw className="h-4 w-4 mr-2" />
-                {restoring ? "Restauration..." : "Restaurer"}
-              </Button>
-              <Button
-                onClick={handleEdit}
-                variant="default"
-              >
+              <Button onClick={() => router.push(`/ad/achievements/${id}/edit`)}>
                 <Pen className="h-4 w-4 mr-2" />
-                modifier
+                Modifier
               </Button>
               <Button
                 onClick={() => router.push("/ad/achievements")}
@@ -189,7 +122,7 @@ export default function ArchiveDetailPage() {
                 <div className="flex items-center gap-3">
                   <div className="relative w-12 h-12 rounded-full overflow-hidden border">
                     <Image
-                      src={archive.fighter.profile_image || "/placeholder-profile.jpg"}
+                      src={safeImageSrc(archive.fighter.profile_image)}
                       alt={`${archive.fighter.first_name} ${archive.fighter.last_name}`}
                       fill
                       className="object-cover"
@@ -265,21 +198,13 @@ export default function ArchiveDetailPage() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <History className="h-5 w-5" />
-              Informations d'archive
+              Informations
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
-            <Info label="ID original" value={archive.original_id} />
-            <Info label="Date d'archivage" value={new Date(archive.archived_at).toLocaleDateString()} />
-            <Info label="Raison" value={archive.archive_reason || "Non spécifiée"} />
-            <div>
-              <Typography variant="body-sm" weight="medium" theme="muted" className="mb-1">
-                Créé le
-              </Typography>
-              <Typography>
-                {new Date(archive.created_at).toLocaleString()}
-              </Typography>
-            </div>
+            <Info label="Identifiant" value={archive.id} />
+            <Info label="Ajouté le" value={new Date(archive.created_at).toLocaleString("fr-FR")} />
+            <Info label="Visibilité" value={archive.is_active === false ? "Masqué du site" : "Visible sur le site"} />
           </CardContent>
         </Card>
       </div>
@@ -300,8 +225,15 @@ export default function ArchiveDetailPage() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <Info label="Titre" value={archive.title} />
                 <Info label="Année" value={archive.year} />
-                <Info label="Position" value={archive.position} />
-                <Info label="Édition ID" value={archive.edition_id} />
+                <Info label="Place" value={position.label} />
+                <Info
+                  label="Édition"
+                  value={
+                    archive.edition?.edition_number
+                      ? `Édition ${archive.edition.edition_number} (${archive.edition.year})`
+                      : archive.edition_id
+                  }
+                />
               </div>
             </TabsContent>
 
@@ -327,7 +259,7 @@ export default function ArchiveDetailPage() {
           <CardContent className="flex justify-center">
             <div className="relative w-48 h-48 rounded-full overflow-hidden border-4 border-yellow-400 shadow-lg">
               <Image
-                src={archive.medal_image}
+                src={safeImageSrc(archive.medal_image)}
                 alt="Médaillon"
                 fill
                 className="object-cover"

@@ -2,9 +2,12 @@
 
 import { useState, useCallback, useMemo, useEffect, Dispatch, SetStateAction } from 'react';
 import { useRouter } from 'next/navigation';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
+import { toast } from 'sonner';
 import { getEntities } from '@/actions/entities';
 import { EntityType, toPluralEntityType } from '@/lib/entity-utils';
+import { useDebounce } from '@/hooks/use-debounce';
+import { exportAllPages } from '@/lib/client/export-csv';
 import { ViewMode } from '@/types';
 
 export interface UseEntityListProps<T> {
@@ -68,6 +71,8 @@ export function useEntityList<T = any>({
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(defaultLimit);
   const [searchTerm, setSearchTerm] = useState('');
+  // Une seule requête quand la saisie s'arrête, pas une par lettre
+  const debouncedSearch = useDebounce(searchTerm.trim(), 300);
   const [filters, setFilters] = useState<any>(defaultFilters);
   const [viewMode, setViewMode] = useState<ViewMode>('grid');
 
@@ -86,13 +91,50 @@ export function useEntityList<T = any>({
     apiPath || '',
     page,
     limit,
-    searchTerm,
+    debouncedSearch,
     stableFilters,
     withRelations
-  ], [entityType, apiPath, page, limit, searchTerm, stableFilters, withRelations]);
+  ], [entityType, apiPath, page, limit, debouncedSearch, stableFilters, withRelations]);
+
+  // Lit une page de la liste avec la recherche et les filtres affichés
+  const loadPage = async (page: number, limit: number) => {
+    if (apiPath) {
+      const queryParams = new URLSearchParams();
+      queryParams.set('page', String(page));
+      queryParams.set('limit', String(limit));
+      if (debouncedSearch) queryParams.set('search', debouncedSearch);
+      if (withRelations !== undefined) {
+        queryParams.set(
+          'with_relations',
+          typeof withRelations === 'boolean' ? String(withRelations) : JSON.stringify(withRelations)
+        );
+      }
+      if (stableFilters && typeof stableFilters === 'object') {
+        Object.entries(stableFilters).forEach(([key, value]) => {
+          if (value !== undefined && value !== null && value !== '') {
+            queryParams.set(key, String(value));
+          }
+        });
+      }
+      const res = await fetch(`${apiPath}?${queryParams.toString()}`);
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData.error || 'Erreur lors du chargement des données');
+      }
+      return await res.json();
+    }
+
+    return await getEntities<T>(entityType, {
+      page,
+      limit,
+      search: debouncedSearch,
+      filters: stableFilters,
+      withRelations,
+    });
+  };
 
   // Utiliser TanStack Query avec notre server action ou apiPath
-  const { data, isLoading: loading, error, refetch } = useQuery({
+  const { data, isLoading: loading, error } = useQuery({
     queryKey,
     queryFn: async () => {
       if (useDefaultData && defaultData.length > 0 && page === 1) {
@@ -107,39 +149,7 @@ export function useEntityList<T = any>({
         };
       }
 
-      if (apiPath) {
-        const queryParams = new URLSearchParams();
-        queryParams.set('page', String(page));
-        queryParams.set('limit', String(limit));
-        if (searchTerm) queryParams.set('search', searchTerm);
-        if (withRelations !== undefined) {
-          queryParams.set(
-            'with_relations',
-            typeof withRelations === 'boolean' ? String(withRelations) : JSON.stringify(withRelations)
-          );
-        }
-        if (stableFilters && typeof stableFilters === 'object') {
-          Object.entries(stableFilters).forEach(([key, value]) => {
-            if (value !== undefined && value !== null && value !== '') {
-              queryParams.set(key, String(value));
-            }
-          });
-        }
-        const res = await fetch(`${apiPath}?${queryParams.toString()}`);
-        if (!res.ok) {
-          const errData = await res.json().catch(() => ({}));
-          throw new Error(errData.error || 'Erreur lors du chargement des données');
-        }
-        return await res.json();
-      }
-
-      return await getEntities<T>(entityType, {
-        page,
-        limit,
-        search: searchTerm,
-        filters: stableFilters,
-        withRelations,
-      });
+      return loadPage(page, limit);
     },
     enabled: autoFetch,
     initialData: useDefaultData && defaultData.length > 0 ? {
@@ -152,6 +162,8 @@ export function useEntityList<T = any>({
       },
     } : undefined,
     staleTime: 60 * 1000, // 1 minute
+    // Garder la page affichée pendant le chargement de la suivante
+    placeholderData: keepPreviousData,
   });
 
   // Gestionnaires d'événements
@@ -195,37 +207,16 @@ export function useEntityList<T = any>({
     }
   }, [router, entityType]);
 
-  const handleExport = useCallback(async () => {
+  const handleExport = async () => {
     try {
-      const exportParams = {
-        ...stableFilters,
-        search: searchTerm,
-        limit: '10000',
-        with_relations: 'false',
-      };
-      
-      const queryString = new URLSearchParams(exportParams as any).toString();
-      const pluralType = toPluralEntityType(entityType);
-      const response = await fetch(`/api/${pluralType}/export?${queryString}`);
-      
-      if (!response.ok) {
-        throw new Error('Erreur lors de l\'export');
-      }
-
-      const blob = await response.blob();
-      const url = window.URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `${pluralType}-${new Date().toISOString().split('T')[0]}.csv`;
-      document.body.appendChild(a);
-      a.click();
-      window.URL.revokeObjectURL(url);
-      document.body.removeChild(a);
+      const count = await exportAllPages(toPluralEntityType(entityType), loadPage);
+      if (count > 0) toast.success(`${count} ligne${count > 1 ? 's' : ''} exportée${count > 1 ? 's' : ''}`);
+      else toast.info('Aucune ligne à exporter');
     } catch (error) {
-      console.error('Erreur lors de l\'export:', error);
-      alert('Erreur lors de l\'export');
+      console.error("Export :", error);
+      toast.error("L'export a échoué. Réessayez.");
     }
-  }, [entityType, searchTerm, stableFilters]);
+  };
 
   const resetFilters = useCallback(() => {
     setSearchTerm('');
@@ -233,9 +224,11 @@ export function useEntityList<T = any>({
     setPage(1);
   }, [defaultFilters]);
 
+  // Toutes les pages de cette liste, et ses compteurs, sont à relire
   const invalidateQuery = useCallback(() => {
-    queryClient.invalidateQueries({ queryKey });
-  }, [queryClient, queryKey]);
+    queryClient.invalidateQueries({ queryKey: ['entities', entityType] });
+    queryClient.invalidateQueries({ queryKey: ['entity-stats', entityType] });
+  }, [queryClient, entityType]);
 
   // Valeurs dérivées
   const currentData: T[] = (data?.data as T[]) || [];

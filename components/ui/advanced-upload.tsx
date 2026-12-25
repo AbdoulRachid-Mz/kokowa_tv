@@ -2,43 +2,15 @@
 "use client";
 
 import { safeImageSrc } from "@/lib/safe-image-src";
-// import type React from "react";
-import React, { useState, useRef, useCallback, useEffect, useMemo } from "react";
-import { Upload, X, ImageIcon, Loader2, Grid3X3, Search } from "lucide-react";
+import React, { useState, useRef, useCallback } from "react";
+import { Upload, X, ImageIcon, Loader2 } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
-import { formatBytes } from "@/lib/utils";
+import { cn, formatBytes } from "@/lib/utils";
 import Image from "next/image";
-import { cn } from "@/lib/utils";
-import { Typography } from "@/components/ui/typography";
-import {
-  compressImage,
-  uploadToCloudinary,
-  getImageCategories,
-  type ImageCategory,
-  type ImageInfo,
-  type ImageFilters,
-  formatFileSize,
-} from "@/utils/image-upload-utils";
-import {
-  Drawer,
-  DrawerContent,
-  DrawerHeader,
-  DrawerTitle,
-  DrawerDescription,
-} from "@/components/ui/drawer";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Badge } from "@/components/ui/badge";
-import {
-  TooltipProvider,
-  Tooltip,
-  TooltipTrigger,
-  TooltipContent,
-} from "@/components/ui/tooltip";
-import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
-import { useScreenSize } from "@/hooks/use-screen";
+import { compressImage, uploadToCloudinary } from "@/utils/image-upload-utils";
 
 interface AdvancedUploadProps {
   value: string;
@@ -57,9 +29,6 @@ interface AdvancedUploadProps {
     maxFiles?: number;
   };
   isAutoUpload?: boolean;
-  internalImagesFolder?: string;
-  imageFilters?: ImageFilters;
-  showInternalSelection?: boolean;
 }
 
 export function AdvancedUpload({
@@ -81,13 +50,6 @@ export function AdvancedUpload({
     maxFiles: 1
   },
   isAutoUpload = true,
-  internalImagesFolder = "images",
-  imageFilters = {
-    withSubfolders: true,
-    sortBy: "name",
-    sortOrder: "asc",
-  },
-  showInternalSelection = false,
 }: AdvancedUploadProps) {
   const [isUploading, setIsUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
@@ -96,56 +58,16 @@ export function AdvancedUpload({
   const [fileName, setFileName] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   
-  const [internalImages, setInternalImages] = useState<ImageCategory[]>([]);
-  const [isInternalDialogOpen, setIsInternalDialogOpen] = useState(false);
-  const [searchQuery, setSearchQuery] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState<string>("all");
-  const [isLoadingCategories, setIsLoadingCategories] = useState(false);
-  // const [imageFilters] = useState<ImageFilters>({
-  //   withSubfolders: true,
-  //   sortBy: "name",
-  //   sortOrder: "asc",
-  // });
-  
-  const { isXLargeScreen: isDesktop } = useScreenSize();
+  const [isDragging, setIsDragging] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
-  const carouselRef = useRef<HTMLDivElement>(null);
-
-  // Charger les images internes lorsque le dialog s'ouvre
-  useEffect(() => {
-    if (isInternalDialogOpen && showInternalSelection) {
-      loadInternalImages();
-    }
-  }, [isInternalDialogOpen, showInternalSelection, internalImagesFolder]);
-
-  const loadInternalImages = useCallback(async () => {
-    if (!showInternalSelection) return;
-    
-    setIsLoadingCategories(true);
-    try {
-      const categories = await getImageCategories({
-        folder: internalImagesFolder, // Utilisation du dossier spécifié
-        ...imageFilters,
-        search: searchQuery,
-      });
-      setInternalImages(categories);
-      
-      // Sélectionner automatiquement la première catégorie disponible
-      if (categories.length > 0 && selectedCategory === "all") {
-        setSelectedCategory(categories[0].path);
-      }
-    } catch (error) {
-      console.error("Erreur lors du chargement des images internes:", error);
-      setInternalImages([]);
-    } finally {
-      setIsLoadingCategories(false);
-    }
-  }, [showInternalSelection, imageFilters, searchQuery, selectedCategory, internalImagesFolder]);
 
   const handleFileSelect = useCallback(
-    async (e: React.ChangeEvent<HTMLInputElement>) => {
-      const file = e.target.files?.[0];
+    async (file: File | undefined) => {
       if (!file) return;
+      if (!file.type.startsWith("image/")) {
+        setError("Choisissez une image (PNG, JPG ou WEBP).");
+        return;
+      }
 
       try {
         setIsUploading(true);
@@ -179,7 +101,7 @@ export function AdvancedUpload({
             setUploadProgress(100);
             onChange(result.url);
           } else {
-            throw new Error(result.error || "Upload failed");
+            throw new Error(result.error);
           }
         } else {
           // Stockage temporaire pour upload différé
@@ -190,9 +112,11 @@ export function AdvancedUpload({
       } catch (error) {
         console.error("Erreur lors du traitement:", error);
         setUploadProgress(0);
-        setError(error instanceof Error ? error.message : "Erreur inconnue");
+        setError("L'image n'a pas pu être envoyée. Réessayez.");
       } finally {
         setIsUploading(false);
+        // Permet de choisir de nouveau le même fichier
+        if (inputRef.current) inputRef.current.value = "";
       }
     },
     [maxSizeMB, maxWidthOrHeight, onChange, uploadPath, uploadPreset, isAutoUpload]
@@ -210,92 +134,6 @@ export function AdvancedUpload({
     }
   }, [onChange]);
 
-  const handleInternalImageSelect = (image: ImageInfo) => {
-    onChange(image.url);
-    setIsInternalDialogOpen(false);
-    setSearchQuery("");
-    setSelectedCategory("all");
-  };
-
-  const handleDialogOpenChange = (open: boolean) => {
-    setIsInternalDialogOpen(open);
-    if (!open) {
-      setSearchQuery("");
-      setSelectedCategory("all");
-    }
-  };
-
-  // Filtrer les images basées sur la recherche et la catégorie
-  const filteredImages = useMemo(() => {
-    if (!internalImages.length) return [];
-
-    // Si "all" est sélectionné, retourner toutes les images de toutes les catégories
-    if (selectedCategory === "all") {
-      return internalImages.flatMap(category => category.images);
-    }
-
-    // Trouver la catégorie sélectionnée
-    const category = internalImages.find(cat => cat.path === selectedCategory);
-    return category?.images || [];
-  }, [internalImages, selectedCategory]);
-
-  // Composant pour les onglets de catégories (version desktop)
-  const CategoryTab = ({ category }: { category: ImageCategory }) => {
-    const isActive = selectedCategory === category.path;
-    
-    return (
-      <TabsTrigger 
-        value={category.path}
-        className={cn(
-          "gap-2 py-2 px-3 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground",
-          "min-w-12 justify-center lg:justify-start"
-        )}
-      >
-        <span className="text-base lg:text-sm">{category.icon}</span>
-        <Typography 
-          variant="caption1" 
-          className="hidden lg:inline-block font-medium"
-          hasTooltip={!isDesktop}
-          component="span"
-          tooltipContent={category.displayName}
-          tooltipSide="top"
-        >
-          {category.displayName}
-        </Typography>
-        <Badge variant="secondary" className="ml-1 hidden lg:inline-flex text-xs">
-          {category.totalImages}
-        </Badge>
-      </TabsTrigger>
-    );
-  };
-
-  // Composant pour les items du carousel (version mobile)
-  const CategoryCarouselItem = ({ category }: { category: ImageCategory }) => {
-    const isActive = selectedCategory === category.path;
-    
-    return (
-      <CarouselItem className="basis-auto">
-        <Button
-          variant={isActive ? "default" : "outline"}
-          size="sm"
-          onClick={() => setSelectedCategory(category.path)}
-          className={cn(
-            "gap-2 py-2 px-3 h-auto whitespace-nowrap",
-            isActive && "bg-primary text-primary-foreground"
-          )}
-        >
-          <span className="text-sm">{category.icon}</span>
-          <Typography component="span" variant="caption1" className="font-medium">
-            {category.displayName}
-          </Typography>
-          <Badge variant={isActive ? "secondary" : "outline"} className="ml-1 text-xs">
-            {category.totalImages}
-          </Badge>
-        </Button>
-      </CarouselItem>
-    );
-  };
-
   return (
     <div className={cn("space-y-4", className)}>
       <div className={cn(
@@ -303,8 +141,21 @@ export function AdvancedUpload({
         isRounded ? "rounded-full" : "rounded-lg",
         !value ? "border-dashed bg-muted/30" : "bg-card",
         "cursor-pointer hover:border-primary/50",
+        isDragging && "border-primary bg-primary/5",
         disabled && "opacity-50 cursor-not-allowed"
-      )} onClick={() => !disabled && !value && inputRef.current?.click()}>
+      )}
+        onClick={() => !disabled && !value && inputRef.current?.click()}
+        onDragOver={(e) => {
+          e.preventDefault();
+          if (!disabled && !value) setIsDragging(true);
+        }}
+        onDragLeave={() => setIsDragging(false)}
+        onDrop={(e) => {
+          e.preventDefault();
+          setIsDragging(false);
+          if (!disabled && !value && !isUploading) void handleFileSelect(e.dataTransfer.files[0]);
+        }}
+      >
         <Input
           ref={inputRef}
           type="file"
@@ -312,7 +163,7 @@ export function AdvancedUpload({
             .map(([_, exts]) => exts)
             .flat()
             .join(',')}
-          onChange={handleFileSelect}
+          onChange={(e) => void handleFileSelect(e.target.files?.[0])}
           disabled={disabled || isUploading}
           className="hidden"
         />
@@ -326,7 +177,7 @@ export function AdvancedUpload({
             )}>
               <Image
                 src={safeImageSrc(value)}
-                alt="Image uploadée"
+                alt="Image choisie"
                 fill
                 className={cn(
                   "object-cover transition-transform hover:scale-105",
@@ -379,10 +230,10 @@ export function AdvancedUpload({
                 <Progress value={uploadProgress} className="h-2 w-full" />
                 <div className="space-y-1">
                   <p className="text-sm font-medium">
-                    {uploadProgress < 70 ? "Compression..." : "Upload..."}
+                    {uploadProgress < 70 ? "Compression..." : "Envoi..."}
                   </p>
                   <p className="text-xs text-muted-foreground">
-                    {uploadProgress}% complet
+                    {uploadProgress} %
                   </p>
                 </div>
               </div>
@@ -398,10 +249,10 @@ export function AdvancedUpload({
                 {!isRounded && (
                   <div className="text-center space-y-1">
                     <p className="text-sm font-medium text-foreground">
-                      Glissez-déposez ou cliquez pour uploader
+                      Glissez-déposez ou cliquez pour choisir une image
                     </p>
                     <p className="text-xs text-muted-foreground">
-                      PNG, JPG, WEBP (max. {maxSizeMB}MB)
+                      PNG, JPG, WEBP (réduite à {maxSizeMB} Mo)
                     </p>
                   </div>
                 )}
@@ -418,23 +269,8 @@ export function AdvancedUpload({
                     className="gap-2"
                   >
                     <Upload className="h-4 w-4" />
-                    Uploader
+                    Choisir
                   </Button>
-                  {showInternalSelection && (
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setIsInternalDialogOpen(true);
-                      }}
-                      className="gap-2"
-                    >
-                      <Grid3X3 className="h-4 w-4" />
-                      Bibliothèque
-                    </Button>
-                  )}
                 </div>
                 {error && (
                   <div className="bg-destructive/10 border border-destructive/20 rounded-md p-3 text-center">
@@ -456,147 +292,6 @@ export function AdvancedUpload({
         )}
       </div>
 
-      {/* Dialog de sélection d'images internes */}
-      {showInternalSelection && (
-        <Drawer open={isInternalDialogOpen} onOpenChange={handleDialogOpenChange}>
-          <DrawerContent className="h-[85vh] p-0 overflow-hidden">
-            <DrawerHeader className="px-6 pt-6 pb-4 border-b">
-              <DrawerTitle className="flex items-center gap-2">
-                <Grid3X3 className="h-5 w-5" />
-                <Typography component="h6" variant="h6" weight="semibold">
-                  Bibliothèque d&apos;images
-                </Typography>
-              </DrawerTitle>
-              <DrawerDescription>
-                <Typography component="span" variant="body-sm" theme="muted">
-                  Sélectionnez une image depuis votre bibliothèque ({internalImagesFolder})
-                </Typography>
-              </DrawerDescription>
-              
-              {/* Barre de recherche */}
-              <div className="relative mt-4">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                <Input
-                  placeholder="Rechercher une image..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-10"
-                />
-              </div>
-            </DrawerHeader>
-
-            <div className="flex-1 flex flex-col overflow-hidden">
-              {/* Navigation des catégories - Version Desktop (Tabs) */}
-              {isDesktop && internalImages.length > 0 && (
-                <Tabs 
-                  value={selectedCategory} 
-                  onValueChange={setSelectedCategory}
-                  className="px-6 pt-4"
-                >
-                  <ScrollArea className="w-full">
-                    <TabsList className="w-max justify-start h-auto p-1 bg-muted/50">
-                      <TooltipProvider>
-                        {internalImages.map((category) => (
-                          <Tooltip key={category.path}>
-                            <TooltipTrigger asChild>
-                              <CategoryTab category={category} />
-                            </TooltipTrigger>
-                            {!isDesktop && (
-                              <TooltipContent side="top">
-                                <Typography component="span" variant="caption1">
-                                  {category.displayName} ({category.totalImages})
-                                </Typography>
-                              </TooltipContent>
-                            )}
-                          </Tooltip>
-                        ))}
-                      </TooltipProvider>
-                    </TabsList>
-                  </ScrollArea>
-                </Tabs>
-              )}
-
-              {/* Navigation des catégories - Version Mobile (Carousel) */}
-              {!isDesktop && internalImages.length > 0 && (
-                <div className="px-4 pt-4">
-                  <Carousel
-                    ref={carouselRef}
-                    opts={{
-                      align: "start",
-                      dragFree: true,
-                    }}
-                    className="w-full"
-                  >
-                    <CarouselContent>
-                      {internalImages.map((category) => (
-                        <CategoryCarouselItem key={category.path} category={category} />
-                      ))}
-                    </CarouselContent>
-                    <CarouselPrevious className="left-2 h-8 w-8" />
-                    <CarouselNext className="right-2 h-8 w-8" />
-                  </Carousel>
-                </div>
-              )}
-
-              {/* Grille d'images */}
-              <ScrollArea className="flex-1 p-6 max-md:p-3 overflow-y-auto">
-                {isLoadingCategories ? (
-                  <div className="flex flex-col items-center justify-center h-48 text-center">
-                    <Loader2 className="h-8 w-8 animate-spin text-primary mb-4" />
-                    <Typography component="p" variant="body-base" theme="muted" weight="medium">
-                      Chargement des images...
-                    </Typography>
-                  </div>
-                ) : filteredImages.length > 0 ? (
-                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
-                    {filteredImages.map((image, index) => (
-                      <div
-                        key={index}
-                        className="group relative aspect-square cursor-pointer rounded-lg overflow-hidden border hover:border-primary transition-all"
-                        onClick={() => handleInternalImageSelect(image)}
-                      >
-                        <Image
-                          src={image.url}
-                          alt={`Image ${index + 1}`}
-                          fill
-                          className="object-cover transition-transform group-hover:scale-105"
-                          sizes="(max-width: 768px) 50vw, 33vw"
-                        />
-                        <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors" />
-                        <div className="absolute bottom-2 left-2 right-2">
-                          <div className="bg-black/70 rounded px-2 py-1">
-                            <Typography variant="caption2" component="span" theme="white" className="truncate block">
-                              {image.name}
-                            </Typography>
-                            <Typography variant="caption3" component="span" theme="white" className="opacity-80">
-                              {formatFileSize(image.size)}
-                            </Typography>
-                          </div>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                ) : (
-                  <div className="flex flex-col items-center justify-center h-48 text-center">
-                    <ImageIcon className="h-12 w-12 text-muted-foreground mb-4" />
-                    <Typography variant="body-base" component="span" theme="muted" weight="medium">
-                      {internalImages.length === 0 ? "Aucune catégorie d'images disponible" : "Aucune image trouvée"}
-                    </Typography>
-                    <Typography variant="body-sm" component="span" theme="muted" className="mt-1">
-                      {internalImages.length === 0 
-                        ? `Ajoutez des images dans le dossier /public/${internalImagesFolder}` 
-                        : searchQuery 
-                          ? "Essayez une autre recherche" 
-                          : "Cette catégorie est vide"
-                      }
-                    </Typography>
-                  </div>
-                )}
-              </ScrollArea>
-            </div>
-          </DrawerContent>
-        </Drawer>
-      )}
     </div>
   );
 }

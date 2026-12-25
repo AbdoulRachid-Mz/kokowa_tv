@@ -16,6 +16,7 @@ export const GET = webRoute("Impossible de charger les archives.", async (reques
     position: searchParams.get('position') ? Number(searchParams.get('position')) : undefined,
     date_from: searchParams.get('date_from') || undefined,
     date_to: searchParams.get('date_to') || undefined,
+    sort: searchParams.get('sort') || undefined,
     with_fighter: searchParams.get('with_fighter') === 'true',
     with_region: searchParams.get('with_region') === 'true',
     with_edition: searchParams.get('with_edition') === 'true',

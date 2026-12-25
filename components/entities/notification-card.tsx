@@ -1,31 +1,11 @@
-import { Card, CardContent } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Typography } from "@/components/ui/typography";
 import { Notification } from "@/types";
-import {
-  Bell,
-  BellRing,
-  Swords,
-  Trophy,
-  User,
-  MessageSquare,
-  AlertTriangle,
-  Info,
-  Calendar,
-  Clock,
-  Eye,
-  EyeOff,
-  Check,
-  ExternalLink,
-  Trash2,
-  MoreHorizontal,
-  Pencil,
-} from "lucide-react";
+import { Bell, BellRing, Check, MessageSquare, Swords, Trophy, User } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { useState } from "react";
-import { BaseCardProps } from "./entity-cards";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { NOTIFICATION_PRIORITIES, NOTIFICATION_TYPES } from "@/utils/format-labels";
+import { BaseCardProps, CardActionMenu } from "./entity-cards";
 
 export function NotificationCard({
   item: notification,
@@ -37,11 +17,14 @@ export function NotificationCard({
   onEdit,
   onView,
   onDelete,
+  onMarkAsRead,
   className,
-}: BaseCardProps<Notification>) {
+}: BaseCardProps<Notification> & {
+  onMarkAsRead?: (notification: Notification) => void;
+}) {
   const isListView = viewMode === "list";
   const isCompact = viewMode === "compact" || isMini;
-  const [isRead, setIsRead] = useState(notification.is_read);
+  const isRead = notification.is_read;
 
   const handleMainAction = () => {
     if (!isCliquable) return;
@@ -64,24 +47,8 @@ export function NotificationCard({
     }
   };
 
-  const getNotificationTypeColor = () => {
-    switch (notification.notification_type) {
-      case "match_update": return "bg-blue-100 text-blue-800";
-      case "fighter_update": return "bg-green-100 text-green-800";
-      case "competition_update": return "bg-purple-100 text-purple-800";
-      case "achievement": return "bg-yellow-100 text-yellow-800";
-      case "message": return "bg-indigo-100 text-indigo-800";
-      default: return "bg-gray-100 text-gray-800";
-    }
-  };
-
-  const getPriorityColor = () => {
-    switch (notification.priority) {
-      case "high": return "bg-red-100 text-red-800";
-      case "medium": return "bg-orange-100 text-orange-800";
-      default: return "bg-gray-100 text-gray-800";
-    }
-  };
+  const type = NOTIFICATION_TYPES[notification.notification_type];
+  const priority = NOTIFICATION_PRIORITIES[notification.priority];
 
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
@@ -95,12 +62,25 @@ export function NotificationCard({
     if (diffMins < 60) return `Il y a ${diffMins} min`;
     if (diffHours < 24) return `Il y a ${diffHours} h`;
     if (diffDays < 7) return `Il y a ${diffDays} j`;
-    return date.toLocaleDateString();
+    return date.toLocaleDateString("fr-FR");
   };
 
   const isExpired = notification.expires_at && new Date(notification.expires_at) < new Date();
   const NotificationIcon = getNotificationIcon();
   const hasActions = onEdit || onView || onDelete;
+  const actionMenu = (
+    <CardActionMenu
+      entityName="cette notification"
+      onEdit={onEdit ? () => onEdit(notification) : undefined}
+      onView={onView ? () => onView(notification) : undefined}
+      onDelete={onDelete ? () => onDelete(notification) : undefined}
+      extraActions={
+        onMarkAsRead && !isRead
+          ? [{ id: "read", label: "Marquer comme lue", icon: Check, onClick: () => onMarkAsRead(notification) }]
+          : []
+      }
+    />
+  );
 
   const getStatusBorder = (status?: string) => {
     if (!isRead) return "border-l-4 border-l-blue-500";
@@ -143,7 +123,7 @@ export function NotificationCard({
               </Typography>
               {!isListView && hasActions && (
                 <div className="flex-shrink-0" onClick={e => e.stopPropagation()}>
-                  <CardActionMenu onEdit={onEdit ? () => onEdit(notification) : undefined} onView={onView ? () => onView(notification) : undefined} onDelete={onDelete ? () => onDelete(notification) : undefined} />
+                  {actionMenu}
                 </div>
               )}
             </div>
@@ -159,7 +139,7 @@ export function NotificationCard({
 
           {isListView && hasActions && (
             <div className="flex-shrink-0 ml-auto" onClick={e => e.stopPropagation()}>
-              <CardActionMenu onEdit={onEdit ? () => onEdit(notification) : undefined} onView={onView ? () => onView(notification) : undefined} onDelete={onDelete ? () => onDelete(notification) : undefined} />
+              {actionMenu}
             </div>
           )}
         </div>
@@ -172,11 +152,11 @@ export function NotificationCard({
             </Typography>
 
             <div className="flex flex-wrap gap-2 pt-1">
-              <Badge variant="outline" className={cn("text-[9px] h-4", getNotificationTypeColor())}>
-                {notification.notification_type.replace("_", " ")}
+              <Badge variant="outline" className={cn("text-[9px] h-4", type?.color)}>
+                {type?.label ?? notification.notification_type}
               </Badge>
-              <Badge variant="outline" className={cn("text-[9px] h-4", getPriorityColor())}>
-                {notification.priority}
+              <Badge variant="outline" className={cn("text-[9px] h-4", priority?.color)}>
+                {priority?.label ?? notification.priority}
               </Badge>
               {notification.user && (
                 <div className="flex items-center gap-1 text-[10px] text-muted-foreground ml-auto">
@@ -189,36 +169,5 @@ export function NotificationCard({
         )}
       </div>
     </Card>
-  );
-}
-
-function CardActionMenu({ onEdit, onView, onDelete }: { onEdit?: () => void, onView?: () => void, onDelete?: () => void }) {
-  if (!onEdit && !onView && !onDelete) return null;
-  
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full bg-primary/20 text-primary">
-          <MoreHorizontal className="h-4 w-4" />
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
-        {onView && (
-          <DropdownMenuItem onClick={onView}>
-            <Eye className="h-4 w-4 mr-2" /> Voir
-          </DropdownMenuItem>
-        )}
-        {onEdit && (
-          <DropdownMenuItem onClick={onEdit}>
-            <Pencil className="h-4 w-4 mr-2" /> Modifier
-          </DropdownMenuItem>
-        )}
-        {onDelete && (
-          <DropdownMenuItem onClick={onDelete} className="text-destructive">
-            <Trash2 className="h-4 w-4 mr-2" /> Supprimer
-          </DropdownMenuItem>
-        )}
-      </DropdownMenuContent>
-    </DropdownMenu>
   );
 }

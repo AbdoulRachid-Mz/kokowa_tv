@@ -218,8 +218,6 @@ export default function CompetitionForm({
               maxWidthOrHeight={1920}
               uploadPath="competitions"
               isRounded={false}
-              showInternalSelection={true}
-              internalImagesFolder="competitions"
               emptyPreview={
                 <div className="text-center border-2 border-dashed border-gray-300 rounded-lg p-6">
                   <ImageIcon className="mx-auto h-10 w-10 text-gray-400 mb-2" />

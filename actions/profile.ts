@@ -1,7 +1,7 @@
 "use server";
 
 import { z } from "zod";
-import { query } from "@/lib/db/neon-client";
+import { query, queryOne } from "@/lib/db/neon-client";
 import { requireUser } from "@/lib/server/action-guard";
 
 export interface Favorite {
@@ -84,6 +84,15 @@ export async function updateMyProfile(
     }
 
     const { username, first_name, last_name, phone_number, bio } = parsed.data;
+    const taken = await queryOne(
+      "SELECT 1 FROM users WHERE username = $1 AND id <> $2",
+      [username, Number(user.user_id)],
+    );
+    if (taken) {
+      const message = "Ce nom d'utilisateur est déjà pris.";
+      return { success: false, error: message, fields: { username: message } };
+    }
+
     await query(
       `UPDATE users
        SET username = $2, first_name = $3, last_name = $4, phone_number = $5, bio = $6,
@@ -93,10 +102,6 @@ export async function updateMyProfile(
     );
     return { success: true };
   } catch (error) {
-    if ((error as { code?: string })?.code === "23505") {
-      const message = "Ce nom d'utilisateur est déjà pris.";
-      return { success: false, error: message, fields: { username: message } };
-    }
     console.error("updateMyProfile:", error);
     return { success: false, error: "Vos modifications n'ont pas pu être enregistrées. Réessayez." };
   }

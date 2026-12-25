@@ -4,7 +4,6 @@ import { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
-import { z } from "zod";
 import { notificationSchema, NotificationInput } from "@/validation/schemas";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -29,11 +28,15 @@ import { CalendarIcon } from "lucide-react";
 import { format } from "date-fns";
 import { fr } from "date-fns/locale";
 import { cn } from "@/lib/utils";
+import { useQueryClient } from "@tanstack/react-query";
+import { fetchJson } from "@/lib/client/fetch-json";
+import { NOTIFICATION_ENTITIES, NOTIFICATION_PRIORITIES, NOTIFICATION_TYPES } from "@/utils/format-labels";
 import { toast } from "sonner";
 
 export default function NotificationFormPage() {
   const params = useParams();
   const router = useRouter();
+  const queryClient = useQueryClient();
   const notificationId = params.notificationId as string;
   // Sur /create il n'y a pas d'identifiant dans l'adresse (undefined) : mode création.
   const isEditMode = Boolean(notificationId) && notificationId !== "create";
@@ -54,15 +57,15 @@ export default function NotificationFormPage() {
   } = useForm<NotificationInput>({
     resolver: zodResolver(notificationSchema) as any,
     defaultValues: {
-      user_id: 1, // TODO: ID utilisateur
+      user_id: undefined, // à choisir : aucun envoi par défaut à un utilisateur
       title: "",
       message: "",
       notification_type: "system_notification",
       entity_type: undefined,
       entity_id: undefined,
-      action_url: "",
-      priority: "medium", // obligatoire, même si default dans Zod
-      is_read: false, // obligatoire, même si default dans Zod
+      action_url: undefined,
+      priority: "medium",
+      is_read: false,
       expires_at: undefined,
     },
   });
@@ -93,9 +96,7 @@ export default function NotificationFormPage() {
     if (isEditMode) {
       const fetchNotification = async () => {
         try {
-          const response = await fetch(`/api/notifications/${notificationId}`);
-          if (response.ok) {
-            const data = await response.json();
+          const data = await fetchJson<any>(`/api/notifications/${notificationId}`);
 
             // Préparer les valeurs pour le formulaire
             const formValues: NotificationInput = {
@@ -106,7 +107,7 @@ export default function NotificationFormPage() {
               is_read: data.is_read ?? false,
               entity_type: data.entity_type || undefined,
               entity_id: data.entity_id || undefined,
-              action_url: data.action_url || "",
+              action_url: data.action_url || undefined,
               priority: data.priority,
               expires_at: data.expires_at || undefined,
             };
@@ -116,13 +117,9 @@ export default function NotificationFormPage() {
             }
 
             reset(formValues);
-          } else {
-            toast.error("Erreur lors du chargement de la notification");
-            router.push("/ad/notifications");
-          }
         } catch (error) {
-          console.error("Erreur:", error);
-          toast.error("Erreur réseau");
+          toast.error((error as Error).message);
+          router.push("/ad/notifications");
         }
       };
       fetchNotification();
@@ -134,35 +131,20 @@ export default function NotificationFormPage() {
     setFormError(null);
 
     try {
-      // Nettoyer les données
-      const cleanedData = {
-        ...data,
-        entity_id: data.entity_id ? Number(data.entity_id) : undefined,
-      };
-
       const formData = new FormData();
-      Object.entries(cleanedData).forEach(([key, value]) => {
+      Object.entries(data).forEach(([key, value]) => {
         if (value !== undefined && value !== null && value !== "") {
           formData.append(key, value.toString());
         }
       });
 
-      const url = isEditMode
-        ? `/api/notifications/${notificationId}`
-        : "/api/notifications";
-      const method = isEditMode ? "PUT" : "POST";
+      await fetchJson(
+        isEditMode ? `/api/notifications/${notificationId}` : "/api/notifications",
+        { method: isEditMode ? "PUT" : "POST", body: formData },
+      );
 
-      const response = await fetch(url, {
-        method,
-        body: formData,
-      });
-
-      const result = await response.json();
-
-      if (!response.ok) {
-        throw new Error(result.error || "Erreur lors de l'enregistrement");
-      }
-
+      queryClient.invalidateQueries({ queryKey: ["entities", "notifications"] });
+      queryClient.invalidateQueries({ queryKey: ["entity-stats", "notifications"] });
       toast.success(
         isEditMode
           ? "Notification modifiée avec succès"
@@ -185,31 +167,6 @@ export default function NotificationFormPage() {
       setLoading(false);
     }
   };
-
-  const notificationTypes = [
-    { value: "system_notification", label: "Système" },
-    { value: "match_update", label: "Mise à jour de combat" },
-    { value: "fighter_update", label: "Mise à jour de lutteur" },
-    { value: "competition_update", label: "Mise à jour de compétition" },
-    { value: "achievement", label: "Récompense" },
-    { value: "message", label: "Message" },
-  ];
-
-  const priorities = [
-    { value: "low", label: "Basse" },
-    { value: "medium", label: "Moyenne" },
-    { value: "high", label: "Haute" },
-  ];
-
-  const entityTypes = [
-    { value: "", label: "Aucune" },
-    { value: "article", label: "Article" },
-    { value: "match", label: "Combat" },
-    { value: "fighter", label: "Lutteur" },
-    { value: "competition", label: "Compétition" },
-    { value: "user", label: "Utilisateur" },
-    { value: "message", label: "Message" },
-  ];
 
   return (
     <Card className="max-w-4xl mx-auto">
@@ -235,7 +192,7 @@ export default function NotificationFormPage() {
             </Label>
             <Select
               value={selectedUserId?.toString() || ""}
-              onValueChange={(value) => setValue("user_id", Number(value))}
+              onValueChange={(value) => setValue("user_id", Number(value), { shouldValidate: true })}
               disabled={loadingUsers}
             >
               <SelectTrigger>
@@ -293,9 +250,9 @@ export default function NotificationFormPage() {
                   <SelectValue placeholder="Sélectionner un type" />
                 </SelectTrigger>
                 <SelectContent>
-                  {notificationTypes.map((type) => (
-                    <SelectItem key={type.value} value={type.value}>
-                      {type.label}
+                  {Object.entries(NOTIFICATION_TYPES).map(([value, { label }]) => (
+                    <SelectItem key={value} value={value}>
+                      {label}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -330,22 +287,14 @@ export default function NotificationFormPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
               <Label htmlFor="entity_type">
-                Type d'entité associée (optionnel)
+                Sujet concerné (optionnel)
               </Label>
               <Select
-                value={watch("entity_type") || ""}
+                value={watch("entity_type") || "none"}
                 onValueChange={(value) =>
                   setValue(
                     "entity_type",
-                    value
-                      ? (value as
-                          | "match"
-                          | "article"
-                          | "message"
-                          | "user"
-                          | "fighter"
-                          | "competition")
-                      : undefined
+                    value === "none" ? undefined : (value as NotificationInput["entity_type"])
                   )
                 }
               >
@@ -353,9 +302,10 @@ export default function NotificationFormPage() {
                   <SelectValue placeholder="Sélectionner un type" />
                 </SelectTrigger>
                 <SelectContent>
-                  {entityTypes.map((type) => (
-                    <SelectItem key={type.value} value={type.value}>
-                      {type.label}
+                  <SelectItem value="none">Aucun</SelectItem>
+                  {Object.entries(NOTIFICATION_ENTITIES).map(([value, label]) => (
+                    <SelectItem key={value} value={value}>
+                      {label}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -369,14 +319,16 @@ export default function NotificationFormPage() {
 
             <div>
               <Label htmlFor="entity_id">
-                ID de l'entité associée (optionnel)
+                Numéro du sujet (optionnel)
               </Label>
               <Input
                 id="entity_id"
                 type="number"
                 min="0"
-                {...register("entity_id", { valueAsNumber: true })}
-                placeholder="ID numérique"
+                {...register("entity_id", {
+                  setValueAs: (value) => (value ? Number(value) : undefined),
+                })}
+                placeholder="Ex. : 12"
               />
               {errors.entity_id && (
                 <p className="text-red-500 text-sm mt-1">
@@ -389,15 +341,16 @@ export default function NotificationFormPage() {
           {/* URL d'action et priorité */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
-              <Label htmlFor="action_url">URL d'action (optionnel)</Label>
+              <Label htmlFor="action_url">Lien à ouvrir (optionnel)</Label>
               <Input
                 id="action_url"
-                type="url"
-                {...register("action_url")}
-                placeholder="https://example.com/action"
+                type="text"
+                inputMode="url"
+                {...register("action_url", { setValueAs: (value) => value || undefined })}
+                placeholder="/matches/12 ou https://…"
               />
-              <p className="text-xs text-gray-500 mt-1">
-                URL vers laquelle rediriger lors du clic
+              <p className="text-xs text-muted-foreground mt-1">
+                Page ouverte quand on touche la notification
               </p>
               {errors.action_url && (
                 <p className="text-red-500 text-sm mt-1">
@@ -416,9 +369,9 @@ export default function NotificationFormPage() {
                   <SelectValue placeholder="Sélectionner une priorité" />
                 </SelectTrigger>
                 <SelectContent>
-                  {priorities.map((priority) => (
-                    <SelectItem key={priority.value} value={priority.value}>
-                      {priority.label}
+                  {Object.entries(NOTIFICATION_PRIORITIES).map(([value, { label }]) => (
+                    <SelectItem key={value} value={value}>
+                      {label}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -490,8 +443,8 @@ export default function NotificationFormPage() {
           <Alert>
             <AlertDescription>
               {isEditMode
-                ? "Modifiez les informations de la notification. Les changements seront visibles immédiatement."
-                : "La notification sera envoyée immédiatement. Vous pouvez la planifier pour plus tard en définissant une date d'expiration."}
+                ? "Les changements sont visibles immédiatement. La notification n'est pas renvoyée sur le téléphone."
+                : "La notification est envoyée dès l'enregistrement. Après sa date d'expiration, elle n'apparaît plus dans la liste."}
             </AlertDescription>
           </Alert>
 

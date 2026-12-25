@@ -514,8 +514,7 @@ export async function updatePhase(id: number, formData: FormData) {
         start_date = $6, 
         end_date = $7,
         is_active = $8,
-        is_completed = $9,
-        updated_at = CURRENT_TIMESTAMP
+        is_completed = $9
       WHERE id = $10
     `;
     
@@ -563,7 +562,7 @@ export async function togglePhaseStatus(id: number, isActive: boolean) {
 
     const sql = `
       UPDATE phases 
-      SET is_active = $1, updated_at = CURRENT_TIMESTAMP
+      SET is_active = $1
       WHERE id = $2
     `;
     

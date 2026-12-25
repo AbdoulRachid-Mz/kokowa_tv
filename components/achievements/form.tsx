@@ -41,7 +41,9 @@ import { Badge } from "@/components/ui/badge";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 import { Loader2, Trophy, Medal, Calendar, MapPin, User } from "lucide-react";
 import { AdvancedUpload } from "../ui/advanced-upload";
-import { archiveFighterAchievement, createArchiveFighterAchievement } from "@/actions/archives";
+import { useQueryClient } from "@tanstack/react-query";
+import { fetchJson } from "@/lib/client/fetch-json";
+import { ACHIEVEMENT_TYPES, achievementPosition, achievementType } from "@/utils/format-labels";
 
 interface AchievementFormProps {
   // Pour la création
@@ -64,6 +66,7 @@ export function AchievementForm({
   onCancel,
 }: AchievementFormProps) {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const [loading, setLoading] = useState(false);
   const [initialLoading, setInitialLoading] = useState(!!achievementId);
   const [fighters, setFighters] = useState<Fighter[]>([]);
@@ -113,22 +116,6 @@ export function AchievementForm({
     return types[type] || "distingué à";
   };
 
-  const getTypeLabelDisplay = (type: string) => {
-    const types: Record<string, { label: string; icon: string }> = {
-      competition: { label: "Compétition", icon: "🏆" },
-      kirari: { label: "Kirari", icon: "💪" },
-      "fair-play": { label: "Fair-Play", icon: "🤝" },
-      point: { label: "Point", icon: "🎯" },
-      walki: { label: "Walki", icon: "🦶" },
-      dance: { label: "Danse", icon: "💃" },
-      tchali_tchali: { label: "Tchali Tchali", icon: "🔥" },
-      once_beat: { label: "Terrassé une fois", icon: "👊" },
-      best_beaten: { label: "Meilleur combat", icon: "🥊" },
-      other: { label: "Autre", icon: "🏅" },
-    };
-    return types[type] || { label: type, icon: "🏅" };
-  };
-
   const generateDynamicDescription = (): string => {
     const fighterId = form.getValues("fighter_id");
     const regionId = form.getValues("region_id");
@@ -141,7 +128,7 @@ export function AchievementForm({
     const region = regions.find((r) => r.id === regionId);
     const edition = editions.find((e) => e.id === editionId);
 
-    const positionLabel = getPositionLabel(position).label;
+    const positionLabel = achievementPosition(position).label;
     const typeLabel = getTypeLabel(type);
 
     const parts: string[] = [];
@@ -203,6 +190,7 @@ export function AchievementForm({
 
   // Met à jour la description et le titre dynamiquement lors des changements
   useEffect(() => {
+    if (isEditMode) return; // textes déjà rédigés
     const subscription = form.watch((value, { name }) => {
       if (
         name === "fighter_id" ||
@@ -301,6 +289,7 @@ export function AchievementForm({
       const currentRegionId = form.getValues("region_id");
 
       const duplicate = list.find((a: any) => {
+        if (a.id === achievementId) return false;
         if (a.type !== currentType) return false;
         if (a.position !== currentPosition) return false;
         if (a.fighter_id && a.fighter_id === currentFighterId) return true;
@@ -310,7 +299,7 @@ export function AchievementForm({
 
       if (duplicate) {
         setDuplicateAlert(
-          `Un palmarès similaire existe déjà pour cette édition (type: ${duplicate.type}, position: ${duplicate.position}). Vous pouvez continuer la modification si nécessaire.`,
+          `Un palmarès similaire existe déjà pour cette édition (${achievementType(duplicate.type).label}, ${achievementPosition(duplicate.position).label}). Vous pouvez continuer si nécessaire.`,
         );
       } else {
         setDuplicateAlert(null);
@@ -452,40 +441,17 @@ export function AchievementForm({
   const onSubmit = async (data: FighterAchievementInput) => {
     setLoading(true);
     try {
-      // Archiver l'ancien palmarès si on est en mode création
-      if (!isEditMode && achievementId) {
-        await archiveFighterAchievement(achievementId);
-      }
+      await fetchJson(isEditMode ? `/api/archives/${achievementId}` : "/api/archives", {
+        method: isEditMode ? "PUT" : "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
+      toast.success(isEditMode ? "Palmarès modifié avec succès" : "Palmarès créé avec succès");
+      queryClient.invalidateQueries({ queryKey: ["entities", "archives"] });
+      queryClient.invalidateQueries({ queryKey: ["entity-stats", "archives"] });
 
-      if (isEditMode && achievementId) {
-        await archiveFighterAchievement(achievementId);
-      }
-
-      // Créer le nouveau palmarès dans les archives
-      const archiveData = {
-        ...data,
-        archive_reason: isEditMode ? "Modification via formulaire admin" : "Création via formulaire admin",
-        original_id: isEditMode ? achievementId : null,
-      };
-
-      const result = isEditMode
-        ? await createArchiveFighterAchievement(archiveData)
-        : await createArchiveFighterAchievement(archiveData);
-
-      if (result.success) {
-        toast.success(
-          isEditMode ? "Palmarès modifié avec succès" : "Palmarès créé avec succès"
-        );
-        
-        if (onSuccess) {
-          onSuccess();
-        } else {
-          router.push("/ad/achievements");
-          router.refresh();
-        }
-      } else {
-        throw new Error(result.message || "Erreur lors de l'enregistrement");
-      }
+      if (onSuccess) onSuccess();
+      else router.push("/ad/achievements");
     } catch (error) {
       console.error("Error saving achievement:", error);
       toast.error(
@@ -494,18 +460,6 @@ export function AchievementForm({
     } finally {
       setLoading(false);
     }
-  };
-
-  const getPositionLabel = (position: string) => {
-    const positions: Record<string, { label: string; icon: string; color: string }> = {
-      "1st": { label: "🥇 1ère Place", icon: "🥇", color: "bg-yellow-100 text-yellow-800" },
-      "2nd": { label: "🥈 2ème Place", icon: "🥈", color: "bg-gray-100 text-gray-800" },
-      "3rd": { label: "🥉 3ème Place", icon: "🥉", color: "bg-orange-100 text-orange-800" },
-      finalist: { label: "🏆 Finaliste", icon: "🏆", color: "bg-purple-100 text-purple-800" },
-      semifinalist: { label: "🎯 Demi-finaliste", icon: "🎯", color: "bg-blue-100 text-blue-800" },
-      quarterfinalist: { label: "⭐ Quart-de-finaliste", icon: "⭐", color: "bg-green-100 text-green-800" },
-    };
-    return positions[position] || { label: position, icon: "🏅", color: "bg-gray-100" };
   };
 
   if (initialLoading) {
@@ -769,7 +723,7 @@ export function AchievementForm({
                       control={form.control}
                       name="position"
                       render={({ field }) => {
-                        const positionInfo = getPositionLabel(field.value);
+                        const positionInfo = achievementPosition(field.value);
                         return (
                           <FormItem>
                             <FormLabel>Position *</FormLabel>
@@ -814,7 +768,7 @@ export function AchievementForm({
                             </Select>
                             <FormDescription>
                               <Badge className={positionInfo.color}>
-                                {positionInfo.label}
+                                {positionInfo.icon} {positionInfo.label}
                               </Badge>
                             </FormDescription>
                             <FormMessage />
@@ -828,7 +782,7 @@ export function AchievementForm({
                       control={form.control}
                       name="type"
                       render={({ field }) => {
-                        const typeInfo = getTypeLabelDisplay(field.value);
+                        const typeInfo = achievementType(field.value);
                         return (
                           <FormItem>
                             <FormLabel>Type *</FormLabel>
@@ -839,36 +793,13 @@ export function AchievementForm({
                                 </SelectTrigger>
                               </FormControl>
                               <SelectContent>
-                                <SelectItem value="competition">
-                                  <span className="flex items-center gap-2">🏆 Compétition</span>
-                                </SelectItem>
-                                <SelectItem value="kirari">
-                                  <span className="flex items-center gap-2">💪 Kirari</span>
-                                </SelectItem>
-                                <SelectItem value="fair-play">
-                                  <span className="flex items-center gap-2">🤝 Fair-Play</span>
-                                </SelectItem>
-                                <SelectItem value="point">
-                                  <span className="flex items-center gap-2">🎯 Point</span>
-                                </SelectItem>
-                                <SelectItem value="walki">
-                                  <span className="flex items-center gap-2">🦶 Walki</span>
-                                </SelectItem>
-                                <SelectItem value="dance">
-                                  <span className="flex items-center gap-2">💃 Danse</span>
-                                </SelectItem>
-                                <SelectItem value="tchali_tchali">
-                                  <span className="flex items-center gap-2">🔥 Tchali Tchali</span>
-                                </SelectItem>
-                                <SelectItem value="once_beat">
-                                  <span className="flex items-center gap-2">👊 Once Beat</span>
-                                </SelectItem>
-                                <SelectItem value="best_beaten">
-                                  <span className="flex items-center gap-2">🥊 Best Beaten</span>
-                                </SelectItem>
-                                <SelectItem value="other">
-                                  <span className="flex items-center gap-2">🏅 Autre</span>
-                                </SelectItem>
+                                {Object.entries(ACHIEVEMENT_TYPES).map(([value, { icon, label }]) => (
+                                  <SelectItem key={value} value={value}>
+                                    <span className="flex items-center gap-2">
+                                      {icon} {label}
+                                    </span>
+                                  </SelectItem>
+                                ))}
                               </SelectContent>
                             </Select>
                             <FormDescription>
@@ -927,13 +858,6 @@ export function AchievementForm({
                               maxWidthOrHeight={1024}
                               uploadPath="achievements/medals"
                               isRounded
-                              showInternalSelection
-                              internalImagesFolder="achievements/medals"
-                              imageFilters={{
-                                withSubfolders: true,
-                                sortBy: "name",
-                                sortOrder: "asc",
-                              }}
                             />
                           </FormControl>
                           <FormDescription>
@@ -959,7 +883,7 @@ export function AchievementForm({
               <CardContent className="space-y-4">
                 <div className="p-3 bg-muted/30 rounded-lg text-center">
                   {(() => {
-                    const posInfo = getPositionLabel(form.watch("position"));
+                    const posInfo = achievementPosition(form.watch("position"));
                     return (
                       <div className="space-y-2">
                         <div className="text-4xl">{posInfo.icon}</div>

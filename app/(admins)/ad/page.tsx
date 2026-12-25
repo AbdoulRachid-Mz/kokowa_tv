@@ -133,8 +133,6 @@ export default function AdminPage() {
       color: "text-blue-600",
       bgColor: "bg-blue-50 dark:bg-blue-900/20",
       description: `${globalStats?.champions || 0} champions`,
-      trend: "+12%",
-      trendPositive: true,
     },
     {
       title: "Compétitions",
@@ -143,8 +141,6 @@ export default function AdminPage() {
       color: "text-green-600",
       bgColor: "bg-green-50 dark:bg-green-900/20",
       description: `${globalStats?.total_competitions || 0} au total`,
-      trend: "+5%",
-      trendPositive: true,
     },
     {
       title: "Combats à Venir",
@@ -153,8 +149,6 @@ export default function AdminPage() {
       color: "text-orange-600",
       bgColor: "bg-orange-50 dark:bg-orange-900/20",
       description: `${globalStats?.completed_matches || 0} terminés`,
-      trend: "+8%",
-      trendPositive: true,
     },
     {
       title: "Utilisateurs",
@@ -163,8 +157,6 @@ export default function AdminPage() {
       color: "text-purple-600",
       bgColor: "bg-purple-50 dark:bg-purple-900/20",
       description: `${globalStats?.total_users || 0} inscrits`,
-      trend: "+15%",
-      trendPositive: true,
     },
   ];
 

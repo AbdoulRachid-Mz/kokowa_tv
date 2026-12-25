@@ -13,9 +13,9 @@ export default function HomePage({ edition, regions, results, fighters, articles
     <div className="space-y-12 pb-12 sm:space-y-16">
       <HeroSection edition={edition} />
       <LiveMatchesSection />
-      <div className="grid gap-12 lg:grid-cols-[3fr_2fr] lg:gap-8">
+      <div className="grid grid-cols-1 gap-12 lg:grid-cols-[3fr_2fr] lg:gap-8">
         <ResultsSection results={results} />
-        {edition && <StandingsSection edition={edition} regions={regions} />}
+        {edition && <StandingsSection editionId={edition.id} regions={regions} />}
       </div>
       <TopFightersSection fighters={fighters} />
       <LatestArticlesSection articles={articles} />

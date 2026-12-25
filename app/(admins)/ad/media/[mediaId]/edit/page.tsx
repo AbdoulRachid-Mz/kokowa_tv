@@ -174,7 +174,7 @@ export default function MediaFormPage() {
   ];
 
   const entityTypes = [
-    { value: "", label: "Aucune" },
+    { value: "none", label: "Aucune" },
     { value: "fighter", label: "Lutteur" },
     { value: "competition", label: "Compétition" },
     { value: "article", label: "Article" },
@@ -213,8 +213,6 @@ export default function MediaFormPage() {
                 maxWidthOrHeight={3840}
                 uploadPath="media"
                 isRounded={false}
-                showInternalSelection={true}
-                internalImagesFolder="media"
                 emptyPreview={
                   <div className="text-center border-2 border-dashed border-gray-300 rounded-lg p-6">
                     <FileUp className="mx-auto h-10 w-10 text-gray-400 mb-2" />
@@ -313,9 +311,9 @@ export default function MediaFormPage() {
             <div>
               <Label htmlFor="entity_type">Type d'entité associée (optionnel)</Label>
               <Select
-                value={watch("entity_type") || ""}
+                value={watch("entity_type") || "none"}
                 onValueChange={(value) =>
-                  setValue("entity_type", value || undefined)
+                  setValue("entity_type", value === "none" ? undefined : value)
                 }
               >
                 <SelectTrigger>

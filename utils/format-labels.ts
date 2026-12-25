@@ -283,3 +283,64 @@ export const formatAdvertisementPosition = (position: string): string => {
       return position;
   }
 };
+
+export interface LabelInfo {
+  label: string;
+  icon: string;
+  color: string;
+}
+
+/** Places d'un palmarès, dans l'ordre d'affichage. */
+export const ACHIEVEMENT_POSITIONS: Record<string, LabelInfo> = {
+  '1st': { label: '1ère place', icon: '🥇', color: 'bg-yellow-100 text-yellow-800' },
+  '2nd': { label: '2ème place', icon: '🥈', color: 'bg-gray-100 text-gray-800' },
+  '3rd': { label: '3ème place', icon: '🥉', color: 'bg-orange-100 text-orange-800' },
+  finalist: { label: 'Finaliste', icon: '🏆', color: 'bg-purple-100 text-purple-800' },
+  semifinalist: { label: 'Demi-finaliste', icon: '🎯', color: 'bg-blue-100 text-blue-800' },
+  quarterfinalist: { label: 'Quart-de-finaliste', icon: '⭐', color: 'bg-green-100 text-green-800' },
+};
+
+/** Distinctions d'un palmarès. */
+export const ACHIEVEMENT_TYPES: Record<string, Omit<LabelInfo, 'color'>> = {
+  competition: { label: 'Compétition', icon: '🏆' },
+  kirari: { label: 'Kirari', icon: '💪' },
+  'fair-play': { label: 'Fair-play', icon: '🤝' },
+  point: { label: 'Points', icon: '🎯' },
+  walki: { label: 'Walki', icon: '🦶' },
+  dance: { label: 'Danse', icon: '💃' },
+  tchali_tchali: { label: 'Tchali tchali', icon: '🔥' },
+  once_beat: { label: 'Terrassé une seule fois', icon: '👊' },
+  best_beaten: { label: 'Meilleur combat', icon: '🥊' },
+  other: { label: 'Autre', icon: '🏅' },
+};
+
+export const achievementPosition = (position: string): LabelInfo =>
+  ACHIEVEMENT_POSITIONS[position] ?? { label: position, icon: '🏅', color: 'bg-gray-100 text-gray-800' };
+
+export const achievementType = (type?: string): Omit<LabelInfo, 'color'> =>
+  ACHIEVEMENT_TYPES[type ?? 'other'] ?? { label: type ?? 'Autre', icon: '🏅' };
+
+export const NOTIFICATION_TYPES: Record<string, { label: string; color: string }> = {
+  system_notification: { label: 'Système', color: 'bg-gray-100 text-gray-800' },
+  match_update: { label: 'Combat', color: 'bg-blue-100 text-blue-800' },
+  fighter_update: { label: 'Lutteur', color: 'bg-green-100 text-green-800' },
+  competition_update: { label: 'Compétition', color: 'bg-purple-100 text-purple-800' },
+  achievement: { label: 'Récompense', color: 'bg-yellow-100 text-yellow-800' },
+  message: { label: 'Message', color: 'bg-indigo-100 text-indigo-800' },
+};
+
+export const NOTIFICATION_PRIORITIES: Record<string, { label: string; color: string }> = {
+  low: { label: 'Basse', color: 'bg-gray-100 text-gray-800' },
+  medium: { label: 'Moyenne', color: 'bg-orange-100 text-orange-800' },
+  high: { label: 'Haute', color: 'bg-red-100 text-red-800' },
+};
+
+/** Élément du site auquel une notification renvoie. */
+export const NOTIFICATION_ENTITIES: Record<string, string> = {
+  article: 'Article',
+  match: 'Combat',
+  fighter: 'Lutteur',
+  competition: 'Compétition',
+  user: 'Utilisateur',
+  message: 'Message',
+};

@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { RegionFlag } from "@/components/pages/regions/region-flag";
-import type { HomeEdition, HomeRegion } from "@/lib/server/home-data";
+import type { HomeRegion } from "@/lib/server/home-data";
 import { SectionHeading } from "./section-heading";
 
-export function StandingsSection({ edition, regions }: { edition: HomeEdition; regions: HomeRegion[] }) {
+export function StandingsSection({ editionId, regions }: { editionId?: number; regions: HomeRegion[] }) {
   const best = regions[0]?.points ?? 0;
   if (best === 0) return null;
 
@@ -15,7 +15,7 @@ export function StandingsSection({ edition, regions }: { edition: HomeEdition; r
       <SectionHeading
         id="classement"
         title="Classement des régions"
-        link={{ href: `/editions/${edition.id}`, label: "L'édition" }}
+        link={editionId ? { href: `/editions/${editionId}`, label: "L'édition" } : undefined}
       />
       <ol className="divide-y rounded-xl border bg-card">
         {regions.map((region) => (

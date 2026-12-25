@@ -1,63 +1,20 @@
-// app/admin/archives/page.tsx
 "use client";
 
+import { useQuery } from "@tanstack/react-query";
+import { Award, EyeOff, Medal, Trophy } from "lucide-react";
 import { useEntityDelete } from "@/components/shared/entity-delete-provider";
 import { EntityList } from "@/components/shared/entity-list";
-import { EntityCards } from "@/components/entities/entity-cards";
-import { useEntityList } from "@/hooks/use-entity-list";
-import { ArchiveFighterAchievement } from "@/types";
-import { Typography } from "@/components/ui/typography";
-import { Card, CardContent } from "@/components/ui/card";
-import { Archive, CheckCircle, Clock, XCircle, TrendingUp, RotateCcw, History } from "lucide-react";
-import { CardStats } from "@/components/entities/card-stats";
-import { useEffect, useState } from "react";
 import { ArchiveAchievementCard } from "@/components/entities/archive-card";
+import { CardStats } from "@/components/entities/card-stats";
+import { useEntityList } from "@/hooks/use-entity-list";
+import { fetchJson } from "@/lib/client/fetch-json";
+import type { AchievementStats } from "@/actions/archives";
+import type { ArchiveFighterAchievement } from "@/types";
 import { useRouter } from "next/navigation";
 
 export default function ArchivesPage() {
   const { deleteHandler } = useEntityDelete();
-  const [stats, setStats] = useState({
-    total_archives: 0,
-    correction_archives: 0,
-    duplicate_archives: 0,
-    error_archives: 0,
-    avg_year: 0,
-  });
   const router = useRouter();
-
-  const handleRestore = async (id: string) => {
-    try {
-      const response = await fetch(`/api/archives/${id}/restore`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-      });
-
-      if (!response.ok) {
-        const error = await response.json();
-        throw new Error(error.message || 'Erreur lors de la restauration');
-      }
-
-      // Recharger les données après restauration
-      onRefresh();
-      // Recharger les statistiques
-      loadStats();
-      
-      // Notification de succès (vous pouvez utiliser votre système de notification ici)
-      console.log('Archive restaurée avec succès');
-    } catch (error) {
-      console.error('Erreur lors de la restauration:', error);
-      // Gérer l'erreur (notification ou message d'erreur)
-    }
-  };
-
-  const handleView = (achievement: ArchiveFighterAchievement) => {
-    router.push(`/ad/achievements/${achievement.id}`);
-  };
-
-  const handleEdit = (achievement: ArchiveFighterAchievement) => {
-    router.push(`/ad/achievements/${achievement.id}/edit`);
-  };
-
   const {
     data,
     total,
@@ -72,9 +29,6 @@ export default function ArchivesPage() {
     setSearchTerm,
     setFilters,
     setViewMode,
-    onAdd,
-    onEdit,
-    onView,
     onExport,
     onRefresh,
   } = useEntityList<ArchiveFighterAchievement>({
@@ -86,67 +40,58 @@ export default function ArchivesPage() {
     router.push("/ad/achievements/create");
   };
 
-  // Charger les statistiques
-  useEffect(() => {
-    loadStats();
-  }, []);
+  const { data: stats } = useQuery({
+    queryKey: ["entity-stats", "archives"],
+    queryFn: () => fetchJson<AchievementStats>("/api/archives/stats"),
+  });
 
-  const loadStats = async () => {
-    try {
-      const response = await fetch('/api/archives/stats');
-      if (response.ok) {
-        const data = await response.json();
-        setStats(data);
-      }
-    } catch (error) {
-      console.error("Erreur chargement statistiques:", error);
-    }
-  };
+  const availableFilters = [
+    {
+      key: "year",
+      label: "Année",
+      options: [
+        { value: "all", label: "Toutes années" },
+        ...(stats?.by_year ?? []).map(({ year }) => ({ value: String(year), label: String(year) })),
+      ],
+    },
+  ];
 
-  // Statistiques pour les archives
   const renderStats = () => {
     const statsList = [
       {
-        label: "Total Archives",
-        value: stats.total_archives,
-        icon: Archive,
+        label: "Total palmarès",
+        value: stats?.total ?? 0,
+        icon: Trophy,
         color: "text-gray-600",
-        description: "Palmarès archivés"
+        description: "Titres et distinctions",
       },
       {
-        label: "Corrections",
-        value: stats.correction_archives,
-        icon: CheckCircle,
-        color: "text-blue-600",
-        description: "Archives de correction"
-      },
-      {
-        label: "Doublons",
-        value: stats.duplicate_archives,
-        icon: TrendingUp,
+        label: "1ères places",
+        value: stats?.first ?? 0,
+        icon: Medal,
         color: "text-yellow-600",
-        description: "Doublons supprimés"
+        description: "Vainqueurs et distinctions",
       },
       {
-        label: "Erreurs",
-        value: stats.error_archives,
-        icon: XCircle,
+        label: "2èmes et 3èmes places",
+        value: (stats?.second ?? 0) + (stats?.third ?? 0),
+        icon: Award,
+        color: "text-blue-600",
+        description: "Autres podiums",
+      },
+      {
+        label: "Masqués",
+        value: stats?.hidden ?? 0,
+        icon: EyeOff,
         color: "text-red-600",
-        description: "Erreurs corrigées"
+        description: "Invisibles sur le site",
       },
     ];
 
     return (
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         {statsList.map((stat, index) => (
-          <CardStats
-            key={index}
-            label={stat.label}
-            value={stat.value}
-            icon={stat.icon}
-            color={stat.color}
-            description={stat.description}
-          />
+          <CardStats key={index} {...stat} />
         ))}
       </div>
     );
@@ -154,8 +99,8 @@ export default function ArchivesPage() {
 
   return (
     <EntityList
-      title="Archives des Palmarès"
-      description="Consultez et gérez les palmarès archivés des lutteurs"
+      title="Palmarès"
+      description="Consultez et gérez les palmarès des lutteurs"
       entityType="archive"
       data={data}
       total={total}
@@ -174,14 +119,14 @@ export default function ArchivesPage() {
       viewMode={viewMode}
       onViewModeChange={setViewMode}
       renderStats={renderStats}
+      availableFilters={availableFilters}
       renderCard={(archive, viewMode) => (
         <ArchiveAchievementCard
           item={archive}
           viewMode={viewMode}
-          onEdit={() => handleEdit(archive)}
-          onView={() => handleView(archive)}
-          onRestore={() => handleRestore(archive.id.toString())}
-          onDelete={deleteHandler("archive", () => "ce palmarès")}
+          onEdit={() => router.push(`/ad/achievements/${archive.id}/edit`)}
+          onView={() => router.push(`/ad/achievements/${archive.id}`)}
+          onDelete={deleteHandler("archive", (a) => `le palmarès « ${a.title} »`)}
         />
       )}
     />

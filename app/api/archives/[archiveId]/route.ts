@@ -1,5 +1,5 @@
 import { webRoute } from "@/lib/server/web-route";
-import { deleteArchiveFighterAchievement, getArchiveFighterAchievements,getArchiveFighterAchievement, updateArchiveFighterAchievement } from '@/actions/archives';
+import { deleteArchiveFighterAchievement, getArchiveFighterAchievement, updateArchiveFighterAchievement } from '@/actions/archives';
 import { NextRequest, NextResponse } from 'next/server';
 
 interface Props {
@@ -36,8 +36,7 @@ export const PUT = webRoute("Impossible de modifier l'archive.", async (request:
     return NextResponse.json({ error: 'ID invalide' }, { status: 400 });
   }
 
-  const formData = await request.formData();
-  const result = await updateArchiveFighterAchievement(id, formData);
+  const result = await updateArchiveFighterAchievement(id, await request.json());
 
   return NextResponse.json(result);
 });

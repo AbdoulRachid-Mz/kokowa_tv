@@ -1,36 +1,17 @@
-// components/entities/entity-cards.tsx
+// components/entities/archive-card.tsx
 "use client";
 
-import { Card, CardContent } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { Typography } from "@/components/ui/typography";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { ArchiveFighterAchievement } from "@/types";
-import {
-  Trophy,
-  User,
-  MapPin,
-  Calendar,
-  History,
-  RotateCcw,
-  Eye,
-  Edit,
-  MoreHorizontal,
-  Trash2,
-  Pencil,
-  RefreshCcw,
-} from "lucide-react";
+import { EyeOff, History, MapPin, User } from "lucide-react";
+import { achievementPosition } from "@/utils/format-labels";
 import { cn } from "@/lib/utils";
 import { BaseCardProps, CardActionMenu } from "./entity-cards";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 
 export { ArchiveCard as ArchiveAchievementCard };
-// components/entities/entity-cards.tsx
+
 export function ArchiveCard({
   item,
   viewMode = "grid",
@@ -41,11 +22,8 @@ export function ArchiveCard({
   onEdit,
   onView,
   onDelete,
-  onRestore,
   className,
-}: BaseCardProps<ArchiveFighterAchievement> & {
-  onRestore?: () => Promise<void>;
-}) {
+}: BaseCardProps<ArchiveFighterAchievement>) {
   const archive = item;
   const isListView = viewMode === "list";
   const isCompact = viewMode === "compact" || isMini;
@@ -58,64 +36,7 @@ export function ArchiveCard({
     else if (onView) onView(archive);
   };
 
-  const getPositionLabel = (position: string) => {
-    const positions: Record<
-      string,
-      { label: string; icon: string; color: string }
-    > = {
-      "1st": {
-        label: "1ère Place",
-        icon: "🥇",
-        color: "bg-yellow-100 text-yellow-800",
-      },
-      "2nd": {
-        label: "2ème Place",
-        icon: "🥈",
-        color: "bg-gray-100 text-gray-800",
-      },
-      "3rd": {
-        label: "3ème Place",
-        icon: "🥉",
-        color: "bg-orange-100 text-orange-800",
-      },
-      finalist: {
-        label: "Finaliste",
-        icon: "🏆",
-        color: "bg-purple-100 text-purple-800",
-      },
-      semifinalist: {
-        label: "Demi-finaliste",
-        icon: "🎯",
-        color: "bg-blue-100 text-blue-800",
-      },
-      quarterfinalist: {
-        label: "Quart-de-finaliste",
-        icon: "⭐",
-        color: "bg-green-100 text-green-800",
-      },
-    };
-    return (
-      positions[position] || {
-        label: position,
-        icon: "🏅",
-        color: "bg-gray-100 text-gray-800",
-      }
-    );
-  };
-
-  const getReasonBadge = (reason?: string) => {
-    const reasons: Record<string, { label: string; color: string }> = {
-      correction: { label: "Correction", color: "bg-blue-100 text-blue-800" },
-      duplicate: { label: "Doublon", color: "bg-yellow-100 text-yellow-800" },
-      error: { label: "Erreur", color: "bg-red-100 text-red-800" },
-    };
-    return (
-      reasons[reason || "other"] || {
-        label: "Autre",
-        color: "bg-gray-100 text-gray-800",
-      }
-    );
-  };
+  const position = achievementPosition(archive.position);
 
   const getStatusBorder = (status?: string) => {
     switch (status) {
@@ -134,7 +55,7 @@ export function ArchiveCard({
     }
   };
 
-  const hasActions = onEdit || onView || onDelete || onRestore;
+  const hasActions = onEdit || onView || onDelete;
 
   return (
     <Card
@@ -177,18 +98,6 @@ export function ArchiveCard({
                     onEdit={onEdit ? () => onEdit(archive) : undefined}
                     onView={onView ? () => onView(archive) : undefined}
                     onDelete={onDelete ? () => onDelete(archive) : undefined}
-                    extraActions={
-                      onRestore
-                        ? [
-                            {
-                              id: "restore",
-                              label: "Restaurer",
-                              icon: RotateCcw,
-                              onClick: onRestore,
-                            },
-                          ]
-                        : []
-                    }
                   />
                 </div>
               )}
@@ -197,11 +106,10 @@ export function ArchiveCard({
               <Badge
                 className={cn(
                   "text-[10px] h-5",
-                  getPositionLabel(archive.position).color,
+                  position.color,
                 )}
               >
-                {getPositionLabel(archive.position).icon}{" "}
-                {getPositionLabel(archive.position).label}
+                {position.icon} {position.label}
               </Badge>
               {archive.year && (
                 <Typography variant="caption2" theme="muted">
@@ -220,18 +128,6 @@ export function ArchiveCard({
                 onEdit={onEdit ? () => onEdit(archive) : undefined}
                 onView={onView ? () => onView(archive) : undefined}
                 onDelete={onDelete ? () => onDelete(archive) : undefined}
-                extraActions={
-                  onRestore
-                    ? [
-                        {
-                          id: "restore",
-                          label: "Restaurer",
-                          icon: RotateCcw,
-                          onClick: onRestore,
-                        },
-                      ]
-                    : []
-                }
               />
             </div>
           )}
@@ -273,18 +169,11 @@ export function ArchiveCard({
               </Typography>
             )}
 
-            {archive.archive_reason && (
-              <div className="pt-1">
-                <Badge
-                  variant="outline"
-                  className={cn(
-                    "text-[9px] h-4",
-                    getReasonBadge(archive.archive_reason).color,
-                  )}
-                >
-                  Raison: {getReasonBadge(archive.archive_reason).label}
-                </Badge>
-              </div>
+            {archive.is_active === false && (
+              <Badge variant="outline" className="text-[9px] h-4 gap-1">
+                <EyeOff className="h-2.5 w-2.5" />
+                Masqué du site
+              </Badge>
             )}
           </div>
         )}

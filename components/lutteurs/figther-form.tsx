@@ -312,8 +312,6 @@ export default function FighterForm({
                   }
                   maxSizeMB={5}
                   uploadPath="fighters/covers"
-                  showInternalSelection
-                  internalImagesFolder="fighters/covers"
                   emptyPreview={
                     <div className="text-center text-muted-foreground">
                       <ImageIcon className="h-10 w-10 mx-auto mb-2" />

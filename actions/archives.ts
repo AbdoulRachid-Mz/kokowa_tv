@@ -4,24 +4,21 @@
 import { requireStaff } from "@/lib/server/action-guard";
 
 import { query, queryOne } from "@/lib/db/neon-client";
-import { revalidatePath, cacheTag, revalidateTag, cacheLife } from "next/cache";
-import {
-  ArchiveFighterAchievementFilters,
-  Fighter,
-  FighterFilters,
-  PaginatedResponse,
-} from "@/types";
+import { revalidatePath } from "next/cache";
+import { fighterAchievementSchema, type FighterAchievementInput } from "@/validation/schemas";
+import type { ArchiveFighterAchievementFilters, PaginatedResponse } from "@/types";
+
+/** Tris proposés à l'écran ; seules ces valeurs atteignent la requête SQL. */
+const SORTS: Record<string, string> = {
+  newest: "faa.created_at DESC, faa.id DESC",
+  oldest: "faa.created_at ASC, faa.id ASC",
+  year_desc: "faa.year DESC, faa.id DESC",
+  year_asc: "faa.year ASC, faa.id ASC",
+};
 
 export async function getArchiveFighterAchievements(
   filters: ArchiveFighterAchievementFilters = {},
 ): Promise<PaginatedResponse<any>> {
-  // "use cache";
-  // // cacheTag("archives");
-  // cacheLife({
-  //   stale: 3600, // 1 hour until considered stale
-  //   revalidate: 7200, // 2 hours until revalidated
-  //   expire: 86400, // 1 day until expired
-  // })  
   try {
     const {
       search = "",
@@ -37,6 +34,7 @@ export async function getArchiveFighterAchievements(
       with_fighter = false,
       with_region = false,
       with_edition = false,
+      sort,
     } = filters;
 
     let whereClause = "WHERE 1=1";
@@ -46,8 +44,13 @@ export async function getArchiveFighterAchievements(
     // Filtre de recherche (sur le titre ou la description)
     if (search) {
       whereClause += ` AND (
-        faa.title ILIKE $${params.length + 1} OR 
-        faa.description ILIKE $${params.length + 1}
+        faa.title ILIKE $${params.length + 1} OR
+        faa.description ILIKE $${params.length + 1} OR
+        EXISTS (
+          SELECT 1 FROM fighters s
+          WHERE s.id = faa.fighter_id
+            AND CONCAT_WS(' ', s.first_name, s.last_name, s.nickname) ILIKE $${params.length + 1}
+        )
       )`;
       params.push(`%${search}%`);
     }
@@ -117,6 +120,7 @@ export async function getArchiveFighterAchievements(
           'id', ce.id,
           'theme', ce.theme,
           'year', ce.year,
+          'edition_number', ce.edition_number,
           'start_date', ce.start_date,
           'end_date', ce.end_date,
           'competition_id', ce.competition_id
@@ -128,9 +132,6 @@ export async function getArchiveFighterAchievements(
     const countSql = `
       SELECT COUNT(*) as total
       FROM fighter_achievements faa
-      ${with_fighter ? "LEFT JOIN fighters f ON faa.fighter_id = f.id" : ""}
-      ${with_region ? "LEFT JOIN regions r ON faa.region_id = r.id" : ""}
-      ${with_edition ? "LEFT JOIN competition_editions ce ON faa.edition_id = ce.id" : ""}
       ${whereClause}
     `;
 
@@ -151,7 +152,7 @@ export async function getArchiveFighterAchievements(
       ${with_region ? "LEFT JOIN regions r ON faa.region_id = r.id" : ""}
       ${with_edition ? "LEFT JOIN competition_editions ce ON faa.edition_id = ce.id" : ""}
       ${whereClause}
-      ORDER BY faa.year DESC, faa.created_at DESC
+      ORDER BY ${SORTS[sort ?? ""] ?? "faa.year DESC, faa.created_at DESC"}
       LIMIT $${params.length + 1} OFFSET $${params.length + 2}
     `;
 
@@ -180,13 +181,6 @@ export async function getArchiveFighterAchievement(
     with_region?: boolean;
   } = {}
 ) {
-  // "use cache";
-  // // cacheTag("archives", `archive:${id}`);
-  // cacheLife({
-  //   stale: 3600, // 1 hour until considered stale
-  //   revalidate: 7200, // 2 hours until revalidated
-  //   expire: 86400, // 1 day until expired
-  // })  
   try {
     const { with_fighter = false, with_edition = false, with_region = false } = options;
     const selectFields = ["faa.*"];
@@ -247,316 +241,115 @@ export async function getArchiveFighterAchievement(
     const result = await queryOne<any>(sql, [id]);
 
     if (!result) {
-      throw new Error("Archive not found");
+      throw new Error("Palmarès introuvable");
     }
 
     return result;
   } catch (error) {
     console.error("Error in getArchiveFighterAchievement:", error);
-    throw new Error(`Error retrieving archive: ${(error as Error).message}`);
+    throw error;
   }
 }
 
 
 
-export async function archiveFighterAchievement(id: number) {
-  await requireStaff(); // accès contrôlé côté serveur
-  try {
-    const sql = `
-      INSERT INTO fighter_achievements (
-        fighter_id, region_id, title, edition_id, year, position,
-        description, medal_image, created_at
-      )
-      SELECT 
-        fighter_id, region_id, title, edition_id, year, position,
-        description, medal_image, CURRENT_TIMESTAMP
-      FROM fighter_achievements
-      WHERE id = $1
-      RETURNING id
-    `;
+/** Un palmarès attribué depuis un combat peut ne pas avoir de région. */
+const achievementInput = fighterAchievementSchema.extend({
+  region_id: fighterAchievementSchema.shape.region_id.nullish(),
+});
 
-    const result = await query<{ id: number }>(sql, [id]);
+type AchievementInput = Omit<FighterAchievementInput, "region_id"> & { region_id?: number | null };
 
-    if (result.length === 0) {
-      throw new Error("Palmarès non trouvé");
-    }
-
-    // Supprimer l'original
-    await query("DELETE FROM fighter_achievements WHERE id = $1", [id]);
-
-    revalidatePath("/ad/achievements");
-    return {
-      success: true,
-      message: "Palmarès archivé avec succès",
-    };
-  } catch (error) {
-    console.error("Error in archiveFighterAchievement:", error);
-    throw new Error(
-      `Erreur lors de l’archivage du palmarès: ${(error as Error).message}`,
-    );
-  }
+/** Colonnes modifiables, dans l'ordre des paramètres SQL. */
+function toColumns(input: AchievementInput) {
+  const data = achievementInput.parse(input);
+  return [
+    data.fighter_id,
+    data.region_id ?? null,
+    data.title,
+    data.edition_id,
+    data.year,
+    data.position,
+    data.type,
+    data.description || null,
+    data.medal_image || null,
+  ];
 }
 
-export async function restoreArchiveFighterAchievement(archiveId: number) {
+export async function createArchiveFighterAchievement(input: AchievementInput) {
   await requireStaff(); // accès contrôlé côté serveur
-  try {
-    const sql = `
-      INSERT INTO fighter_achievements (
-        fighter_id, region_id, title, edition_id, year, position,
-        description, medal_image
-      )
-      SELECT 
-        fighter_id, region_id, title, edition_id, year, position,
-        description, medal_image
-      FROM fighter_achievements
-      WHERE id = $1
-      RETURNING id
-    `;
+  const created = await queryOne<{ id: number }>(
+    `INSERT INTO fighter_achievements
+       (fighter_id, region_id, title, edition_id, year, position, type, description, medal_image)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+     RETURNING id`,
+    toColumns(input),
+  );
 
-    const result = await query<{ id: number }>(sql, [archiveId]);
-
-    if (result.length === 0) {
-      throw new Error("Archive non trouvée");
-    }
-
-    // Supprimer l’archive
-    await query("DELETE FROM fighter_achievements WHERE id = $1", [archiveId]);
-    revalidateTag("archives", {});
-    revalidateTag(`archive:${archiveId}`, {});
-    revalidatePath("/ad/achievements");
-    return {
-      success: true,
-      message: "Palmarès restauré avec succès",
-    };
-  } catch (error) {
-    console.error("Error in restoreArchiveFighterAchievement:", error);
-    throw new Error(
-      `Erreur lors de la restauration du palmarès: ${(error as Error).message}`,
-    );
-  }
+  revalidatePath("/ad/achievements");
+  return { success: true, id: created!.id, message: "Palmarès créé avec succès" };
 }
 
-// Archive CRUD operations
-export async function createArchiveFighterAchievement(validatedData: any) {
+/** Modifie la ligne en place : son identifiant, son combat et sa visibilité ne changent pas. */
+export async function updateArchiveFighterAchievement(id: number, input: AchievementInput) {
   await requireStaff(); // accès contrôlé côté serveur
-  try {
-    const sql = `
-      INSERT INTO fighter_achievements (
-        fighter_id,
-        region_id,
-        title,
-        edition_id,
-        year,
-        position,
-        type,
-        description,
-        medal_image,
-        created_at
-      ) 
-      VALUES (
-        $1, $2, $3, $4, $5, $6, $7, $8, $9,
-        CURRENT_TIMESTAMP
-      )
-      RETURNING id
-    `;
+  const updated = await queryOne<{ id: number }>(
+    `UPDATE fighter_achievements
+     SET fighter_id = $1, region_id = $2, title = $3, edition_id = $4, year = $5,
+         position = $6, type = $7, description = $8, medal_image = $9
+     WHERE id = $10
+     RETURNING id`,
+    [...toColumns(input), id],
+  );
+  if (!updated) throw new Error("Palmarès introuvable");
 
-    const result = await query<{ id: number }>(sql, [
-      validatedData.fighter_id,
-      validatedData.region_id ?? null,
-      validatedData.title,
-      validatedData.edition_id,
-      validatedData.year,
-      validatedData.position,
-      validatedData.type ?? 'other',
-      validatedData.description ?? null,
-      validatedData.medal_image ?? null,
-    ]);
-
-    revalidatePath("/ad/achievements");
-    revalidateTag("archives", {});
-    revalidateTag(`archive:${result[0].id}`, {});
-    
-    return {
-      success: true,
-      id: result[0].id,
-      message: "Archive de palmarès créée avec succès",
-    };
-  } catch (error) {
-    console.error("Error in createArchiveFighterAchievement:", error);
-
-    throw new Error(
-      `Erreur lors de la création de l'archive: ${(error as Error).message}`,
-    );
-  }
-}
-
-export async function updateArchiveFighterAchievement(
-  id: number,
-  formData: FormData,
-) {
-  await requireStaff(); // accès contrôlé côté serveur
-  try {
-    const existing = await queryOne<any>(
-      "SELECT * FROM fighter_achievements WHERE id = $1",
-      [id],
-    );
-    if (!existing) {
-      throw new Error("Archive non trouvée");
-    }
-
-    const rawData = {
-      fighter_id: formData.get("fighter_id"),
-      region_id: formData.get("region_id"),
-      title: formData.get("title"),
-      edition_id: formData.get("edition_id"),
-      year: formData.get("year"),
-      position: formData.get("position"),
-      type: formData.get("type"),
-      description: formData.get("description"),
-      medal_image: formData.get("medal_image"),
-    };
-
-    const cleanedData = {
-      fighter_id: Number(rawData.fighter_id),
-      region_id: rawData.region_id ? Number(rawData.region_id) : undefined,
-      title: rawData.title as string,
-      edition_id: rawData.edition_id ? Number(rawData.edition_id) : undefined,
-      year: Number(rawData.year),
-      position: rawData.position ? String(rawData.position) : undefined,
-      type: (rawData.type as string) || 'other',
-      description: (rawData.description as string) || undefined,
-      medal_image: (rawData.medal_image as string) || undefined,
-    };
-
-    const sql = `
-      UPDATE fighter_achievements
-      SET
-        fighter_id = $1, region_id = $2, title = $3, edition_id = $4,
-        year = $5, position = $6, type = $7, description = $8, medal_image = $9,
-        updated_at = CURRENT_TIMESTAMP
-      WHERE id = $10
-    `;
-
-    await query(sql, [
-      cleanedData.fighter_id,
-      cleanedData.region_id || null,
-      cleanedData.title,
-      cleanedData.edition_id || null,
-      cleanedData.year,
-      cleanedData.position || null,
-      cleanedData.type,
-      cleanedData.description || null,
-      cleanedData.medal_image || null,
-      id,
-    ]);
-
-    revalidateTag("archives", {});
-    revalidateTag(`archive:${id}`, {});
-    revalidatePath("/ad/achievements");
-    return {
-      success: true,
-      message: "Archive modifiée avec succès",
-    };
-  } catch (error) {
-    console.error("Error in updateArchiveFighterAchievement:", error);
-    throw new Error(
-      `Erreur lors de la modification de l'archive: ${(error as Error).message}`,
-    );
-  }
+  revalidatePath("/ad/achievements");
+  return { success: true, id, message: "Palmarès modifié avec succès" };
 }
 
 export async function deleteArchiveFighterAchievement(id: number) {
   await requireStaff(); // accès contrôlé côté serveur
-  try {
-    const existing = await queryOne<any>(
-      "SELECT * FROM fighter_achievements WHERE id = $1",
-      [id],
-    );
-    if (!existing) {
-      throw new Error("Archive non trouvée");
-    }
+  const deleted = await queryOne<{ id: number }>(
+    "DELETE FROM fighter_achievements WHERE id = $1 RETURNING id",
+    [id],
+  );
+  if (!deleted) throw new Error("Palmarès introuvable");
 
-    await query("DELETE FROM fighter_achievements WHERE id = $1", [id]);
-    revalidateTag("archives", {});
-    revalidateTag(`archive:${id}`, {});
-    revalidatePath("/ad/achievements");
-    return {
-      success: true,
-      message: "Archive supprimée avec succès",
-    };
-  } catch (error) {
-    console.error("Error in deleteArchiveFighterAchievement:", error);
-    throw new Error(
-      `Erreur lors de la suppression de l'archive: ${(error as Error).message}`,
-    );
-  }
+  revalidatePath("/ad/achievements");
+  return { success: true, message: "Palmarès supprimé avec succès" };
 }
 
-export async function getArchiveFighterAchievementsStats() {
-  // "use cache";
-  // // cacheTag("archives");
-  // cacheLife({
-  //   stale: 3600, // 1 hour until considered stale
-  //   revalidate: 7200, // 2 hours until revalidated
-  //   expire: 86400, // 1 day until expired
-  // })  
-  try {
-    // Vérifier que la table existe avant d'exécuter la requête
-    const tableExists = await queryOne<{ exists: boolean }>(
-      `SELECT EXISTS (
-        SELECT FROM information_schema.tables 
-        WHERE table_schema = 'public' 
-        AND table_name = 'fighter_achievements'
-      )`,
-    );
+export interface AchievementStats {
+  total: number;
+  first: number;
+  second: number;
+  third: number;
+  hidden: number;
+  by_day: { date: string; count: number }[];
+  by_position: { position: string; count: number }[];
+  by_year: { year: number; count: number }[];
+}
 
-    if (!tableExists?.exists) {
-      console.warn(
-        "Table fighter_achievements does not exist – returning default stats",
-      );
-      return {
-        total_archives: 0,
-        correction_archives: 0,
-        duplicate_archives: 0,
-        error_archives: 0,
-        avg_year: 0,
-        oldest_year: 0,
-        newest_year: 0,
-      };
-    }
-
-    const sql = `
-      SELECT
-        COUNT(*) as total_archives,
-        AVG(year) as avg_year,
-        MIN(year) as oldest_year,
-        MAX(year) as newest_year
-      FROM fighter_achievements
-    `;
-
-    const result = await queryOne<{
-      total_archives: string;
-      avg_year: string;
-      oldest_year: string;
-      newest_year: string;
-    }>(sql);
-
-    return {
-      total_archives: parseInt(result?.total_archives ?? "0"),
-      avg_year: parseFloat(result?.avg_year ?? "0"),
-      oldest_year: parseInt(result?.oldest_year ?? "0"),
-      newest_year: parseInt(result?.newest_year ?? "0"),
-    };
-  } catch (error) {
-    console.error("Error in getArchiveFighterAchievementsStats:", error);
-    return {
-      total_archives: 0,
-      correction_archives: 0,
-      duplicate_archives: 0,
-      error_archives: 0,
-      avg_year: 0,
-      oldest_year: 0,
-      newest_year: 0,
-    };
-  }
+/** Compteurs des écrans « Palmarès », calculés en un seul aller-retour. */
+export async function getArchiveFighterAchievementsStats(): Promise<AchievementStats> {
+  await requireStaff();
+  const row = await queryOne<AchievementStats>(`
+    SELECT
+      COUNT(*)::int AS total,
+      (COUNT(*) FILTER (WHERE position = '1st'))::int AS first,
+      (COUNT(*) FILTER (WHERE position = '2nd'))::int AS second,
+      (COUNT(*) FILTER (WHERE position = '3rd'))::int AS third,
+      (COUNT(*) FILTER (WHERE NOT is_active))::int AS hidden,
+      (SELECT COALESCE(JSON_AGG(d), '[]'::json) FROM (
+        SELECT TO_CHAR(created_at, 'YYYY-MM-DD') AS date, COUNT(*)::int AS count
+        FROM fighter_achievements GROUP BY 1 ORDER BY 1 DESC LIMIT 5) d) AS by_day,
+      (SELECT COALESCE(JSON_AGG(p), '[]'::json) FROM (
+        SELECT position, COUNT(*)::int AS count
+        FROM fighter_achievements GROUP BY 1 ORDER BY 2 DESC) p) AS by_position,
+      (SELECT COALESCE(JSON_AGG(y), '[]'::json) FROM (
+        SELECT year, COUNT(*)::int AS count
+        FROM fighter_achievements GROUP BY 1 ORDER BY 1 DESC) y) AS by_year
+    FROM fighter_achievements
+  `);
+  return row!;
 }

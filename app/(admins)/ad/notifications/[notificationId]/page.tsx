@@ -1,7 +1,7 @@
 "use client";
 
 import { DeleteButton } from "@/components/shared/delete-button";
-import { useState, useEffect } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useParams, useRouter } from "next/navigation";
 import { Typography } from "@/components/ui/typography";
 import { Button } from "@/components/ui/button";
@@ -31,6 +31,8 @@ import { Notification } from "@/types";
 import { format } from "date-fns";
 import { fr } from "date-fns/locale";
 import { CardStats } from "@/components/entities/card-stats";
+import { fetchJson } from "@/lib/client/fetch-json";
+import { NOTIFICATION_ENTITIES, NOTIFICATION_PRIORITIES, NOTIFICATION_TYPES } from "@/utils/format-labels";
 import { toast } from "sonner";
 
 export default function NotificationDetailPage() {
@@ -38,36 +40,34 @@ export default function NotificationDetailPage() {
   const router = useRouter();
   const notificationId = params.notificationId as string;
 
-  const [notification, setNotification] = useState<Notification | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [isRead, setIsRead] = useState(false);
+  const queryClient = useQueryClient();
+  const queryKey = ["entities", "notifications", "detail", notificationId];
 
-  // Charger les détails de la notification
-  useEffect(() => {
-    const fetchNotification = async () => {
-      try {
-        const response = await fetch(
-          `/api/notifications/${notificationId}?with_relations=true`
-        );
-        if (response.ok) {
-          const data = await response.json();
-          setNotification(data);
-          setIsRead(data.is_read);
-        } else {
-          toast.error("Erreur lors du chargement de la notification");
-        }
-      } catch (error) {
-        console.error("Erreur réseau:", error);
-        toast.error("Erreur réseau");
-      } finally {
-        setLoading(false);
-      }
-    };
+  const { data: notification, isPending: loading } = useQuery({
+    queryKey,
+    queryFn: () => fetchJson<Notification>(`/api/notifications/${notificationId}`),
+  });
+  const isRead = notification?.is_read ?? false;
 
-    if (notificationId) {
-      fetchNotification();
-    }
-  }, [notificationId]);
+  const markAsRead = useMutation({
+    mutationFn: () => fetchJson(`/api/notifications/${notificationId}/read`, { method: "PUT" }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["entities", "notifications"] });
+      queryClient.invalidateQueries({ queryKey: ["entity-stats", "notifications"] });
+      toast.success("Notification marquée comme lue");
+    },
+    onError: (error) => toast.error(error.message),
+  });
+  const handleMarkAsRead = () => markAsRead.mutate();
+
+  const type = NOTIFICATION_TYPES[notification?.notification_type ?? ""] ?? {
+    label: notification?.notification_type ?? "",
+    color: "bg-gray-100 text-gray-800",
+  };
+  const priority = NOTIFICATION_PRIORITIES[notification?.priority ?? ""] ?? {
+    label: notification?.priority ?? "",
+    color: "bg-gray-100 text-gray-800",
+  };
 
   // Obtenir l'icône en fonction du type de notification
   const getNotificationIcon = () => {
@@ -91,44 +91,6 @@ export default function NotificationDetailPage() {
     }
   };
 
-  // Obtenir la couleur du badge en fonction du type
-  const getNotificationTypeColor = () => {
-    if (!notification) return "bg-gray-100 text-gray-800";
-    
-    switch (notification.notification_type) {
-      case "match_update":
-        return "bg-blue-100 text-blue-800";
-      case "fighter_update":
-        return "bg-green-100 text-green-800";
-      case "competition_update":
-        return "bg-purple-100 text-purple-800";
-      case "achievement":
-        return "bg-yellow-100 text-yellow-800";
-      case "message":
-        return "bg-indigo-100 text-indigo-800";
-      case "system_notification":
-        return "bg-gray-100 text-gray-800";
-      default:
-        return "bg-gray-100 text-gray-800";
-    }
-  };
-
-  // Obtenir la couleur du badge de priorité
-  const getPriorityColor = () => {
-    if (!notification) return "bg-gray-100 text-gray-800";
-    
-    switch (notification.priority) {
-      case "high":
-        return "bg-red-100 text-red-800";
-      case "medium":
-        return "bg-orange-100 text-orange-800";
-      case "low":
-        return "bg-gray-100 text-gray-800";
-      default:
-        return "bg-gray-100 text-gray-800";
-    }
-  };
-
   // Vérifier si la notification est expirée
   const isExpired = notification?.expires_at && new Date(notification.expires_at) < new Date();
 
@@ -139,14 +101,14 @@ export default function NotificationDetailPage() {
     const stats = [
       {
         label: "Type",
-        value: notification.notification_type.replace("_", " "),
+        value: type.label,
         icon: getNotificationIcon(),
-        color: getNotificationTypeColor().split(" ")[0],
+        color: type.color.split(" ")[1],
         description: "Type de notification",
       },
       {
         label: "Priorité",
-        value: notification.priority,
+        value: priority.label,
         icon: notification.priority === "high" ? AlertTriangle : Info,
         color: notification.priority === "high" ? "text-red-600" : 
                notification.priority === "medium" ? "text-orange-600" : "text-gray-600",
@@ -175,26 +137,6 @@ export default function NotificationDetailPage() {
   };
 
   // Gestionnaires d'actions
-  const handleMarkAsRead = async () => {
-    if (!notification) return;
-
-    try {
-      const response = await fetch(`/api/notifications/${notificationId}/read`, {
-        method: "PUT",
-      });
-
-      if (response.ok) {
-        setIsRead(true);
-        toast.success("Notification marquée comme lue");
-      } else {
-        toast.error("Erreur lors du marquage comme lue");
-      }
-    } catch (error) {
-      console.error("Erreur:", error);
-      toast.error("Erreur réseau");
-    }
-  };
-
   const handleEditNotification = () => {
     router.push(`/ad/notifications/${notificationId}/edit`);
   };
@@ -211,8 +153,8 @@ export default function NotificationDetailPage() {
     const details = `
 Titre: ${notification.title}
 Message: ${notification.message}
-Type: ${notification.notification_type}
-Priorité: ${notification.priority}
+Type: ${type.label}
+Priorité: ${priority.label}
 Statut: ${isRead ? "Lue" : "Non lue"}
 ${notification.entity_type ? `Entité: ${notification.entity_type}` : ''}
 ${notification.entity_id ? `ID Entité: ${notification.entity_id}` : ''}
@@ -256,8 +198,6 @@ ${notification.expires_at ? `Expire le: ${format(new Date(notification.expires_a
   }
 
   const NotificationIcon = getNotificationIcon();
-  const notificationTypeColor = getNotificationTypeColor();
-  const priorityColor = getPriorityColor();
 
   return (
     <div className="space-y-4">
@@ -277,12 +217,14 @@ ${notification.expires_at ? `Expire le: ${format(new Date(notification.expires_a
               {notification.title}
             </Typography>
             <Typography variant="body-sm" theme="muted">
-              {notification.message.substring(0, 100)}...
+              {notification.message.length > 100
+                ? `${notification.message.slice(0, 100)}…`
+                : notification.message}
             </Typography>
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {!isRead && (
             <Button variant="outline" onClick={handleMarkAsRead}>
               <Check className="h-4 w-4 mr-2" />
@@ -326,12 +268,12 @@ ${notification.expires_at ? `Expire le: ${format(new Date(notification.expires_a
               </div>
               <div>
                 <CardTitle>{notification.title}</CardTitle>
-                <div className="flex items-center gap-2 mt-2">
-                  <Badge variant="outline" className={notificationTypeColor}>
-                    {notification.notification_type.replace("_", " ")}
+                <div className="flex flex-wrap items-center gap-2 mt-2">
+                  <Badge variant="outline" className={type.color}>
+                    {type.label}
                   </Badge>
-                  <Badge variant="outline" className={priorityColor}>
-                    {notification.priority}
+                  <Badge variant="outline" className={priority.color}>
+                    {priority.label}
                   </Badge>
                   <Badge variant={isRead ? "secondary" : "default"}>
                     {isRead ? "Lue" : "Non lue"}
@@ -351,7 +293,7 @@ ${notification.expires_at ? `Expire le: ${format(new Date(notification.expires_a
               <Typography variant="h6" weight="medium" className="mb-2">
                 Message
               </Typography>
-              <div className="p-4 bg-gray-50 rounded-lg">
+              <div className="p-4 bg-muted rounded-lg">
                 <Typography variant="body-base" className="whitespace-pre-line">
                   {notification.message}
                 </Typography>
@@ -383,7 +325,7 @@ ${notification.expires_at ? `Expire le: ${format(new Date(notification.expires_a
                       Type d'entité
                     </Typography>
                     <Badge variant="outline">
-                      {notification.entity_type}
+                      {NOTIFICATION_ENTITIES[notification.entity_type] ?? notification.entity_type}
                     </Badge>
                   </div>
                 )}
@@ -458,7 +400,7 @@ ${notification.expires_at ? `Expire le: ${format(new Date(notification.expires_a
                 <Typography variant="h6" weight="medium" className="mb-2">
                   Action
                 </Typography>
-                <div className="p-4 bg-blue-50 rounded-lg">
+                <div className="p-4 bg-muted rounded-lg">
                   <Typography variant="body-sm" theme="muted" className="mb-2">
                     URL de redirection
                   </Typography>
@@ -538,7 +480,7 @@ ${notification.expires_at ? `Expire le: ${format(new Date(notification.expires_a
                 <Typography variant="body-sm" theme="muted" className="mb-2">
                   Destinataire
                 </Typography>
-                <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg">
+                <div className="flex items-center gap-3 p-3 bg-muted rounded-lg">
                   <div className="w-10 h-10 rounded-full bg-gradient-to-br from-gray-400 to-gray-600 flex items-center justify-center text-white">
                     <User className="h-5 w-5" />
                   </div>

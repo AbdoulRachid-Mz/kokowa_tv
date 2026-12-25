@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { CalendarDays, Smartphone, Swords } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { formatEditionDates } from "@/lib/editions/format";
 import type { HomeEdition } from "@/lib/server/home-data";
 import { SITE } from "@/lib/site";
 
@@ -13,17 +14,8 @@ const TIMELINE_LABELS = {
   unknown: "Édition",
 } as const;
 
-function formatDates({ startDate, endDate }: HomeEdition): string | null {
-  if (!startDate) return null;
-  const format = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
-  const start = new Date(`${startDate}T00:00:00Z`);
-  return endDate && endDate !== startDate
-    ? format.formatRange(start, new Date(`${endDate}T00:00:00Z`))
-    : format.format(start);
-}
-
 export function HeroSection({ edition }: { edition: HomeEdition | null }) {
-  const dates = edition && formatDates(edition);
+  const dates = edition && formatEditionDates(edition.startDate, edition.endDate);
 
   return (
     <section className="relative isolate overflow-hidden rounded-2xl text-white sm:rounded-3xl">

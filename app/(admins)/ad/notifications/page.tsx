@@ -5,19 +5,42 @@ import { EntityList } from "@/components/shared/entity-list";
 import { NotificationCard } from "@/components/entities/notification-card";
 import { useEntityList } from "@/hooks/use-entity-list";
 import { Notification } from "@/types";
+import { useQuery } from "@tanstack/react-query";
 import { CardStats } from "@/components/entities/card-stats";
-import {
-  Bell,
-  BellRing,
-  BellOff,
-  CheckCircle,
-AlertTriangle,
-  Users,
-  Clock,
-} from "lucide-react";
-import { useState, useEffect } from "react";
+import { AlertTriangle, Bell, BellRing, CheckCircle } from "lucide-react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { fetchJson } from "@/lib/client/fetch-json";
+import type { NotificationStats } from "@/actions/notifications";
+import { NOTIFICATION_PRIORITIES, NOTIFICATION_TYPES } from "@/utils/format-labels";
 import { toast } from "sonner";
+
+const toOptions = (labels: Record<string, { label: string }>) =>
+  Object.entries(labels).map(([value, { label }]) => ({ value, label }));
+
+const NO_STATS: NotificationStats = { total: 0, unread: 0, read: 0, expired: 0, highPriority: 0 };
+
+const AVAILABLE_FILTERS = [
+  {
+    key: "notification_type",
+    label: "Type",
+    options: [{ value: "all", label: "Tous les types" }, ...toOptions(NOTIFICATION_TYPES)],
+  },
+  {
+    key: "is_read",
+    label: "Statut",
+    options: [
+      { value: "all", label: "Lues et non lues" },
+      { value: "false", label: "Non lues" },
+      { value: "true", label: "Lues" },
+    ],
+  },
+  {
+    key: "priority",
+    label: "Priorité",
+    options: [{ value: "all", label: "Toutes priorités" }, ...toOptions(NOTIFICATION_PRIORITIES)],
+  },
+];
 
 export default function NotificationsPage() {
   const { deleteHandler } = useEntityDelete();
@@ -40,40 +63,17 @@ export default function NotificationsPage() {
     onView,
     onExport,
     onRefresh,
-    onResetFilters,
   } = useEntityList<Notification>({
     entityType: "notifications",
-    defaultFilters: {
-      with_user: true,
-      limit: 20,
-    },
     defaultLimit: 20,
   });
 
-  // Charger les statistiques des notifications
-  const [stats, setStats] = useState({
-    total: 0,
-    unread: 0,
-    read: 0,
-    expired: 0,
-    highPriority: 0,
-  });
+  const [markingAll, setMarkingAll] = useState(false);
 
-  useEffect(() => {
-    const fetchStats = async () => {
-      try {
-        // Statistiques générales
-        const response = await fetch("/api/notifications/stats");
-        if (response.ok) {
-          const data = await response.json();
-          setStats(data);
-        }
-      } catch (error) {
-        console.error("Erreur lors du chargement des statistiques:", error);
-      }
-    };
-    fetchStats();
-  }, [data]);
+  const { data: stats = NO_STATS } = useQuery({
+    queryKey: ["entity-stats", "notifications"],
+    queryFn: () => fetchJson<NotificationStats>("/api/notifications/stats"),
+  });
 
   // Statistiques pour les notifications
   const renderStats = () => {
@@ -117,96 +117,26 @@ export default function NotificationsPage() {
     );
   };
 
-  // Filtres disponibles pour les notifications
-  const availableFilters = [
-    {
-      key: "notification_type",
-      label: "Type",
-      options: [
-        { value: "all", label: "Tous" },
-        { value: "match_update", label: "Combat" },
-        { value: "fighter_update", label: "Lutteur" },
-        { value: "competition_update", label: "Compétition" },
-        { value: "system_notification", label: "Système" },
-        { value: "achievement", label: "Récompense" },
-        { value: "message", label: "Message" },
-      ],
-    },
-    {
-      key: "is_read",
-      label: "Statut",
-      options: [
-        { value: "all", label: "Tous" },
-        { value: "false", label: "Non lues" },
-        { value: "true", label: "Lues" },
-      ],
-    },
-    {
-      key: "priority",
-      label: "Priorité",
-      options: [
-        { value: "all", label: "Toutes" },
-        { value: "high", label: "Haute" },
-        { value: "medium", label: "Moyenne" },
-        { value: "low", label: "Basse" },
-      ],
-    },
-    {
-      key: "user_id",
-      label: "Utilisateur",
-      options: [
-        { value: "all", label: "Tous" },
-        { value: "1", label: "Admin" },
-        // Ajouter d'autres utilisateurs dynamiquement
-      ],
-    },
-  ];
-
-  // Gestionnaire pour marquer une notification comme lue
   const handleMarkAsRead = async (notification: Notification) => {
     try {
-      const response = await fetch(
-        `/api/notifications/${notification.id}/read`,
-        {
-          method: "PUT",
-        }
-      );
-
-      if (response.ok) {
-        toast.success("Notification marquée comme lue");
-        onRefresh?.(); // Rafraîchir la liste
-      } else {
-        toast.error("Erreur lors du marquage comme lue");
-      }
+      await fetchJson(`/api/notifications/${notification.id}/read`, { method: "PUT" });
+      toast.success("Notification marquée comme lue");
+      onRefresh();
     } catch (error) {
-      console.error("Erreur:", error);
-      toast.error("Erreur réseau");
+      toast.error((error as Error).message);
     }
   };
 
-  // Gestionnaire pour marquer toutes les notifications comme lues
   const handleMarkAllAsRead = async () => {
+    setMarkingAll(true);
     try {
-      const response = await fetch("/api/notifications/mark-all-read", {
-        method: "POST",
-      });
-
-      if (response.ok) {
-        toast.success("Toutes les notifications ont été marquées comme lues");
-        onRefresh?.(); // Rafraîchir la liste
-      } else {
-        toast.error("Erreur lors du marquage des notifications");
-      }
+      await fetchJson("/api/notifications/mark-all-read", { method: "POST" });
+      toast.success("Toutes les notifications sont marquées comme lues");
+      onRefresh();
     } catch (error) {
-      console.error("Erreur:", error);
-      toast.error("Erreur réseau");
-    }
-  };
-
-  // Gestionnaire pour ouvrir l'action d'une notification
-  const handleAction = (notification: Notification) => {
-    if (notification.action_url) {
-      window.open(notification.action_url, "_blank");
+      toast.error((error as Error).message);
+    } finally {
+      setMarkingAll(false);
     }
   };
 
@@ -215,19 +145,19 @@ export default function NotificationsPage() {
       {/* En-tête avec actions globales */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">
+          <h1 className="text-3xl font-bold text-foreground">
             Gestion des Notifications
           </h1>
-          <p className="text-gray-600">
+          <p className="text-muted-foreground">
             Gérez l'ensemble des notifications du système
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Button
             variant="outline"
             onClick={handleMarkAllAsRead}
-            disabled={stats.unread === 0}
+            disabled={stats.unread === 0 || markingAll}
           >
             <CheckCircle className="h-4 w-4 mr-2" />
             Tout marquer comme lu
@@ -265,13 +195,14 @@ export default function NotificationsPage() {
         onRefresh={onRefresh}
         viewMode={viewMode}
         onViewModeChange={setViewMode}
-        availableFilters={availableFilters}
+        availableFilters={AVAILABLE_FILTERS}
         renderCard={(notification, viewMode) => (
           <NotificationCard
             item={notification}
             viewMode={viewMode}
             onView={onView}
-            onEdit={handleMarkAsRead}
+            onEdit={onEdit}
+            onMarkAsRead={handleMarkAsRead}
             onDelete={deleteHandler("notification", (n) => `la notification « ${n.title} »`)}
           />
         )}
