@@ -10,7 +10,8 @@ import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
 import { cn, formatBytes } from "@/lib/utils";
 import Image from "next/image";
-import { compressImage, uploadToCloudinary } from "@/utils/image-upload-utils";
+import type { UploadFolder } from "@/constants/uploads";
+import { compressImage, uploadImage } from "@/utils/image-upload-utils";
 
 interface AdvancedUploadProps {
   value: string;
@@ -18,8 +19,7 @@ interface AdvancedUploadProps {
   disabled?: boolean;
   maxSizeMB?: number;
   maxWidthOrHeight?: number;
-  uploadPath?: string;
-  uploadPreset?: string;
+  uploadPath?: UploadFolder;
   className?: string;
   isRounded?: boolean;
   previewClassName?: string;
@@ -28,7 +28,6 @@ interface AdvancedUploadProps {
     accept?: Record<string, string[]>;
     maxFiles?: number;
   };
-  isAutoUpload?: boolean;
 }
 
 export function AdvancedUpload({
@@ -38,7 +37,6 @@ export function AdvancedUpload({
   maxSizeMB = 1,
   maxWidthOrHeight = 1920,
   uploadPath = "images",
-  uploadPreset = "games_trafics",
   className,
   isRounded = false,
   previewClassName,
@@ -49,7 +47,6 @@ export function AdvancedUpload({
     },
     maxFiles: 1
   },
-  isAutoUpload = true,
 }: AdvancedUploadProps) {
   const [isUploading, setIsUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
@@ -88,38 +85,19 @@ export function AdvancedUpload({
         setCompressedSize(compressedFile.size);
         setUploadProgress(70);
 
-        if (isAutoUpload) {
-          // Upload automatique
-          const result = await uploadToCloudinary(compressedFile, {
-            uploadPath,
-            uploadPreset,
-          });
-
-          setUploadProgress(90);
-
-          if (result.success && result.url) {
-            setUploadProgress(100);
-            onChange(result.url);
-          } else {
-            throw new Error(result.error);
-          }
-        } else {
-          // Stockage temporaire pour upload différé
-          const objectUrl = URL.createObjectURL(compressedFile);
-          onChange(objectUrl);
-          setUploadProgress(100);
-        }
+        onChange(await uploadImage(compressedFile, uploadPath));
+        setUploadProgress(100);
       } catch (error) {
         console.error("Erreur lors du traitement:", error);
         setUploadProgress(0);
-        setError("L'image n'a pas pu être envoyée. Réessayez.");
+        setError(error instanceof Error && error.message ? error.message : "L'image n'a pas pu être envoyée. Réessayez.");
       } finally {
         setIsUploading(false);
         // Permet de choisir de nouveau le même fichier
         if (inputRef.current) inputRef.current.value = "";
       }
     },
-    [maxSizeMB, maxWidthOrHeight, onChange, uploadPath, uploadPreset, isAutoUpload]
+    [maxSizeMB, maxWidthOrHeight, onChange, uploadPath]
   );
 
   const handleRemove = useCallback((e: React.MouseEvent) => {

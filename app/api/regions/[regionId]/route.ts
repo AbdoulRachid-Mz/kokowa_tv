@@ -36,11 +36,9 @@ export const PUT = webRoute("Impossible de modifier la région.", async (request
   }
 
   const formData = new FormData();
-  if (body.name !== undefined) formData.append('name', body.name);
-  if (body.code !== undefined) formData.append('code', body.code);
-  if (body.description !== undefined) formData.append('description', body.description || "");
-  if (body.flag_image !== undefined) formData.append('flag_image', body.flag_image || null);
-  if (body.color !== undefined) formData.append('color', body.color);
+  for (const key of ['name', 'code', 'description', 'flag_image', 'color', 'stadium_name', 'stadium_image']) {
+    if (body[key] !== undefined) formData.append(key, String(body[key] ?? ''));
+  }
   const updated = await updateRegion(regionIdNumber, formData);
   if (!updated || updated.success === false) {
     return NextResponse.json({ error: 'Région non trouvée' }, { status: 404 });

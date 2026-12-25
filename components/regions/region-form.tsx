@@ -7,7 +7,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { AdvancedUpload } from "@/components/ui/advanced-upload";
-import { createRegion, updateRegion } from "@/actions/regions";
 
 interface RegionFormProps {
   region?: any;
@@ -20,7 +19,6 @@ export function RegionForm({ region, isEdit = false }: RegionFormProps) {
     name: region?.name || "",
     code: region?.code || "",
     stadium_name: region?.stadium_name || "",
-    stadium_image: region?.stadium_image || "",
     description: region?.description || "",
     color: region?.color || "#3b82f6",
   });
@@ -54,6 +52,8 @@ export function RegionForm({ region, isEdit = false }: RegionFormProps) {
         formDataToSend.append("description", formData.description);
       if (formData.color) formDataToSend.append("color", formData.color);
       if (flagImage) formDataToSend.append("flag_image", flagImage);
+      if (stadiumImage) formDataToSend.append("stadium_image", stadiumImage);
+      if (formData.stadium_name) formDataToSend.append("stadium_name", formData.stadium_name);
 
       let result;
       if (isEdit && region) {
@@ -66,6 +66,8 @@ export function RegionForm({ region, isEdit = false }: RegionFormProps) {
             description: formData.description,
             color: formData.color,
             flag_image: flagImage,
+            stadium_name: formData.stadium_name,
+            stadium_image: stadiumImage,
           }),
         }).then((res) => res.json());
       } else {
@@ -79,7 +81,7 @@ export function RegionForm({ region, isEdit = false }: RegionFormProps) {
         router.push("/ad/regions");
         router.refresh();
       } else {
-        setErrors({ submit: result.message || "Une erreur est survenue" });
+        setErrors({ submit: result.error || result.message || "Une erreur est survenue" });
       }
     } catch (error) {
       setErrors({
@@ -119,7 +121,7 @@ export function RegionForm({ region, isEdit = false }: RegionFormProps) {
                     value={stadiumImage}
                     onChange={setStadiumImage}
                     maxSizeMB={2}
-                    isAutoUpload={false}
+                    uploadPath="regions/stadiums"
                     isRounded={false}
                     className="w-full"
                   />
@@ -137,7 +139,7 @@ export function RegionForm({ region, isEdit = false }: RegionFormProps) {
                     value={flagImage}
                     onChange={setFlagImage}
                     maxSizeMB={2}
-                    isAutoUpload={false}
+                    uploadPath="regions/flags"
                     isRounded={true}
                     className="w-full "
                   />
@@ -170,10 +172,10 @@ export function RegionForm({ region, isEdit = false }: RegionFormProps) {
                   </div>
                   <div>
                     <label
-                      htmlFor="name"
+                      htmlFor="stadium_name"
                       className="block text-sm font-medium mb-2"
                     >
-                      Nom de stade*
+                      Nom du stade
                     </label>
                     <Input
                       id="stadium_name"

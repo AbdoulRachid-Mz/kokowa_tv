@@ -9,6 +9,8 @@ export const regionSchema = z.object({
     .max(10, "Le code est trop long"),
   description: z.string().optional(),
   flag_image: z.string().nullable().optional(),
+  stadium_name: z.string().max(255, "Le nom du stade est trop long").optional(),
+  stadium_image: z.string().optional(),
   color: z
     .string()
     .regex(/^#[0-9A-F]{6}$/i, "Couleur hexadécimale invalide")

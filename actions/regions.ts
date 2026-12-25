@@ -227,31 +227,37 @@ export async function getRegionById(id: number, options: { with_relations?: bool
   }
 }
 
+/** Champs présents dans le formulaire ; un champ absent n'est pas une valeur vide. */
+function regionFields(formData: FormData) {
+  const fields: Record<string, FormDataEntryValue> = {};
+  for (const key of Object.keys(regionSchema.shape)) {
+    const value = formData.get(key);
+    if (value !== null) fields[key] = value;
+  }
+  // Le schéma refuse une couleur vide
+  if (fields.color === "") delete fields.color;
+  return fields;
+}
+
 export async function createRegion(formData: FormData) {
   await requireStaff(); // accès contrôlé côté serveur
   try {
-    const rawData = {
-      name: formData.get('name'),
-      code: formData.get('code'),
-      description: formData.get('description'),
-      flag_image: formData.get('flag_image'),
-      color: formData.get('color'),
-    };
-
-    const validatedData = regionSchema.parse(rawData);
+    const region = regionSchema.parse(regionFields(formData));
 
     const sql = `
-      INSERT INTO regions (name, code, description, flag_image, color)
-      VALUES ($1, $2, $3, $4, $5)
+      INSERT INTO regions (name, code, description, flag_image, color, stadium_name, stadium_image)
+      VALUES ($1, $2, $3, $4, $5, $6, $7)
       RETURNING id
     `;
     
     const result = await query<{ id: number }>(sql, [
-      validatedData.name,
-      validatedData.code,
-      validatedData.description || null,
-      validatedData.flag_image || null,
-      validatedData.color || null,
+      region.name,
+      region.code,
+      region.description || null,
+      region.flag_image || null,
+      region.color || null,
+      region.stadium_name || null,
+      region.stadium_image || null,
     ]);
 
     revalidatePath('/regions');
@@ -280,30 +286,15 @@ export async function updateRegion(id: number, formData: FormData) {
       throw new Error(`Région non trouvée: ${id}`);
     }
 
-    const rawData = {
-      name: formData.get('name'),
-      code: formData.get('code'),
-      description: formData.get('description'),
-      flag_image: formData.get('flag_image'),
-      color: formData.get('color'),
-    };
+    // Seuls les champs envoyés changent : la modification rapide n'efface ni drapeau ni stade.
+    // Les noms de colonnes viennent du schéma, jamais du formulaire.
+    const changes = Object.entries(regionSchema.partial().parse(regionFields(formData)));
+    if (changes.length === 0) throw new Error("Aucune donnée requise reçue");
 
-    const validatedData = regionSchema.parse(rawData);
-
-    const sql = `
-      UPDATE regions 
-      SET name = $1, code = $2, description = $3, flag_image = $4, color = $5
-      WHERE id = $6
-    `;
-    
-    await query(sql, [
-      validatedData.name,
-      validatedData.code,
-      validatedData.description || null,
-      validatedData.flag_image || null,
-      validatedData.color || null,
-      id,
-    ]);
+    await query(
+      `UPDATE regions SET ${changes.map(([column], i) => `${column} = $${i + 1}`).join(", ")} WHERE id = $${changes.length + 1}`,
+      [...changes.map(([, value]) => value || null), id],
+    );
 
     revalidatePath('/ad/regions');
     revalidatePath(`/ad/regions/${id}`);
