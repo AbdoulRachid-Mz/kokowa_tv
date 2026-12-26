@@ -1,6 +1,7 @@
 // app/admin/transfers/[transferId]/page.tsx
 "use client";
 
+import { formatTransferStatus } from "@/utils/format-labels";
 import { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { Typography } from "@/components/ui/typography";
@@ -159,7 +160,7 @@ export default function TransferDetailPage() {
               >
                 <span className="flex items-center space-x-1">
                   {getStatusIcon(transfer.status)}
-                  <span className="capitalize">{transfer.status}</span>
+                  <span>{formatTransferStatus(transfer.status)}</span>
                 </span>
               </Badge>
 

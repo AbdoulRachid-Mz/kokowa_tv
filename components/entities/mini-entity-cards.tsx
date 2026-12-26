@@ -1,5 +1,6 @@
 "use client";
 
+import { formatStatus } from "@/utils/format-labels";
 import React from "react";
 import Image from "next/image";
 import { MiniFighter, MiniRegion, MiniCompetition, MiniCoach, MiniReferee } from "@/types/mini-entities";
@@ -196,7 +197,7 @@ export function MiniCompetitionCard({
             variant={competition.status === 'ongoing' ? 'default' : 'secondary'} 
             className="h-3.5 text-[8px] px-1 uppercase tracking-tighter"
           >
-            {competition.status}
+            {formatStatus(competition.status, true)}
           </Badge>
         </div>
       </CardContent>

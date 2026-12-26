@@ -1,6 +1,7 @@
 // components/fighters/profile/fighter-transfers.tsx
 'use client'
 
+import { formatTransferStatus } from "@/utils/format-labels";
 import { motion } from 'framer-motion'
 import { Typography } from '@/components/ui/typography'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -114,8 +115,7 @@ export function FighterTransfers({ transfers }: FighterTransfersProps) {
                     <div className="flex items-center gap-2">
                       <StatusIcon className="h-4 w-4" />
                       <Badge className={getStatusColor(transfer.status)}>
-                        {transfer.status === 'approved' ? 'Approuvé' : 
-                         transfer.status === 'pending' ? 'En attente' : 'Rejeté'}
+                        {formatTransferStatus(transfer.status)}
                       </Badge>
                     </div>
                     <Typography variant="body-sm" theme="muted">

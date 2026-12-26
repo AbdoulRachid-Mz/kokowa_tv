@@ -1,5 +1,6 @@
 "use client";
 
+import { formatVideoCategory } from "@/utils/format-labels";
 import { BarChart, Bar, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from "recharts";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Typography } from "@/components/ui/typography";
@@ -286,7 +287,7 @@ export function MediaChart({ data, loading = false, title = "Statistiques des MÃ
                 <div key={index} className="flex items-center justify-between p-3 border rounded-lg">
                   <div>
                     <Typography variant="body-sm" weight="medium">{video.title}</Typography>
-                    <Typography variant="caption2" theme="muted">{video.category}</Typography>
+                    <Typography variant="caption2" theme="muted">{formatVideoCategory(video.category)}</Typography>
                   </div>
                   <div className="text-right">
                     <Typography variant="body-sm" weight="bold">{video.views} vues</Typography>

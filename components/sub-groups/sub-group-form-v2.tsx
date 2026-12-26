@@ -1,5 +1,6 @@
 "use client";
 
+import { formatPeriod } from "@/utils/format-labels";
 import { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -1019,7 +1020,7 @@ export default function SubGroupFormV2({
                     <Typography variant="caption2" theme="muted">
                       Période:{" "}
                       <span className="font-semibold">
-                        {sg.period === "matin" ? "Matin" : "Soir"}
+                        {formatPeriod(sg.period)}
                       </span>
                     </Typography>
                     {(sg.score_region1 !== undefined ||
@@ -1297,7 +1298,7 @@ export default function SubGroupFormV2({
                       <div className="flex items-center justify-between text-sm">
                         <span className="text-muted-foreground">Période:</span>
                         <span className="font-medium">
-                          {sg.period === "matin" ? "Matin" : "Soir"}
+                          {formatPeriod(sg.period)}
                         </span>
                       </div>
                       <div className="flex items-center justify-between text-sm">

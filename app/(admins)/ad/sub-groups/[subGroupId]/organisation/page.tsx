@@ -714,6 +714,14 @@ export default function SubGroupOrganizationPage() {
                         <div className="w-2 h-2 rounded-full bg-red-500 animate-pulse" />
                         <span>En direct</span>
                       </SelectItem>
+                      <SelectItem value="round_break" className="flex items-center gap-2">
+                        <div className="w-2 h-2 rounded-full bg-yellow-500" />
+                        <span>En pause</span>
+                      </SelectItem>
+                      <SelectItem value="reclamation" className="flex items-center gap-2">
+                        <div className="w-2 h-2 rounded-full bg-purple-500" />
+                        <span>En réclamation</span>
+                      </SelectItem>
                       <SelectItem value="completed" className="flex items-center gap-2">
                         <div className="w-2 h-2 rounded-full bg-green-500" />
                         <span>Terminé</span>

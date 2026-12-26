@@ -1,5 +1,6 @@
 "use client";
 
+import { formatPhaseType } from "@/utils/format-labels";
 import { useEntityDelete } from "@/components/shared/entity-delete-provider";
 import { EntityList } from "@/components/shared/entity-list";
 import { useEntityList } from "@/hooks/use-entity-list";
@@ -139,7 +140,7 @@ export default function PhasesPage() {
               <div className="flex-1">
                 <Typography variant="h4">{phase.name}</Typography>
                 <Typography variant="body-sm" theme="muted">
-                  {phase.phase_type} - Ordre: {phase.phase_order}
+                  {formatPhaseType(phase.phase_type)} • Ordre {phase.phase_order}
                 </Typography>
                 <Typography variant="body-sm" theme="muted">
                   {phase.is_completed ? "Terminé" : "En cours"}

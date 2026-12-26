@@ -58,7 +58,15 @@ import { DynamicActionMenu, MenuItemAction } from "../shared/dynamic-action-menu
 
 import { CardActionMenu } from "./card-action-menu";
 import { getStatusBorder } from "./status-border";
-import { formatPhaseType, formatUserRole } from "@/utils/format-labels";
+import {
+  formatAdvertisementPosition,
+  formatMatchStatus,
+  formatPeriod,
+  formatPhaseType,
+  formatStatus,
+  formatTransferStatus,
+  formatUserRole,
+} from "@/utils/format-labels";
 
 
 
@@ -274,17 +282,19 @@ export function MatchCard({
   const getStatusConfig = (status?: string) => {
     switch (status) {
       case "live":
-        return { border: "error", color: "bg-red-500", label: "En direct" };
+        return { border: "error", color: "bg-red-500", label: formatMatchStatus(status) };
       case "completed":
-        return { border: "success", color: "bg-green-500", label: "Terminé" };
+        return { border: "success", color: "bg-green-500", label: formatMatchStatus(status) };
       case "scheduled":
-        return { border: "warning", color: "bg-blue-500", label: "Planifié" };
+        return { border: "warning", color: "bg-blue-500", label: formatMatchStatus(status) };
       case "round_break":
-        return { border: "info", color: "bg-yellow-500", label: "Pause" };
+        return { border: "info", color: "bg-yellow-500", label: formatMatchStatus(status) };
+      case "reclamation":
+        return { border: "warning", color: "bg-purple-500", label: formatMatchStatus(status) };
       case "cancelled":
-        return { border: "error", color: "bg-gray-500", label: "Annulé" };
+        return { border: "error", color: "bg-gray-500", label: formatMatchStatus(status) };
       default:
-        return { border: "default", color: "bg-gray-400", label: status };
+        return { border: "default", color: "bg-gray-400", label: formatMatchStatus(status) };
     }
   };
 
@@ -457,7 +467,7 @@ export function MatchCard({
                 <Typography variant="body-lg" weight="bold" theme="muted">
                   VS
                 </Typography>
-                {match.match_result && (
+                {match.match_result && match.status !== "reclamation" && (
                   <div className="flex items-center gap-2 mt-1">
                     <span className="text-lg font-bold">
                       {match.match_result === "fighter1_win" ? "1 - 0" : 
@@ -635,7 +645,7 @@ export function SubGroupCard({
                   variant="outline"
                   className="text-[9px] h-4 px-1 capitalize"
                 >
-                  {subGroup.period}
+                  {formatPeriod(subGroup.period)}
                 </Badge>
               )}
             </div>
@@ -1223,7 +1233,7 @@ export function CompetitionCard({
                 getStatusColor(competition.status),
               )}
             >
-              {competition.status}
+              {formatStatus(competition.status, true)}
             </Badge>
           </div>
 
@@ -1818,7 +1828,7 @@ export const TransferCard = ({
                 variant={getStatusVariant(transfer.status)}
                 className={cn("capitalize", isCompact && "text-[9px] px-1 h-4")}
               >
-                {transfer.status}
+                {formatTransferStatus(transfer.status)}
               </Badge>
               <div className="relative">
                 {actions.length > 0 && (
@@ -1906,7 +1916,7 @@ export const TransferCard = ({
             variant={getStatusVariant(transfer.status)}
             className="capitalize mr-6"
           >
-            {transfer.status}
+            {formatTransferStatus(transfer.status)}
           </Badge>
         </div>
       </CardHeader>
@@ -2270,20 +2280,6 @@ export const AdvertisementCard: React.FC<{
     }
   };
 
-  const formatPosition = (position: string) => {
-    const positions: Record<string, string> = {
-      header: "En-tête",
-      sidebar: "Barre latérale",
-      footer: "Pied de page",
-      in_content: "Dans le contenu",
-      popup: "Pop-up",
-      banner_top: "Bannière haut",
-      banner_bottom: "Bannière bas",
-      mobile_sticky: "Mobile collant",
-    };
-    return positions[position] || position;
-  };
-
   const effectiveViewMode = viewMode === "compact" ? "list" : viewMode;
 
   if (effectiveViewMode === "list") {
@@ -2332,7 +2328,7 @@ export const AdvertisementCard: React.FC<{
                 <div className="flex items-center gap-4 text-sm text-muted-foreground">
                   <span className="flex items-center gap-1">
                     <MapPin className="h-3 w-3" />
-                    {formatPosition(advertisement.position)}
+                    {formatAdvertisementPosition(advertisement.position)}
                   </span>
                   <span className="flex items-center gap-1">
                     <TrendingUp className="h-3 w-3" />
@@ -2421,7 +2417,7 @@ export const AdvertisementCard: React.FC<{
                 <div className="flex items-center gap-3 text-xs text-muted-foreground">
                   <span className="flex items-center gap-1">
                     <MapPin className="h-3 w-3" />
-                    {formatPosition(advertisement.position)}
+                    {formatAdvertisementPosition(advertisement.position)}
                   </span>
                   <span className="flex items-center gap-1">
                     <Eye className="h-3 w-3" />
@@ -2505,7 +2501,7 @@ export const AdvertisementCard: React.FC<{
             className="bg-black/50 text-white border-0"
           >
             <MapPin className="h-3 w-3 mr-1" />
-            {formatPosition(advertisement.position)}
+            {formatAdvertisementPosition(advertisement.position)}
           </Badge>
         </div>
       </div>

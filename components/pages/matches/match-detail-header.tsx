@@ -158,7 +158,7 @@ export function MatchDetailHeader({ match }: MatchDetailHeaderProps) {
                 </div>
               )}
 
-              {match.match_result && (
+              {match.match_result && match.status !== 'reclamation' && (
                 <Badge variant="secondary" className="gap-2">
                   <Trophy className="h-3 w-3" />
                   {match.winner_fighter

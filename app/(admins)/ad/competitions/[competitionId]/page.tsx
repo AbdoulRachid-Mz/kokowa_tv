@@ -1,6 +1,7 @@
 // app/admin/competitions/[competitionId]/page.tsx
 "use client";
 
+import { formatStatus } from "@/utils/format-labels";
 import { useEntityDelete } from "@/components/shared/entity-delete-provider";
 import { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
@@ -137,11 +138,11 @@ export default function CompetitionDetailPage() {
   // Obtenir le badge de statut
   const getStatusBadge = (status: string) => {
     const statusConfig = {
-      upcoming: { label: 'À venir', variant: 'secondary' as const, color: 'bg-blue-100 text-blue-800' },
-      ongoing: { label: 'En cours', variant: 'default' as const, color: 'bg-green-100 text-green-800' },
-      completed: { label: 'Terminée', variant: 'outline' as const },
-      cancelled: { label: 'Annulée', variant: 'secondary' as const, color: 'bg-red-100 text-red-800' },
-      postponed: { label: 'Reportée', variant: 'secondary' as const, color: 'bg-orange-100 text-orange-800' },
+      upcoming: { label: formatStatus('upcoming'), variant: 'secondary' as const, color: 'bg-blue-100 text-blue-800' },
+      ongoing: { label: formatStatus('ongoing'), variant: 'default' as const, color: 'bg-green-100 text-green-800' },
+      completed: { label: formatStatus('completed', true), variant: 'outline' as const },
+      cancelled: { label: formatStatus('cancelled', true), variant: 'secondary' as const, color: 'bg-red-100 text-red-800' },
+      postponed: { label: formatStatus('postponed', true), variant: 'secondary' as const, color: 'bg-orange-100 text-orange-800' },
     };
     
     const config = statusConfig[status as keyof typeof statusConfig] || statusConfig.upcoming;

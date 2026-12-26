@@ -1,5 +1,6 @@
 "use client";
 
+import { NOTIFICATION_ENTITIES } from "@/utils/format-labels";
 import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Typography } from "@/components/ui/typography";
@@ -119,7 +120,7 @@ export function RecentActivities() {
                 </div>
               </div>
               <Badge variant="outline" className="text-xs">
-                {activity.type}
+                {NOTIFICATION_ENTITIES[activity.type] ?? activity.type}
               </Badge>
             </div>
           ))}

@@ -1,6 +1,7 @@
 // app/(admins)/ad/phase-groups/[groupId]/organisation/page.tsx
 "use client";
 
+import { formatMatchStatus, formatPeriod, formatPhaseType } from "@/utils/format-labels";
 import { useState, useMemo } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { Typography } from "@/components/ui/typography";
@@ -478,23 +479,6 @@ export default function EliminationMatchOrganisationPage() {
     );
   }
 
-  const phaseTypeLabel = (type?: string) => {
-    switch (type) {
-      case "quarterfinal":
-        return "1/4 de Finale";
-      case "semifinal":
-        return "1/2 Finale";
-      case "final":
-        return "Grande Finale";
-      case "third_place":
-        return "3e Place";
-      case "knockout":
-        return "Élimination Directe";
-      default:
-        return type || "Élimination";
-    }
-  };
-
   return (
     <div className="space-y-6 max-w-7xl mx-auto pb-12">
       {/* En-tête */}
@@ -514,7 +498,7 @@ export default function EliminationMatchOrganisationPage() {
                 {group.name}
               </Typography>
               <Badge variant="default" className="bg-primary capitalize">
-                {phaseTypeLabel(group.phase?.phase_type)}
+                {formatPhaseType(group.phase?.phase_type) || "Élimination"}
               </Badge>
             </div>
             <Typography variant="body-sm" theme="muted">
@@ -754,15 +738,12 @@ export default function EliminationMatchOrganisationPage() {
                       isCompleted ? "bg-green-600 text-white" : ""
                     }
                   >
-                    {isLive
-                      ? "🔴 En Direct"
-                      : isCompleted
-                      ? "✓ Terminé"
-                      : "Programmé"}
+                    {isLive ? "🔴 " : isCompleted ? "✓ " : ""}
+                    {formatMatchStatus(match.status)}
                   </Badge>
                   {period && (
                     <Badge variant="outline" className="text-[10px] h-5 bg-muted/50">
-                      {period === "matin" ? "🌅 Matin" : "🌙 Soir"}
+                      {period === "matin" ? "🌅" : "🌙"} {formatPeriod(period)}
                     </Badge>
                   )}
                 </div>
@@ -950,9 +931,9 @@ export default function EliminationMatchOrganisationPage() {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="scheduled">Programmé</SelectItem>
-                  <SelectItem value="live">En Direct</SelectItem>
-                  <SelectItem value="round_break">Pause</SelectItem>
-                  <SelectItem value="reclamation">Réclamation</SelectItem>
+                  <SelectItem value="live">En direct</SelectItem>
+                  <SelectItem value="round_break">En pause</SelectItem>
+                  <SelectItem value="reclamation">En réclamation</SelectItem>
                   <SelectItem value="completed">Terminé</SelectItem>
                   <SelectItem value="cancelled">Annulé</SelectItem>
                 </SelectContent>

@@ -1,5 +1,6 @@
 "use client";
 
+import { formatAdvertisementPosition, formatFileType } from "@/utils/format-labels";
 import { DeleteButton } from "@/components/shared/delete-button";
 import { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
@@ -75,20 +76,6 @@ export default function ClientAdvertisementDetail() {
     return { label: "Active", color: "green", icon: TrendingUp };
   };
 
-  const formatPosition = (position: string) => {
-    const positions: Record<string, string> = {
-      header: "En-tête",
-      sidebar: "Barre latérale",
-      footer: "Pied de page",
-      in_content: "Dans le contenu",
-      popup: "Pop-up",
-      banner_top: "Bannière haut",
-      banner_bottom: "Bannière bas",
-      mobile_sticky: "Mobile collant"
-    };
-    return positions[position] || position;
-  };
-
   const getMediaIcon = (type: string) => {
     switch (type) {
       case 'image': return <ImageIcon className="h-5 w-5" />;
@@ -150,7 +137,7 @@ export default function ClientAdvertisementDetail() {
                 {status.label}
               </Badge>
               <Badge variant="secondary">
-                {formatPosition(advertisement.position)}
+                {formatAdvertisementPosition(advertisement.position)}
               </Badge>
             </div>
           </div>
@@ -393,14 +380,14 @@ export default function ClientAdvertisementDetail() {
                   <dt className="text-sm text-muted-foreground">Type média</dt>
                   <dd className="flex items-center gap-1">
                     {getMediaIcon(advertisement.media_type)}
-                    <span className="capitalize">{advertisement.media_type}</span>
+                    <span>{formatFileType(advertisement.media_type)}</span>
                   </dd>
                 </div>
                 <div>
                   <dt className="text-sm text-muted-foreground">Position</dt>
                   <dd className="flex items-center gap-1">
                     <MapPin className="h-4 w-4" />
-                    {formatPosition(advertisement.position)}
+                    {formatAdvertisementPosition(advertisement.position)}
                   </dd>
                 </div>
                 <div>

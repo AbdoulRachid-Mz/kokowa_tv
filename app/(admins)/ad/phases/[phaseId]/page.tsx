@@ -1,5 +1,6 @@
 "use client";
 
+import { formatPhaseType } from "@/utils/format-labels";
 import { pressable } from "@/lib/client/pressable";
 import { useEntityDelete } from "@/components/shared/entity-delete-provider";
 import { useState, useEffect } from "react";
@@ -206,7 +207,7 @@ export default function PhaseDetailPage() {
               {phase.name}
             </Typography>
             <Typography variant="body-lg" theme="muted">
-              {phase.phase_type} • Édition {phase.edition?.edition_number} -{" "}
+              {formatPhaseType(phase.phase_type)} • Édition {phase.edition?.edition_number} -{" "}
               {phase.edition?.year}
             </Typography>
           </div>
@@ -297,7 +298,7 @@ export default function PhaseDetailPage() {
                     >
                       Type
                     </Typography>
-                    <Badge variant="outline">{phase.phase_type}</Badge>
+                    <Badge variant="outline">{formatPhaseType(phase.phase_type)}</Badge>
                   </div>
 
                   <div>

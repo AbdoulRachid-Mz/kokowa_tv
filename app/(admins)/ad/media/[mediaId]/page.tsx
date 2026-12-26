@@ -1,5 +1,6 @@
 "use client";
 
+import { NOTIFICATION_ENTITIES, formatFileType } from "@/utils/format-labels";
 import { DeleteButton } from "@/components/shared/delete-button";
 import { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
@@ -345,7 +346,7 @@ export default function MediaDetailPage() {
                     
                     <div className="flex items-center gap-2 mt-2">
                       <Badge variant="outline" className={fileTypeColor}>
-                        {media.file_type}
+                        {formatFileType(media.file_type)}
                       </Badge>
 
                       {media.is_featured && (
@@ -507,7 +508,7 @@ export default function MediaDetailPage() {
                       Type de fichier
                     </Typography>
                     <Badge variant="outline" className={fileTypeColor}>
-                      {media.file_type}
+                      {formatFileType(media.file_type)}
                     </Badge>
                   </div>
 
@@ -577,7 +578,7 @@ export default function MediaDetailPage() {
                         Associé à
                       </Typography>
                       <Typography variant="body-base">
-                        {media.entity_type} #{media.entity_id}
+                        {NOTIFICATION_ENTITIES[media.entity_type] ?? media.entity_type} #{media.entity_id}
                       </Typography>
                     </div>
                   )}

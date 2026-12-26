@@ -1,6 +1,7 @@
 // /ad/sub-groups/[subGroupId]/organisation/match-drawer.tsx
 "use client";
 
+import { formatMatchStatus } from "@/utils/format-labels";
 import { useState, useEffect } from "react";
 import {
   Drawer,
@@ -154,23 +155,6 @@ export function MatchDrawer({
     }
   };
 
-  const getStatusText = (status: string) => {
-    switch (status) {
-      case "completed":
-        return "Terminé";
-      case "live":
-        return "En direct";
-      case "scheduled":
-        return "Programmé";
-      case "cancelled":
-        return "Annulé";
-      case "postponed":
-        return "Reporté";
-      default:
-        return status;
-    }
-  };
-
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
       <DrawerContent className="max-h-[90vh]">
@@ -184,7 +168,7 @@ export function MatchDrawer({
                 </Badge>
               )}
               <Badge variant={getStatusVariant(match.status)}>
-                {getStatusText(match.status)}
+                {formatMatchStatus(match.status)}
               </Badge>
             </div>
           </DrawerTitle>
@@ -334,6 +318,8 @@ export function MatchDrawer({
                   <SelectContent>
                     <SelectItem value="scheduled">Programmé</SelectItem>
                     <SelectItem value="live">En direct</SelectItem>
+                    <SelectItem value="round_break">En pause</SelectItem>
+                    <SelectItem value="reclamation">En réclamation</SelectItem>
                     <SelectItem value="completed">Terminé</SelectItem>
                     <SelectItem value="cancelled">Annulé</SelectItem>
                     <SelectItem value="postponed">Reporté</SelectItem>

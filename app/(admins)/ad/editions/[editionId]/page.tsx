@@ -1,6 +1,7 @@
 // app/admin/editions/[editionId]/page.tsx
 "use client";
 
+import { formatPhaseType } from "@/utils/format-labels";
 import { pressable } from "@/lib/client/pressable";
 import { DeleteButton } from "@/components/shared/delete-button";
 import { useEntityDelete } from "@/components/shared/entity-delete-provider";
@@ -517,7 +518,7 @@ export default function EditionDetailPage() {
                         theme="muted"
                         className="mb-2"
                       >
-                        {phase.phase_type} • Ordre {phase.phase_order}
+                        {formatPhaseType(phase.phase_type)} • Ordre {phase.phase_order}
                       </Typography>
                       {phase.description && (
                         <Typography variant="body-sm" className="line-clamp-2">

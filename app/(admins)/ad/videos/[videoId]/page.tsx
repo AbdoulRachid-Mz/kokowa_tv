@@ -1,5 +1,6 @@
 "use client";
 
+import { formatVideoCategory, formatVideoType } from "@/utils/format-labels";
 import { safeImageSrc } from "@/lib/safe-image-src";
 import { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
@@ -436,12 +437,12 @@ export default function VideoDetailPage() {
                   <div className="flex items-center gap-2 mt-2">
                     <Badge variant="outline" className={platformColor}>
                       <PlatformIcon className="h-3 w-3 mr-1" />
-                      {video.type}
+                      {formatVideoType(video.type)}
                     </Badge>
 
                     <Badge variant="outline" className={categoryColor}>
                       <CategoryIcon className="h-3 w-3 mr-1" />
-                      {video.category}
+                      {formatVideoCategory(video.category)}
                     </Badge>
 
                     {video.is_live && (
@@ -616,7 +617,7 @@ export default function VideoDetailPage() {
                     </Typography>
                     <Badge variant="outline" className={platformColor}>
                       <PlatformIcon className="h-3 w-3 mr-1" />
-                      {video.type}
+                      {formatVideoType(video.type)}
                     </Badge>
                   </div>
 
@@ -626,7 +627,7 @@ export default function VideoDetailPage() {
                     </Typography>
                     <Badge variant="outline" className={categoryColor}>
                       <CategoryIcon className="h-3 w-3 mr-1" />
-                      {video.category}
+                      {formatVideoCategory(video.category)}
                     </Badge>
                   </div>
 

@@ -1,6 +1,7 @@
 // app/admin/fighters/[fighterId]/page.tsx
 "use client";
 
+import { achievementPosition } from "@/utils/format-labels";
 import { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { Typography } from "@/components/ui/typography";
@@ -292,7 +293,7 @@ export default function ClientFighterDetailPage({
                               : "outline"
                           }
                         >
-                          {a.position}
+                          {achievementPosition(a.position).label}
                         </Badge>
                       </CardContent>
                     </Card>

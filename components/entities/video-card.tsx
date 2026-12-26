@@ -1,3 +1,4 @@
+import { formatVideoType } from "@/utils/format-labels";
 import { safeImageSrc } from "@/lib/safe-image-src";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -193,7 +194,7 @@ export function VideoCard({
               variant="outline"
               className={cn("text-[9px] h-4", getPlatformColor(video.type))}
             >
-              <PlatformIcon className="h-2.5 w-2.5 mr-1" /> {video.type}
+              <PlatformIcon className="h-2.5 w-2.5 mr-1" /> {formatVideoType(video.type)}
             </Badge>
             {!isCompact && (
               <div className="flex items-center gap-2 text-[10px] text-muted-foreground">

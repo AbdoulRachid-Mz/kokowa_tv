@@ -1,6 +1,7 @@
 // components/fighters/profile/fighter-achievements.tsx
 'use client'
 
+import { formatAchievementPosition } from "@/utils/format-labels";
 import { motion } from 'framer-motion'
 import { Typography } from '@/components/ui/typography'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -53,18 +54,6 @@ export function FighterAchievements({ achievements }: FighterAchievementsProps) 
     }
   }
 
-  const getPositionLabel = (position: string) => {
-    switch (position) {
-      case '1st': return '1er'
-      case '2nd': return '2ème'
-      case '3rd': return '3ème'
-      case 'finalist': return 'Finaliste'
-      case 'semifinalist': return 'Demi-finaliste'
-      case 'quarterfinalist': return 'Quart de finaliste'
-      default: return position
-    }
-  }
-
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
@@ -98,10 +87,10 @@ export function FighterAchievements({ achievements }: FighterAchievementsProps) 
                 <div className={`p-3 rounded-lg ${getPositionColor(achievement.position)}`}>
                   <div className="text-center">
                     <Typography variant="h5" weight="bold">
-                      {getPositionLabel(achievement.position).charAt(0)}
+                      {formatAchievementPosition(achievement.position).charAt(0)}
                     </Typography>
                     <Typography variant="caption2" className="uppercase">
-                      {getPositionLabel(achievement.position).slice(1)}
+                      {formatAchievementPosition(achievement.position).slice(1)}
                     </Typography>
                   </div>
                 </div>

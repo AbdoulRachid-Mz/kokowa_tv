@@ -47,7 +47,7 @@ export default function TeamsPage() {
         color: "text-blue-600",
       },
       {
-        label: "Leads",
+        label: "Responsables",
         value: data.filter((m) => m.is_lead).length,
         icon: Shield,
         color: "text-purple-600",

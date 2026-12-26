@@ -1,5 +1,6 @@
 "use client";
 
+import { formatPeriod } from "@/utils/format-labels";
 import { pressable } from "@/lib/client/pressable";
 import { useEntityDelete } from "@/components/shared/entity-delete-provider";
 import { useState, useEffect } from "react";
@@ -456,7 +457,7 @@ export default function PhaseGroupDetailPage() {
                         {subGroup.matches?.length || 0} combat(s) {" "}
                         {subGroup.period && (
                     <Badge variant="outline">
-                      {subGroup.period === "matin" ? "Matin" : "Soir"}
+                      {formatPeriod(subGroup.period)}
                     </Badge>
                   )}
                       </Typography>

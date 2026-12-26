@@ -44,6 +44,8 @@ function countCards(cards: FighterCard[], fighterId?: number) {
 }
 
 function resultLabel(match: Match) {
+  // Un résultat contesté n'est plus un résultat
+  if (match.status === 'reclamation') return 'En réclamation'
   switch (match.match_result) {
     case 'fighter1_win':
       return `Victoire de ${fighterName(match.fighter1)}`
@@ -164,7 +166,7 @@ export function MatchStatistics({ match }: MatchStatisticsProps) {
                   />
                   <Badge variant="outline">{formatMinute(card.minute_given) || '—'}</Badge>
                   <span className="text-sm">
-                    {card.card_type === 'red' ? 'Carton rouge' : 'Avertissement'} —{' '}
+                    {card.card_type === 'red' ? 'Carton rouge' : 'Carton jaune'} —{' '}
                     {fighterName(isF1 ? match.fighter1 : match.fighter2)}
                     {card.card_reason ? ` (${card.card_reason})` : ''}
                   </span>

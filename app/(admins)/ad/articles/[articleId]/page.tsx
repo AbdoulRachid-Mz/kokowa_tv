@@ -1,5 +1,6 @@
 "use client";
 
+import { formatArticleStatus, formatArticleType } from "@/utils/format-labels";
 import { cleanHtml } from '@/lib/sanitize-html'
 import { DeleteButton } from "@/components/shared/delete-button";
 import { useState, useEffect } from "react";
@@ -86,42 +87,6 @@ export default function ArticleDetailPage() {
     }
   };
 
-  // Obtenir le label du statut
-  const getStatusLabel = () => {
-    if (!article) return "";
-    
-    switch (article.status) {
-      case "published":
-        return "Publié";
-      case "draft":
-        return "Brouillon";
-      case "archived":
-        return "Archivé";
-      default:
-        return article.status;
-    }
-  };
-
-  // typelabel
-  const getTypeLabel = (type: ArticleType) => {
-    switch (type) {
-      case "news":
-        return "Actualité";
-      case "event":
-        return "Événement";
-      case "announcement":
-        return "Annonce";
-      case "highlight":
-        return "Emphasis";
-      case "interview":
-        return "Interviews";
-      case "analyse":
-        return "Analyse";
-      default:
-        return type;
-    }
-  };
-
   // Obtenir le label de la langue
   const getLanguageLabel = () => {
     if (!article) return "";
@@ -154,7 +119,7 @@ export default function ArticleDetailPage() {
     const stats = [
       {
         label: "Statut",
-        value: getStatusLabel(),
+        value: formatArticleStatus(article.status),
         icon: FileText,
         color: getStatusColor().split(" ")[0],
         description: "Statut de publication",
@@ -303,7 +268,7 @@ export default function ArticleDetailPage() {
             </Typography>
             {/* Type */}
             <Badge variant="outline" className="ml-2">
-              {getTypeLabel(article.type)}
+              {formatArticleType(article.type)}
             </Badge>
             {article.excerpt && (
               <Typography variant="body-sm" theme="muted" className="line-clamp-1">
@@ -388,7 +353,7 @@ export default function ArticleDetailPage() {
                     {/* Métadonnées */}
                     <div className="flex items-center gap-4 mt-2 flex-wrap">
                       <Badge variant="outline" className={statusColor}>
-                        {getStatusLabel()}
+                        {formatArticleStatus(article.status)}
                       </Badge>
 
                       <div className="flex items-center gap-1 text-sm text-muted-foreground">

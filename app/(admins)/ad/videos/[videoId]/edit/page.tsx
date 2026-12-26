@@ -187,7 +187,7 @@ export default function VideoFormPage() {
   const categories = [
     { value: "match", label: "Combat" },
     { value: "interview", label: "Interview" },
-    { value: "highlights", label: "Highlights" },
+    { value: "highlights", label: "Meilleurs moments" },
     { value: "training", label: "Entraînement" },
     { value: "documentary", label: "Documentaire" },
     { value: "ceremony", label: "Cérémonie" },

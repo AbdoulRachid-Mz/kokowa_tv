@@ -1,6 +1,7 @@
 // components/sub-groups/sub-group-form.tsx
 "use client";
 
+import { formatPeriod } from "@/utils/format-labels";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -996,7 +997,7 @@ export default function SubGroupForm({
                         <Typography variant="caption2" theme="muted">
                           Période:{" "}
                           <span className="font-semibold">
-                            {formData.period === "matin" ? "Matin" : "Soir"}
+                            {formatPeriod(formData.period)}
                           </span>
                         </Typography>
                         <Typography variant="caption2" theme="muted">

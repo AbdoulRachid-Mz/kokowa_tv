@@ -1,3 +1,4 @@
+import { formatArticleStatus, formatArticleType } from "@/utils/format-labels";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Typography } from "@/components/ui/typography";
@@ -45,18 +46,6 @@ export function ArticleCard({
     }
   };
 
-  const getTypeLabel = (type: ArticleType) => {
-    const labels: Record<string, string> = {
-      news: "Actualité",
-      event: "Événement",
-      announcement: "Annonce",
-      highlight: "Focus",
-      interview: "Interview",
-      analyse: "Analyse",
-    };
-    return labels[type] || type;
-  };
-
   const handleMainAction = () => {
     if (!isCliquable) return;
     if (activeAction === "view" && onView) onView(article);
@@ -94,7 +83,7 @@ export function ArticleCard({
             </div>
           )}
           <Badge variant="secondary" className="absolute top-2 left-2 text-[10px] h-5 bg-white/90 backdrop-blur-sm">
-            {getTypeLabel(article.type)}
+            {formatArticleType(article.type)}
           </Badge>
           
           {!isListView && hasActions && (
@@ -127,7 +116,7 @@ export function ArticleCard({
               
               <div className="flex flex-wrap items-center gap-2 mt-1">
                 <Badge variant="outline" className={cn("text-[10px] h-5", getStatusColor(article.status))}>
-                  {article.status}
+                  {formatArticleStatus(article.status)}
                 </Badge>
                 <div className="flex items-center gap-1 text-[10px] text-muted-foreground">
                   <Calendar className="h-3 w-3" />

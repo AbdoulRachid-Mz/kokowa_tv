@@ -1,3 +1,4 @@
+import { formatFileType } from "@/utils/format-labels";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Typography } from "@/components/ui/typography";
@@ -101,7 +102,7 @@ export function MediaCard({
           
           {!isCompact && (
             <div className="flex items-center gap-2 mt-1">
-              <Badge variant="outline" className="text-[9px] h-4 uppercase">{media.file_type}</Badge>
+              <Badge variant="outline" className="text-[9px] h-4 uppercase">{formatFileType(media.file_type)}</Badge>
               {media.file_size && (
                 <span className="text-[10px] text-muted-foreground">
                   {(media.file_size / 1024 / 1024).toFixed(2)} MB

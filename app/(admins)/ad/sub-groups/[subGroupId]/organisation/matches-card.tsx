@@ -1,6 +1,7 @@
 // /ad/sub-groups/[subGroupId]/organisation/matches-card.tsx
 "use client";
 
+import { formatMatchStatus } from "@/utils/format-labels";
 import { useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -73,23 +74,6 @@ export function MatchCard({ match, onDelete, onEdit }: MatchCardProps) {
     }
   };
 
-  const getStatusText = (status: string) => {
-    switch (status) {
-      case "completed":
-        return "Terminé";
-      case "live":
-        return "En direct";
-      case "scheduled":
-        return "Programmé";
-      case "cancelled":
-        return "Annulé";
-      case "postponed":
-        return "Reporté";
-      default:
-        return status;
-    }
-  };
-
   const formatDate = (dateString: string) => {
     return new Date(dateString).toLocaleDateString("fr-FR", {
       day: "2-digit",
@@ -132,7 +116,7 @@ export function MatchCard({ match, onDelete, onEdit }: MatchCardProps) {
                 variant={getStatusVariant(match.status)}
                 className="text-xs"
               >
-                {getStatusText(match.status)}
+                {formatMatchStatus(match.status)}
               </Badge>
             </div>
 

@@ -177,7 +177,7 @@ export default function RealtimeAdminPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <Card>
               <CardHeader>
-                <CardTitle className="text-sm">Re-sync un Match</CardTitle>
+                <CardTitle className="text-sm">Resynchroniser un combat</CardTitle>
                 <CardDescription>
                   Force la reconstruction du document RTDB depuis PostgreSQL
                 </CardDescription>

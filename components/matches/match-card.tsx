@@ -1,6 +1,7 @@
 // components/matches/simple-match-card.tsx
 "use client";
 
+import { formatMatchStatus } from "@/utils/format-labels";
 import { useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -46,17 +47,6 @@ export function SimpleMatchCard({
       case "scheduled": return "secondary";
       case "cancelled": return "outline";
       default: return "outline";
-    }
-  };
-
-  const getStatusText = (status: string) => {
-    switch (status) {
-      case "completed": return "Terminé";
-      case "live": return "En direct";
-      case "scheduled": return "Programmé";
-      case "cancelled": return "Annulé";
-      case "postponed": return "Reporté";
-      default: return status;
     }
   };
 
@@ -124,7 +114,7 @@ export function SimpleMatchCard({
 
             <div className="flex items-center gap-2">
               <Badge variant={getStatusVariant(match.status)} className="text-xs">
-                {getStatusText(match.status)}
+                {formatMatchStatus(match.status)}
               </Badge>
               <ChevronRight className="h-4 w-4 text-muted-foreground" />
             </div>
@@ -187,7 +177,7 @@ export function SimpleMatchCard({
             )}
           </div>
           <Badge variant={getStatusVariant(match.status)}>
-            {getStatusText(match.status)}
+            {formatMatchStatus(match.status)}
           </Badge>
 
           {/* Boutons d'action au survol */}

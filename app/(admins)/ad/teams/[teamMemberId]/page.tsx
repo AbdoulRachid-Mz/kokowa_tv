@@ -215,7 +215,7 @@ export default function TeamMemberDetailPage() {
                   </Typography>
                   {member.is_lead && (
                     <Badge variant="default" className="h-5">
-                      Lead
+                      Responsable
                     </Badge>
                   )}
                 </div>
