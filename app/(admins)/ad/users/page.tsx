@@ -1,129 +1,59 @@
-// app/admin/users/page.tsx
 "use client";
 
-import { EntityList } from "@/components/shared/entity-list";
-// import { UserCard } from "@/components/entities/user-card";
-import { useEntityList } from "@/hooks/use-entity-list";
-import { User } from "@/types";
-import { Typography } from "@/components/ui/typography";
-import { Card, CardContent } from "@/components/ui/card";
-import { Users, Shield, UserCheck, Activity } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { getUserStats } from "@/actions/users";
 import { UserCard } from "@/components/entities/entity-cards";
+import { EntityList } from "@/components/shared/entity-list";
+import { useEntityList } from "@/hooks/use-entity-list";
+import type { User } from "@/types";
 
 export default function UsersPage() {
-  const {
-    data,
-    total,
-    loading,
-    page,
-    limit,
-    searchTerm,
-    filters,
-    viewMode,
-    setPage,
-    setLimit,
-    setSearchTerm,
-    setFilters,
-    setViewMode,
-    onAdd,
-    onEdit,
-    onView,
-    onExport,
-    onRefresh,
-  } = useEntityList<User>({
-    entityType: "users",
-    defaultFilters: {
-      is_active: true,
-      limit: 20,
-    },
-  });
-
-  // Statistiques pour les utilisateurs
-  const renderStats = () => {
-    const stats = [
-      {
-        label: "Total Utilisateurs",
-        value: total,
-        icon: Users,
-        color: "text-blue-600",
-      },
-      {
-        label: "Administrateurs",
-        value: data.filter(u => u.role === 'admin').length,
-        icon: Shield,
-        color: "text-red-600",
-      },
-      {
-        label: "Utilisateurs Actifs",
-        value: data.filter(u => u.is_active).length,
-        icon: UserCheck,
-        color: "text-green-600",
-      },
-      {
-        label: "Vérifiés",
-        value: data.filter(u => u.is_verified).length,
-        icon: Activity,
-        color: "text-purple-600",
-      },
-    ];
-
-    return (
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        {stats.map((stat, index) => (
-          <Card key={index}>
-            <CardContent className="p-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <Typography variant="body-sm" theme="muted" className="mb-1">
-                    {stat.label}
-                  </Typography>
-                  <Typography variant="h3" weight="bold">
-                    {stat.value}
-                  </Typography>
-                </div>
-                <div
-                  className={`p-3 rounded-lg bg-opacity-10 ${stat.color} bg-current`}
-                >
-                  <stat.icon className={`h-6 w-6 ${stat.color}`} />
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
-    );
-  };
+  const list = useEntityList<User>({ entityType: "users" });
 
   return (
     <EntityList
-      title="Gestion des Utilisateurs"
-      description="Gérez l'ensemble des utilisateurs de la plateforme"
+      title="Utilisateurs"
+      description="Comptes créés sur le site et dans l'application"
       entityType="user"
-      data={data}
-      total={total}
-      loading={loading}
-      page={page}
-      limit={limit}
-      onPageChange={setPage}
-      onLimitChange={setLimit}
-      searchTerm={searchTerm}
-      onSearchChange={setSearchTerm}
-      filters={filters}
-      onFilterChange={setFilters}
-      onAdd={onAdd}
-      onExport={onExport}
-      onRefresh={onRefresh}
-      viewMode={viewMode}
-      onViewModeChange={setViewMode}
-      renderStats={renderStats}
-      renderCard={(user, viewMode) => (
-        <UserCard
-          user={user}
-          viewMode={viewMode}
-          onEdit={onEdit}
-          onView={onView}
-        />
-      )}
+      data={list.data}
+      total={list.total}
+      loading={list.loading}
+      page={list.page}
+      limit={list.limit}
+      onPageChange={list.setPage}
+      onLimitChange={list.setLimit}
+      searchTerm={list.searchTerm}
+      onSearchChange={list.setSearchTerm}
+      filters={list.filters}
+      onFilterChange={list.setFilters}
+      onExport={list.onExport}
+      onRefresh={list.onRefresh}
+      viewMode={list.viewMode}
+      onViewModeChange={list.setViewMode}
+      renderStats={() => <UserStats />}
+      renderCard={(user, viewMode) => <UserCard user={user} viewMode={viewMode} onView={list.onView} />}
     />
+  );
+}
+
+/** Totaux de tous les comptes, et non de la seule page affichée. */
+function UserStats() {
+  const { data } = useQuery({ queryKey: ["user-stats"], queryFn: () => getUserStats() });
+  const stats = [
+    ["Comptes", data?.total_users],
+    ["Actifs", data?.active_users],
+    ["E-mails vérifiés", data?.verified_users],
+    ["Administrateurs", data?.admin_count],
+  ] as const;
+
+  return (
+    <dl className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+      {stats.map(([label, value]) => (
+        <div key={label} className="flex flex-col-reverse justify-end rounded-xl border bg-card p-4">
+          <dt className="text-sm text-muted-foreground">{label}</dt>
+          <dd className="text-2xl font-semibold">{value?.toLocaleString("fr-FR") ?? "–"}</dd>
+        </div>
+      ))}
+    </dl>
   );
 }

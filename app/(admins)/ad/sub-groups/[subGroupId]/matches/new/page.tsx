@@ -45,7 +45,7 @@ export default function CreateMatchInSubGroupPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div>
       <MatchForm
         subGroupId={parseInt(subGroupId as string)}
         subGroup={subGroup}

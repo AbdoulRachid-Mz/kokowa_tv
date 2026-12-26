@@ -3,7 +3,7 @@ import TransferForm from "@/components/transfers/transfer-form";
 
 export default function CreateTransferPage() {
   return (
-    <div className="min-h-screen">
+    <div>
       <TransferForm />
     </div>
   );

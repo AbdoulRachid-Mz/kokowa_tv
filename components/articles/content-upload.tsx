@@ -108,7 +108,7 @@ export function ContentUpload({
           "relative border-2 border-dashed rounded-lg p-4 transition-colors",
           "hover:border-primary/50 focus-within:border-primary",
           disabled && "opacity-50 cursor-not-allowed",
-          value ? "border-green-500 bg-green-50/30" : "border-gray-300"
+          value ? "border-green-500 bg-green-50/30" : "border-input"
         )}
         onDrop={handleDrop}
         onDragOver={handleDragOver}

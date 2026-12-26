@@ -32,6 +32,7 @@ const UsageChart = dynamic(() => import("./usage-chart").then((m) => m.UsageChar
 
 const number = new Intl.NumberFormat("fr-FR");
 const fullDate = new Intl.DateTimeFormat("fr-FR", { dateStyle: "long", timeZone: "UTC" });
+const compactDate = new Intl.DateTimeFormat("fr-FR", { day: "2-digit", month: "2-digit", year: "2-digit", timeZone: "UTC" });
 const formatDay = (day: string) => fullDate.format(new Date(`${day}T00:00:00Z`));
 
 const PLATFORM_NAMES: Record<string, string> = { android: "Android", ios: "iPhone / iPad", other: "Autre" };
@@ -87,28 +88,28 @@ export default function AppAnalyticsPage() {
   };
 
   return (
-    <div className="p-4 md:p-6 space-y-6">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <Typography variant="h2" weight="bold">Utilisation de l&apos;app</Typography>
+    <div className="mx-auto w-full max-w-7xl space-y-4 md:space-y-6">
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+        <div className="max-w-2xl space-y-1">
+          <h1 className="text-xl font-bold sm:text-2xl">Utilisation de l&apos;app</h1>
           <Typography variant="body-sm" theme="muted">
             Personnes qui ouvrent l&apos;application mobile. Un utilisateur = un téléphone, compté une seule fois par période.
           </Typography>
         </div>
-        <div className="flex gap-2">
+        <div className="grid shrink-0 grid-cols-2 gap-2 sm:flex">
           <Button variant="outline" onClick={() => refetch()} disabled={isFetching || !isValid}>
-            <RefreshCw className={cn("h-4 w-4 mr-2", isFetching && "animate-spin")} />
+            <RefreshCw className={cn(isFetching && "animate-spin")} aria-hidden />
             Actualiser
           </Button>
           <Button onClick={() => data && exportReport(data)} disabled={!data || isPlaceholderData || !isValid}>
-            <Download className="h-4 w-4 mr-2" />
-            Exporter (Excel)
+            <Download aria-hidden />
+            Exporter
           </Button>
         </div>
       </div>
 
-      <div className="flex flex-col lg:flex-row lg:items-end gap-4">
-        <div className="flex flex-wrap gap-2" role="group" aria-label="Période">
+      <div className="flex flex-col gap-4 rounded-xl border bg-card p-4 xl:flex-row xl:items-end xl:justify-between">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:flex md:flex-wrap" role="group" aria-label="Période">
           {PERIOD_PRESETS.map(({ id, label }) => (
             <Button
               key={id}
@@ -121,12 +122,12 @@ export default function AppAnalyticsPage() {
             </Button>
           ))}
         </div>
-        <div className="flex gap-3">
-          <div className="space-y-1">
+        <div className="grid grid-cols-1 gap-3 min-[400px]:grid-cols-2 xl:w-80 xl:shrink-0">
+          <div className="min-w-0 space-y-2">
             <Label htmlFor="analytics-from">Du</Label>
             <Input id="analytics-from" type="date" value={from} max={to || today} onChange={(e) => chooseDate("from", e.target.value)} />
           </div>
-          <div className="space-y-1">
+          <div className="min-w-0 space-y-2">
             <Label htmlFor="analytics-to">Au</Label>
             <Input id="analytics-to" type="date" value={to} min={from} max={today} onChange={(e) => chooseDate("to", e.target.value)} />
           </div>
@@ -159,26 +160,40 @@ function Report({ report, stale }: { report: UsageReport; stale: boolean }) {
   const rows = useMemo(() => [...report.daily].reverse(), [report.daily]);
 
   return (
-    <div className={cn("space-y-6 transition-opacity", stale && "opacity-50")} aria-busy={stale}>
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+    <div className={cn("space-y-4 transition-opacity md:space-y-6", stale && "opacity-50")} aria-busy={stale}>
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         <Tile label="Utilisateurs actifs" value={current.users} previous={previous.users} />
         <Tile label="Nouveaux utilisateurs" value={current.newUsers} previous={previous.newUsers} />
         <Tile label="Ouvertures de l'app" value={current.opens} previous={previous.opens} />
-        <Tile label="Utilisateurs connectés à un compte" value={current.loggedInUsers} previous={previous.loggedInUsers} />
+        <Tile label="Connectés à un compte" value={current.loggedInUsers} previous={previous.loggedInUsers} />
       </div>
       <Typography variant="body-sm" theme="muted">
-        Du {formatDay(report.from)} au {formatDay(report.to)}, comparé {days === 1 ? "à la veille" : `aux ${days} jours précédents`}.
+        Du {formatDay(report.from)} au {formatDay(report.to)}
+        {previous.opens > 0 && (days === 1 ? ", comparé à la veille" : `, comparé aux ${days} jours précédents`)}.
       </Typography>
 
       <Card>
         <CardHeader>
           <CardTitle>Utilisateurs actifs par jour</CardTitle>
           <CardDescription>
-            Aujourd&apos;hui {number.format(now.day)} · 7 derniers jours {number.format(now.week)} · 30 derniers jours{" "}
-            {number.format(now.month)} · {number.format(now.installs)} téléphones depuis le début
+            <dl className="flex flex-wrap gap-x-5 gap-y-1">
+              {(
+                [
+                  ["Aujourd'hui", now.day],
+                  ["7 derniers jours", now.week],
+                  ["30 derniers jours", now.month],
+                  ["Téléphones depuis le début", now.installs],
+                ] as const
+              ).map(([label, value]) => (
+                <div key={label} className="flex gap-1.5">
+                  <dt>{label}</dt>
+                  <dd className="font-medium text-foreground">{number.format(value)}</dd>
+                </div>
+              ))}
+            </dl>
           </CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="px-3 sm:px-6">
           {current.users > 0 ? (
             <UsageChart daily={report.daily} />
           ) : (
@@ -189,7 +204,7 @@ function Report({ report, stale }: { report: UsageReport; stale: boolean }) {
         </CardContent>
       </Card>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-6 xl:grid-cols-3">
         <BreakdownCard title="Téléphones" items={report.platforms} total={current.users} label={(n) => PLATFORM_NAMES[n] ?? n} />
         <BreakdownCard title="Versions de l'app" items={report.versions} total={current.users} label={(n) => n || "Inconnue"} />
         <BreakdownCard title="Pays" items={report.countries} total={current.users} label={countryName} />
@@ -199,24 +214,27 @@ function Report({ report, stale }: { report: UsageReport; stale: boolean }) {
         <CardHeader>
           <CardTitle>Détail par jour</CardTitle>
         </CardHeader>
-        <CardContent>
-          <div className="max-h-96 overflow-auto">
+        <CardContent className="px-3 sm:px-6">
+          <div className="max-h-96 overflow-auto" tabIndex={0} role="region" aria-label="Détail par jour">
             <table className="w-full text-sm">
               <thead className="sticky top-0 bg-card text-muted-foreground">
                 <tr className="border-b">
-                  <th scope="col" className="py-2 pr-4 text-left font-medium">Jour</th>
-                  <th scope="col" className="py-2 px-4 text-right font-medium">Actifs</th>
-                  <th scope="col" className="py-2 px-4 text-right font-medium">Nouveaux</th>
-                  <th scope="col" className="py-2 pl-4 text-right font-medium">Ouvertures</th>
+                  <th scope="col" className="py-2 pr-2 text-left font-medium sm:pr-4">Jour</th>
+                  <th scope="col" className="px-2 py-2 text-right font-medium sm:px-4">Actifs</th>
+                  <th scope="col" className="px-2 py-2 text-right font-medium sm:px-4">Nouveaux</th>
+                  <th scope="col" className="py-2 pl-2 text-right font-medium sm:pl-4">Ouvertures</th>
                 </tr>
               </thead>
               <tbody className="tabular-nums">
                 {rows.map((d) => (
                   <tr key={d.date} className="border-b last:border-0">
-                    <td className="py-2 pr-4">{formatDay(d.date)}</td>
-                    <td className="py-2 px-4 text-right">{number.format(d.users)}</td>
-                    <td className="py-2 px-4 text-right">{number.format(d.newUsers)}</td>
-                    <td className="py-2 pl-4 text-right">{number.format(d.opens)}</td>
+                    <td className="py-2 pr-2 sm:pr-4">
+                      <span className="sm:hidden">{compactDate.format(new Date(`${d.date}T00:00:00Z`))}</span>
+                      <span className="hidden sm:inline">{formatDay(d.date)}</span>
+                    </td>
+                    <td className="px-2 py-2 text-right sm:px-4">{number.format(d.users)}</td>
+                    <td className="px-2 py-2 text-right sm:px-4">{number.format(d.newUsers)}</td>
+                    <td className="py-2 pl-2 text-right sm:pl-4">{number.format(d.opens)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -232,10 +250,10 @@ function Tile({ label, value, previous }: { label: string; value: number; previo
   // Sans période précédente, un pourcentage n'aurait pas de sens
   const change = previous > 0 ? Math.round(((value - previous) / previous) * 100) : null;
   return (
-    <Card>
-      <CardContent className="p-4 space-y-1">
+    <Card className="py-4">
+      <CardContent className="flex h-full flex-col gap-1 px-4">
         <p className="text-sm text-muted-foreground">{label}</p>
-        <p className="text-3xl font-semibold">{number.format(value)}</p>
+        <p className="mt-auto text-2xl font-semibold sm:text-3xl">{number.format(value)}</p>
         <p className="text-xs text-muted-foreground">
           {change === null
             ? "Pas de période précédente"
@@ -288,8 +306,8 @@ function BreakdownCard({ title, items, total, label }: {
 
 function ReportSkeleton() {
   return (
-    <div className="space-y-6">
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+    <div className="space-y-4 md:space-y-6">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         {[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-28 w-full" />)}
       </div>
       <Skeleton className="h-96 w-full" />

@@ -275,7 +275,7 @@ export default function EditionFormPage() {
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto">
           <Button variant="outline" onClick={handleCancel} disabled={saving}>
             Annuler
           </Button>
@@ -291,7 +291,7 @@ export default function EditionFormPage() {
           {/* Formulaire principal */}
           <div className="lg:col-span-2 space-y-4">
             {/* Informations de base */}
-            <Card className="p-2">
+            <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <Calendar className="h-5 w-5" />
@@ -397,7 +397,7 @@ export default function EditionFormPage() {
 
             {/* Vainqueur */}
             {isEdit && (
-              <Card className="p-2">
+              <Card>
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
                     <Trophy className="h-5 w-5" />
@@ -444,7 +444,7 @@ export default function EditionFormPage() {
           {/* Sidebar - Informations et actions */}
           <div className="space-y-3">
             {/* Statut et résumé */}
-            <Card className="p-3">
+            <Card>
               <CardHeader>
                 <CardTitle>Résumé</CardTitle>
               </CardHeader>
@@ -461,7 +461,7 @@ export default function EditionFormPage() {
             </Card>
 
             {/* Actions rapides */}
-            <Card className="p-3">
+            <Card>
               <CardHeader>
                 <CardTitle>Actions</CardTitle>
               </CardHeader>
@@ -519,7 +519,7 @@ export default function EditionFormPage() {
             </Card>
 
             {/* Aide */}
-            <Card className="p-3">
+            <Card>
               <CardHeader>
                 <CardTitle>Conseils</CardTitle>
               </CardHeader>

@@ -112,6 +112,23 @@ describe.skipIf(!isDisposableDatabase)("Contrôle d'accès", () => {
     }
   });
 
+  it("fiche utilisateur : administrateur seulement, et jamais son propre accès", async () => {
+    setTestActor("editor", EVE);
+    expect(await refusal(users.getUserDetails(ALICE))).toBe("ActionAuthError");
+    expect((await users.changeUserRole(BOB, "admin")).success).toBe(false);
+
+    setTestActor("admin", ALICE);
+    const details = await users.getUserDetails(ALICE);
+    expect(details?.isSelf).toBe(true);
+    expect(details?.counts.likes).toBe(1);
+    // Le message privé d'Alice à Bob ne doit pas apparaître dans son activité
+    expect(JSON.stringify(details)).not.toMatch(/SECRET|privé/);
+    expect((await users.setUserActive(ALICE, false)).success).toBe(false);
+    expect((await users.setUserActive(BOB, false)).success).toBe(true);
+    expect((await users.getUserDetails(BOB))?.user.is_active).toBe(false);
+    expect(await users.getUserDetails(999)).toBeNull();
+  });
+
   it("getEntities : filtres publics toujours lisibles, SQL libre ignoré", async () => {
     for (const type of ["editions", "phases", "phase-groups", "sub-groups"] as const) {
       expect(await refusal(getEntities(type, { withRelations: true }))).toBe("autorisé");

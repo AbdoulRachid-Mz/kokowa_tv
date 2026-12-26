@@ -195,7 +195,7 @@ export function QuickAddDialog({
   // Helper pour le rendu des champs spécifiques aux lutteurs
   const renderFighterFields = () => (
     <>
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="space-y-2">
           <Label htmlFor="first_name">Prénom *</Label>
           <Input
@@ -378,7 +378,7 @@ export function QuickAddDialog({
             </Label>
           </div>
 
-          <div className="flex justify-end gap-2 pt-2">
+          <div className="flex flex-col-reverse gap-3 border-t pt-4 sm:flex-row sm:justify-end">
             <Button
               type="button"
               variant="outline"

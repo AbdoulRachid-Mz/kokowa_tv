@@ -34,17 +34,17 @@ export default function EditRefereePage() {
 
   if (loading) {
     return (
-      <div className="container mx-auto py-6">
+      <div className="mx-auto w-full max-w-5xl">
         <div className="animate-pulse">
-          <div className="h-8 bg-gray-200 rounded w-1/4 mb-6"></div>
+          <div className="h-8 bg-muted rounded w-1/4 mb-6"></div>
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             <div className="lg:col-span-2 space-y-4">
-              <div className="h-32 bg-gray-200 rounded"></div>
-              <div className="h-32 bg-gray-200 rounded"></div>
+              <div className="h-32 bg-muted rounded"></div>
+              <div className="h-32 bg-muted rounded"></div>
             </div>
             <div className="space-y-4">
-              <div className="h-48 bg-gray-200 rounded"></div>
-              <div className="h-32 bg-gray-200 rounded"></div>
+              <div className="h-48 bg-muted rounded"></div>
+              <div className="h-32 bg-muted rounded"></div>
             </div>
           </div>
         </div>
@@ -54,7 +54,7 @@ export default function EditRefereePage() {
 
   if (!referee) {
     return (
-      <div className="container mx-auto py-6">
+      <div className="mx-auto w-full max-w-5xl">
         <h1 className="text-2xl font-bold">Arbitre non trouvé</h1>
       </div>
     );

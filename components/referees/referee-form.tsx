@@ -105,8 +105,8 @@ export function RefereeForm({ referee, isEditing = false }: RefereeFormProps) {
   };
 
   return (
-    <div className="container mx-auto py-6">
-      <div className="max-w-4xl mx-auto space-y-6">
+    <div className="mx-auto w-full max-w-5xl">
+      <div className="mx-auto w-full max-w-5xl space-y-6">
         {/* En-tête */}
         <div>
           <Typography variant="h1">

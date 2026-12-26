@@ -40,7 +40,7 @@ export default function EditCoachPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div>
       <CoachForm coach={coach} />
     </div>
   );

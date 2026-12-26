@@ -240,7 +240,7 @@ export default function MatchForm({ match, subGroupId, subGroup, onSuccess }: Ma
   };
 
   return (
-    <div className="container mx-auto max-w-4xl py-8">
+    <div className="mx-auto w-full max-w-5xl">
       <Card>
         <CardHeader>
           <CardTitle>
@@ -259,14 +259,14 @@ export default function MatchForm({ match, subGroupId, subGroup, onSuccess }: Ma
             {!subGroupId && (
               <div className="space-y-2">
                 <Label htmlFor="sub_group_id">
-                  Rencontre <span className="text-red-500">*</span>
+                  Rencontre <span className="text-destructive">*</span>
                 </Label>
                 <Select
                   value={formData.sub_group_id.toString()}
                   onValueChange={(value) => handleChange('sub_group_id', Number(value))}
                   disabled={loading.subGroups}
                 >
-                  <SelectTrigger className={errors.sub_group_id ? "border-red-500" : ""}>
+                  <SelectTrigger className={errors.sub_group_id ? "border-destructive" : ""}>
                     <SelectValue placeholder="Sélectionnez une rencontre" />
                   </SelectTrigger>
                   <SelectContent>
@@ -279,7 +279,7 @@ export default function MatchForm({ match, subGroupId, subGroup, onSuccess }: Ma
                   </SelectContent>
                 </Select>
                 {errors.sub_group_id && (
-                  <p className="text-red-500 text-sm">{errors.sub_group_id}</p>
+                  <p className="text-destructive text-sm">{errors.sub_group_id}</p>
                 )}
                 {loading.subGroups && (
                   <p className="text-muted-foreground text-sm">Chargement des rencontres...</p>
@@ -288,7 +288,7 @@ export default function MatchForm({ match, subGroupId, subGroup, onSuccess }: Ma
             )}
 
             {/* Informations de base */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               {/* Numéro du match */}
               {/* <div className="space-y-2">
                 <Label htmlFor="match_number">Numéro du match</Label>
@@ -305,17 +305,17 @@ export default function MatchForm({ match, subGroupId, subGroup, onSuccess }: Ma
               {/* Date du match */}
               {/* <div className="space-y-2">
                 <Label htmlFor="match_date">
-                  Date <span className="text-red-500">*</span>
+                  Date <span className="text-destructive">*</span>
                 </Label>
                 <Input
                   id="match_date"
                   type="date"
                   value={formData.match_date}
                   onChange={(e) => handleChange('match_date', e.target.value)}
-                  className={errors.match_date ? "border-red-500" : ""}
+                  className={errors.match_date ? "border-destructive" : ""}
                 />
                 {errors.match_date && (
-                  <p className="text-red-500 text-sm">{errors.match_date}</p>
+                  <p className="text-destructive text-sm">{errors.match_date}</p>
                 )}
               </div> */}
 
@@ -394,7 +394,7 @@ export default function MatchForm({ match, subGroupId, subGroup, onSuccess }: Ma
                     onValueChange={(value) => handleChange('fighter2_id', Number(value))}
                     disabled={loading.fighters}
                   >
-                    <SelectTrigger className={errors.fighter2_id ? "border-red-500" : ""}>
+                    <SelectTrigger className={errors.fighter2_id ? "border-destructive" : ""}>
                       <SelectValue placeholder="Sélectionnez un lutteur" />
                     </SelectTrigger>
                     <SelectContent>
@@ -407,7 +407,7 @@ export default function MatchForm({ match, subGroupId, subGroup, onSuccess }: Ma
                     </SelectContent>
                   </Select>
                   {errors.fighter2_id && (
-                    <p className="text-red-500 text-sm">{errors.fighter2_id}</p>
+                    <p className="text-destructive text-sm">{errors.fighter2_id}</p>
                   )}
 
                   <Select
@@ -517,7 +517,7 @@ export default function MatchForm({ match, subGroupId, subGroup, onSuccess }: Ma
             )}
 
             {/* Boutons */}
-            <div className="flex justify-end gap-3 pt-6 border-t">
+            <div className="flex flex-col-reverse gap-3 border-t pt-4 sm:flex-row sm:justify-end">
               <Button
                 type="button"
                 variant="outline"

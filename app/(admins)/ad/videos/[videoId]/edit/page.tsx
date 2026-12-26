@@ -194,7 +194,7 @@ export default function VideoFormPage() {
   ];
 
   return (
-    <Card className="max-w-4xl mx-auto">
+    <Card className="mx-auto w-full max-w-5xl">
       <CardHeader>
         <CardTitle>
           {isEditMode ? "Modifier la vidéo" : "Ajouter une nouvelle vidéo"}
@@ -209,10 +209,10 @@ export default function VideoFormPage() {
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
           {/* Informations de base */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="space-y-2">
               <Label htmlFor="title">
-                Titre <span className="text-red-500">*</span>
+                Titre <span className="text-destructive">*</span>
               </Label>
               <Input
                 id="title"
@@ -220,26 +220,26 @@ export default function VideoFormPage() {
                 placeholder="Titre de la vidéo"
               />
               {errors.title && (
-                <p className="text-red-500 text-sm mt-1">
+                <p className="text-destructive text-sm">
                   {errors.title.message}
                 </p>
               )}
             </div>
 
-            <div>
+            <div className="space-y-2">
               <Label htmlFor="slug">
-                Slug <span className="text-red-500">*</span>
+                Slug <span className="text-destructive">*</span>
               </Label>
               <Input
                 id="slug"
                 {...register("slug")}
                 placeholder="slug-de-la-video"
               />
-              <p className="text-xs text-gray-500 mt-1">
+              <p className="text-xs text-muted-foreground">
                 Identifiant unique pour l'URL
               </p>
               {errors.slug && (
-                <p className="text-red-500 text-sm mt-1">
+                <p className="text-destructive text-sm">
                   {errors.slug.message}
                 </p>
               )}
@@ -247,28 +247,28 @@ export default function VideoFormPage() {
           </div>
 
           {/* URL de la vidéo */}
-          <div>
+          <div className="space-y-2">
             <Label htmlFor="video_url">
-              URL de la vidéo <span className="text-red-500">*</span>
+              URL de la vidéo <span className="text-destructive">*</span>
             </Label>
             <Input
               id="video_url"
               {...register("video_url")}
               placeholder="https://www.youtube.com/watch?v=..."
             />
-            <p className="text-xs text-gray-500 mt-1">
+            <p className="text-xs text-muted-foreground">
               Lien vers la vidéo sur YouTube, Vimeo, Facebook, ou URL directe
             </p>
             {errors.video_url && (
-              <p className="text-red-500 text-sm mt-1">
+              <p className="text-destructive text-sm">
                 {errors.video_url.message}
               </p>
             )}
           </div>
 
           {/* Type et catégorie */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="space-y-2">
               <Label htmlFor="type">Plateforme</Label>
               <Select
                 value={type}
@@ -286,13 +286,13 @@ export default function VideoFormPage() {
                 </SelectContent>
               </Select>
               {errors.type && (
-                <p className="text-red-500 text-sm mt-1">
+                <p className="text-destructive text-sm">
                   {errors.type.message}
                 </p>
               )}
             </div>
 
-            <div>
+            <div className="space-y-2">
               <Label htmlFor="category">Catégorie</Label>
               <Select
                 value={watch("category")}
@@ -310,7 +310,7 @@ export default function VideoFormPage() {
                 </SelectContent>
               </Select>
               {errors.category && (
-                <p className="text-red-500 text-sm mt-1">
+                <p className="text-destructive text-sm">
                   {errors.category.message}
                 </p>
               )}
@@ -318,8 +318,8 @@ export default function VideoFormPage() {
           </div>
 
           {/* Miniature */}
-          <div>
-            <Label className="block text-sm font-medium text-gray-700 mb-2">
+          <div className="space-y-2">
+            <Label className="block text-sm font-medium text-foreground mb-2">
               Miniature (optionnel)
             </Label>
             <AdvancedUpload
@@ -330,24 +330,24 @@ export default function VideoFormPage() {
               uploadPath="videos/thumbnails"
               isRounded={false}
               emptyPreview={
-                <div className="text-center border-2 border-dashed border-gray-300 rounded-lg p-6">
-                  <ImageIcon className="mx-auto h-10 w-10 text-gray-400 mb-2" />
-                  <p className="text-sm text-gray-600">
+                <div className="text-center border-2 border-dashed border-input rounded-lg p-6">
+                  <ImageIcon className="mx-auto h-10 w-10 text-muted-foreground mb-2" />
+                  <p className="text-sm text-muted-foreground">
                     Aucune miniature sélectionnée
                   </p>
                 </div>
               }
             />
             {errors.thumbnail_url && (
-              <p className="text-red-500 text-sm mt-1">
+              <p className="text-destructive text-sm">
                 {errors.thumbnail_url.message}
               </p>
             )}
           </div>
 
           {/* Durée et options */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="space-y-2">
               <Label htmlFor="duration">Durée en secondes (optionnel)</Label>
               <Input
                 id="duration"
@@ -356,11 +356,11 @@ export default function VideoFormPage() {
                 {...register("duration", { valueAsNumber: true })}
                 placeholder="300"
               />
-              <p className="text-xs text-gray-500 mt-1">
+              <p className="text-xs text-muted-foreground">
                 Durée en secondes (ex: 300 = 5 minutes)
               </p>
               {errors.duration && (
-                <p className="text-red-500 text-sm mt-1">
+                <p className="text-destructive text-sm">
                   {errors.duration.message}
                 </p>
               )}
@@ -372,7 +372,7 @@ export default function VideoFormPage() {
                   type="checkbox"
                   id="is_live"
                   {...register("is_live")}
-                  className="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                  className="size-4 shrink-0 rounded border-input accent-primary"
                 />
                 <Label htmlFor="is_live" className="text-sm font-medium">
                   Vidéo en direct
@@ -384,7 +384,7 @@ export default function VideoFormPage() {
                   type="checkbox"
                   id="is_featured"
                   {...register("is_featured")}
-                  className="h-4 w-4 text-yellow-600 border-gray-300 rounded focus:ring-yellow-500"
+                  className="size-4 shrink-0 rounded border-input accent-primary"
                 />
                 <Label htmlFor="is_featured" className="text-sm font-medium">
                   Mettre en vedette
@@ -394,7 +394,7 @@ export default function VideoFormPage() {
           </div>
 
           {/* Description */}
-          <div>
+          <div className="space-y-2">
             <Label htmlFor="description">Description (optionnel)</Label>
             <Textarea
               id="description"
@@ -403,7 +403,7 @@ export default function VideoFormPage() {
               rows={4}
             />
             {errors.description && (
-              <p className="text-red-500 text-sm mt-1">
+              <p className="text-destructive text-sm">
                 {errors.description.message}
               </p>
             )}
@@ -419,7 +419,7 @@ export default function VideoFormPage() {
           </Alert>
 
           {/* Boutons */}
-          <div className="flex justify-end gap-3 pt-4 border-t border-gray-200">
+          <div className="flex flex-col-reverse gap-3 border-t pt-4 sm:flex-row sm:justify-end">
             <Button
               type="button"
               variant="outline"

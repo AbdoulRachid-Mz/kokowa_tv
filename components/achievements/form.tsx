@@ -482,9 +482,9 @@ export function AchievementForm({
         {/* En-tête */}
         <Card>
           <CardHeader>
-            <div className="flex items-center justify-between">
-              <div>
-                <CardTitle className="text-2xl">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="space-y-1.5">
+                <CardTitle className="text-xl sm:text-2xl">
                   {isEditMode ? "Modifier le palmarès" : "Nouveau palmarès"}
                 </CardTitle>
                 <CardDescription>
@@ -946,7 +946,7 @@ export function AchievementForm({
         </div>
 
         {/* Actions */}
-        <div className="flex justify-end gap-3">
+        <div className="flex flex-col-reverse gap-3 border-t pt-4 sm:flex-row sm:justify-end">
           <Button
             type="button"
             variant="outline"

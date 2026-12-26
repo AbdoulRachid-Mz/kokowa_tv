@@ -278,7 +278,7 @@ export function ArticleForm({
 
   if (loadingInitial) {
     return (
-      <Card className="max-w-6xl mx-auto">
+      <Card className="mx-auto w-full max-w-5xl">
         <CardContent className="flex items-center justify-center py-12">
           <Loader2 className="h-8 w-8 animate-spin text-primary mr-2" />
           <Typography variant="body-base">
@@ -290,7 +290,7 @@ export function ArticleForm({
   }
 
   return (
-    <Card className="max-w-6xl mx-auto">
+    <Card className="mx-auto w-full max-w-5xl">
       <CardHeader>
         <CardTitle>
           {isEditMode ? "Modifier l'article" : "Créer un nouvel article"}
@@ -306,9 +306,9 @@ export function ArticleForm({
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
           {/* Titre et Slug */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <div>
+            <div className="space-y-2">
               <Label htmlFor="title">
-                Titre <span className="text-red-500">*</span>
+                Titre <span className="text-destructive">*</span>
               </Label>
               <Input
                 id="title"
@@ -316,13 +316,13 @@ export function ArticleForm({
                 placeholder="Titre de l'article"
               />
               {errors.title && (
-                <p className="text-red-500 text-sm mt-1">
+                <p className="text-destructive text-sm">
                   {errors.title.message}
                 </p>
               )}
             </div>
 
-            <div>
+            <div className="space-y-2">
               <Label htmlFor="type">Type d'article</Label>
               <Select
                 value={type}
@@ -341,20 +341,20 @@ export function ArticleForm({
               </Select>
             </div>
 
-            <div>
+            <div className="space-y-2 lg:col-span-2">
               <Label htmlFor="slug">
-                Slug (URL) <span className="text-red-500">*</span>
+                Slug (URL) <span className="text-destructive">*</span>
               </Label>
               <Input
                 id="slug"
                 {...register("slug")}
                 placeholder="slug-de-l-article"
               />
-              <p className="text-xs text-gray-500 mt-1">
+              <p className="text-xs text-muted-foreground">
                 URL conviviale pour le référencement
               </p>
               {errors.slug && (
-                <p className="text-red-500 text-sm mt-1">
+                <p className="text-destructive text-sm">
                   {errors.slug.message}
                 </p>
               )}
@@ -362,7 +362,7 @@ export function ArticleForm({
           </div>
 
           {/* Extrait */}
-          <div>
+          <div className="space-y-2">
             <Label htmlFor="excerpt">Extrait (optionnel)</Label>
             <Textarea
               id="excerpt"
@@ -370,19 +370,19 @@ export function ArticleForm({
               placeholder="Court résumé de l'article (utilisé dans les listes et pour le SEO)"
               rows={2}
             />
-            <p className="text-xs text-gray-500 mt-1">
+            <p className="text-xs text-muted-foreground">
               Idéalement 150-160 caractères pour le SEO
             </p>
             {errors.excerpt && (
-              <p className="text-red-500 text-sm mt-1">
+              <p className="text-destructive text-sm">
                 {errors.excerpt.message}
               </p>
             )}
           </div>
 
           {/* Image en vedette */}
-          <div>
-            <Label className="block text-sm font-medium text-gray-700 mb-2">
+          <div className="space-y-2">
+            <Label className="block text-sm font-medium text-foreground mb-2">
               Image en vedette (optionnel)
             </Label>
             <AdvancedUpload
@@ -393,28 +393,28 @@ export function ArticleForm({
               uploadPath="articles"
               isRounded={false}
               emptyPreview={
-                <div className="text-center border-2 border-dashed border-gray-300 rounded-lg p-6">
-                  <ImageIcon className="mx-auto h-10 w-10 text-gray-400 mb-2" />
-                  <p className="text-sm text-gray-600">
+                <div className="text-center border-2 border-dashed border-input rounded-lg p-6">
+                  <ImageIcon className="mx-auto h-10 w-10 text-muted-foreground mb-2" />
+                  <p className="text-sm text-muted-foreground">
                     Aucune image sélectionnée
                   </p>
                 </div>
               }
             />
-            <p className="text-xs text-gray-500 mt-1">
+            <p className="text-xs text-muted-foreground">
               Image d'en-tête pour l'article (recommandé: 1200x630 pixels)
             </p>
             {errors.featured_image && (
-              <p className="text-red-500 text-sm mt-1">
+              <p className="text-destructive text-sm">
                 {errors.featured_image.message}
               </p>
             )}
           </div>
 
           {/* Contenu */}
-          <div>
+          <div className="space-y-2">
             <Label htmlFor="content">
-              Contenu <span className="text-red-500">*</span>
+              Contenu <span className="text-destructive">*</span>
             </Label>
             <ContentUpload
               value={watch("content") || ""}
@@ -423,13 +423,13 @@ export function ArticleForm({
               placeholder="Contenu de l'article (Markdown, HTML, Texte...)"
               rows={12}
             />
-            <p className="text-xs text-gray-500 mt-1">
+            <p className="text-xs text-muted-foreground">
               Importez un fichier (PDF, Markdown, HTML, TXT, DOC, JSON) ou
               écrivez directement. Le contenu peut être formaté en HTML ou
               Markdown.
             </p>
             {errors.content && (
-              <p className="text-red-500 text-sm mt-1">
+              <p className="text-destructive text-sm">
                 {errors.content.message}
               </p>
             )}
@@ -437,9 +437,9 @@ export function ArticleForm({
 
           {/* Métadonnées */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <div>
+            <div className="space-y-2">
               <Label htmlFor="author_id">
-                Auteur <span className="text-red-500">*</span>
+                Auteur <span className="text-destructive">*</span>
               </Label>
               <Select
                 value={watch("author_id")?.toString() || ""}
@@ -460,18 +460,18 @@ export function ArticleForm({
                 </SelectContent>
               </Select>
               {loadingUsers && (
-                <p className="text-gray-500 text-sm mt-1">
+                <p className="text-muted-foreground text-sm mt-1">
                   Chargement des utilisateurs...
                 </p>
               )}
               {errors.author_id && (
-                <p className="text-red-500 text-sm mt-1">
+                <p className="text-destructive text-sm">
                   {errors.author_id.message}
                 </p>
               )}
             </div>
 
-            <div>
+            <div className="space-y-2">
               <Label htmlFor="status">Statut</Label>
               <Select
                 value={status}
@@ -489,13 +489,13 @@ export function ArticleForm({
                 </SelectContent>
               </Select>
               {errors.status && (
-                <p className="text-red-500 text-sm mt-1">
+                <p className="text-destructive text-sm">
                   {errors.status.message}
                 </p>
               )}
             </div>
 
-            <div>
+            <div className="space-y-2">
               <Label htmlFor="language">Langue</Label>
               <Select
                 value={watch("language")}
@@ -516,7 +516,7 @@ export function ArticleForm({
                 </SelectContent>
               </Select>
               {errors.language && (
-                <p className="text-red-500 text-sm mt-1">
+                <p className="text-destructive text-sm">
                   {errors.language.message}
                 </p>
               )}
@@ -531,24 +531,24 @@ export function ArticleForm({
               </Typography>
 
               <div className="space-y-4">
-                <div>
+                <div className="space-y-2">
                   <Label htmlFor="meta_title">Meta Title (optionnel)</Label>
                   <Input
                     id="meta_title"
                     {...register("meta_title")}
                     placeholder="Titre pour les moteurs de recherche"
                   />
-                  <p className="text-xs text-gray-500 mt-1">
+                  <p className="text-xs text-muted-foreground">
                     Si vide, le titre de l'article sera utilisé
                   </p>
                   {errors.meta_title && (
-                    <p className="text-red-500 text-sm mt-1">
+                    <p className="text-destructive text-sm">
                       {errors.meta_title.message}
                     </p>
                   )}
                 </div>
 
-                <div>
+                <div className="space-y-2">
                   <Label htmlFor="meta_description">
                     Meta Description (optionnel)
                   </Label>
@@ -558,12 +558,12 @@ export function ArticleForm({
                     placeholder="Description pour les moteurs de recherche"
                     rows={3}
                   />
-                  <p className="text-xs text-gray-500 mt-1">
+                  <p className="text-xs text-muted-foreground">
                     Idéalement 150-160 caractères. Si vide, l'extrait sera
                     utilisé.
                   </p>
                   {errors.meta_description && (
-                    <p className="text-red-500 text-sm mt-1">
+                    <p className="text-destructive text-sm">
                       {errors.meta_description.message}
                     </p>
                   )}
@@ -582,8 +582,8 @@ export function ArticleForm({
           </Alert>
 
           {/* Boutons */}
-          <div className="flex justify-between gap-3 pt-4 border-t border-gray-200">
-            <div className="flex gap-2">
+          <div className="flex flex-col-reverse gap-3 border-t pt-4 lg:flex-row lg:justify-between">
+            <div className="grid">
               <Button
                 type="button"
                 variant="outline"
@@ -595,7 +595,7 @@ export function ArticleForm({
               </Button>
             </div>
 
-            <div className="flex gap-3">
+            <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
               <Button
                 type="button"
                 variant="outline"

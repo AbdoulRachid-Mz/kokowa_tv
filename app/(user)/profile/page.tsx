@@ -64,7 +64,7 @@ export default function ProfilePage() {
         </Avatar>
         <div className="min-w-0 flex-1">
           <h1 className="break-words text-xl font-bold sm:text-3xl">{name}</h1>
-          {fullName && <p className="truncate text-muted-foreground">@{profile.username}</p>}
+          {fullName && <p className="truncate text-muted-foreground">@{profile.username.replace(/^@/, "")}</p>}
         </div>
         <Button variant="outline" asChild>
           <Link href="/profile/edit">

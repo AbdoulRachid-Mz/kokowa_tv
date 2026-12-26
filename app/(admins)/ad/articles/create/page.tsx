@@ -3,7 +3,7 @@ import { ArticleForm } from "@/components/articles/article-form";
 
 export default function CreateArticlePage() {
   return (
-    <div className="container mx-auto py-6">
+    <div className="mx-auto w-full max-w-5xl">
       <ArticleForm mode="create" />
     </div>
   );

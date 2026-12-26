@@ -23,7 +23,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
-import { Save, X, ArrowRight, User, MapPin } from "lucide-react";
+import { Save, X, ArrowRight, User } from "lucide-react";
 import { Typography } from "../ui/typography";
 
 interface Fighter {
@@ -290,7 +290,7 @@ export default function TransferForm({
   };
 
   return (
-    <div className="container mx-auto max-w-4xl py-8">
+    <div className="mx-auto w-full max-w-5xl">
       <Card>
         <CardHeader>
           <CardTitle>
@@ -309,7 +309,7 @@ export default function TransferForm({
             {/* Sélection du lutteur */}
             <div className="space-y-2">
               <Label htmlFor="fighter_id">
-                Lutteur <span className="text-red-500">*</span>
+                Lutteur <span className="text-destructive">*</span>
               </Label>
               <Select
                 value={formData.fighter_id.toString()}
@@ -317,7 +317,7 @@ export default function TransferForm({
                 disabled={loading.fighters}
               >
                 <SelectTrigger
-                  className={errors.fighter_id ? "border-red-500" : ""}
+                  className={errors.fighter_id ? "border-destructive" : ""}
                 >
                   <SelectValue placeholder="Sélectionnez un lutteur" />
                 </SelectTrigger>
@@ -336,7 +336,7 @@ export default function TransferForm({
                 </SelectContent>
               </Select>
               {errors.fighter_id && (
-                <p className="text-red-500 text-sm">{errors.fighter_id}</p>
+                <p className="text-destructive text-sm">{errors.fighter_id}</p>
               )}
               {loading.fighters && (
                 <p className="text-muted-foreground text-sm">
@@ -346,44 +346,36 @@ export default function TransferForm({
             </div>
 
             {/* Informations sur le transfert */}
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 p-4 bg-muted/50 rounded-lg">
+            <div className="grid grid-cols-1 gap-4 rounded-lg bg-muted/50 p-4 md:grid-cols-[1fr_auto_1fr]">
               {/* Région d'origine */}
               <div className="space-y-2">
                 <Label
-                  htmlFor="from_region_id"
-                  className="flex items-center space-x-2"
-                >
-                  <MapPin className="h-4 w-4" />
-                  <span>Région d'origine</span>
+                  htmlFor="from_region_id">
+                  Région d'origine
                 </Label>
-                <div className="p-3 bg-background border rounded-md">
-                  <Typography variant="body-sm" weight="medium">
+                <div className="flex h-9 items-center rounded-md border bg-background px-3">
+                  <Typography variant="body-sm" weight="medium" className="truncate">
                     {selectedFighter
                       ? getRegionName(formData.from_region_id)
                       : "Sélectionnez un lutteur"}
                   </Typography>
-                  {selectedFighter && (
-                    <Typography variant="body-base" theme="muted">
-                      Région actuelle du lutteur
-                    </Typography>
-                  )}
                 </div>
                 {errors.from_region_id && (
-                  <p className="text-red-500 text-sm">
+                  <p className="text-destructive text-sm">
                     {errors.from_region_id}
                   </p>
                 )}
               </div>
 
               {/* Flèche */}
-              <div className="flex items-center justify-center">
-                <ArrowRight className="h-8 w-8 text-muted-foreground" />
+              <div className="flex items-center justify-center md:mt-6 md:h-9">
+                <ArrowRight className="size-6 rotate-90 text-muted-foreground md:rotate-0" aria-hidden />
               </div>
 
               {/* Région de destination */}
               <div className="space-y-2">
                 <Label htmlFor="to_region_id">
-                  Région de destination <span className="text-red-500">*</span>
+                  Région de destination <span className="text-destructive">*</span>
                 </Label>
                 <Select
                   value={formData.to_region_id.toString()}
@@ -393,7 +385,7 @@ export default function TransferForm({
                   disabled={loading.regions || !selectedFighter}
                 >
                   <SelectTrigger
-                    className={errors.to_region_id ? "border-red-500" : ""}
+                    className={errors.to_region_id ? "border-destructive" : ""}
                   >
                     <SelectValue placeholder="Sélectionnez une région" />
                   </SelectTrigger>
@@ -411,7 +403,7 @@ export default function TransferForm({
                   </SelectContent>
                 </Select>
                 {errors.to_region_id && (
-                  <p className="text-red-500 text-sm">{errors.to_region_id}</p>
+                  <p className="text-destructive text-sm">{errors.to_region_id}</p>
                 )}
                 {loading.regions && (
                   <p className="text-muted-foreground text-sm">
@@ -421,11 +413,11 @@ export default function TransferForm({
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {/* Date de transfert */}
               <div className="space-y-2">
                 <Label htmlFor="transfer_date">
-                  Date de transfert <span className="text-red-500">*</span>
+                  Date de transfert <span className="text-destructive">*</span>
                 </Label>
                 <Input
                   id="transfer_date"
@@ -434,10 +426,10 @@ export default function TransferForm({
                   onChange={(e) =>
                     handleChange("transfer_date", e.target.value)
                   }
-                  className={errors.transfer_date ? "border-red-500" : ""}
+                  className={errors.transfer_date ? "border-destructive" : ""}
                 />
                 {errors.transfer_date && (
-                  <p className="text-red-500 text-sm">{errors.transfer_date}</p>
+                  <p className="text-destructive text-sm">{errors.transfer_date}</p>
                 )}
               </div>
 
@@ -466,7 +458,7 @@ export default function TransferForm({
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {/* Frais de transfert */}
               <div className="space-y-2">
                 <Label htmlFor="transfer_fee">Frais de transfert (FCFA)</Label>
@@ -483,10 +475,10 @@ export default function TransferForm({
                     )
                   }
                   placeholder="0.00"
-                  className={errors.transfer_fee ? "border-red-500" : ""}
+                  className={errors.transfer_fee ? "border-destructive" : ""}
                 />
                 {errors.transfer_fee && (
-                  <p className="text-red-500 text-sm">{errors.transfer_fee}</p>
+                  <p className="text-destructive text-sm">{errors.transfer_fee}</p>
                 )}
               </div>
 
@@ -508,11 +500,11 @@ export default function TransferForm({
                     )
                   }
                   placeholder="12"
-                  className={errors.contract_duration ? "border-red-500" : ""}
+                  className={errors.contract_duration ? "border-destructive" : ""}
                   disabled={formData.is_permanent}
                 />
                 {errors.contract_duration && (
-                  <p className="text-red-500 text-sm">
+                  <p className="text-destructive text-sm">
                     {errors.contract_duration}
                   </p>
                 )}
@@ -549,9 +541,9 @@ export default function TransferForm({
               </div>
 
               {!formData.is_permanent && (
-                <div className="ml-6 p-3 bg-blue-50 border border-blue-200 rounded-md">
-                  <Typography variant="body-sm" className="text-blue-800">
-                    💡 Transfert temporaire : spécifiez une durée de contrat en
+                <div className="ml-6 rounded-md border bg-muted/50 p-3">
+                  <Typography variant="body-sm" theme="muted">
+                    Transfert temporaire : spécifiez une durée de contrat en
                     mois
                   </Typography>
                 </div>
@@ -628,7 +620,7 @@ export default function TransferForm({
             )}
 
             {/* Boutons */}
-            <div className="flex justify-end gap-3 pt-6 border-t">
+            <div className="flex flex-col-reverse gap-3 border-t pt-4 sm:flex-row sm:justify-end">
               <Button
                 type="button"
                 variant="outline"

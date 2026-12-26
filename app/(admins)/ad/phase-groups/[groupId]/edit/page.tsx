@@ -48,6 +48,7 @@ export default function EditGroupPage() {
     formState: { errors },
     reset,
     setValue,
+    watch,
   } = useForm<PhaseGroupInput>({
     resolver: zodResolver(phaseGroupSchema) as any,
     defaultValues: {
@@ -124,14 +125,14 @@ export default function EditGroupPage() {
 
   if (!group || !phase) {
     return (
-      <div className="container mx-auto p-6">
+      <div className="mx-auto w-full max-w-5xl">
         <Typography variant="h3">Chargement...</Typography>
       </div>
     );
   }
 
   return (
-    <div className="">
+    <div className="mx-auto w-full max-w-5xl space-y-6">
       <div className="flex items-start justify-between gap-4">
         <div>
           <Typography variant="h4">Modifier le groupe</Typography>
@@ -147,8 +148,8 @@ export default function EditGroupPage() {
         />
       </div>
 
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-        <div className="grid gap-4 grid-cols-2">
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-6 rounded-xl border bg-card p-4 sm:p-6">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="space-y-2">
             <Label htmlFor="name">Nom du groupe *</Label>
             <Input
@@ -194,11 +195,11 @@ export default function EditGroupPage() {
           )}
         </div>
 
-        <div className="grid gap-4 grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="space-y-2">
             <Label htmlFor="is_active">Statut actif</Label>
             <Select
-              value={group.is_active?.toString()}
+              value={String(watch("is_active") ?? group.is_active ?? true)}
               onValueChange={(value) => setValue("is_active", value === "true")}
             >
               <SelectTrigger>
@@ -214,7 +215,7 @@ export default function EditGroupPage() {
           <div className="space-y-2">
             <Label htmlFor="is_completed">Complété</Label>
             <Select
-              value={group.is_completed.toString()}
+              value={String(watch("is_completed") ?? group.is_completed)}
               onValueChange={(value) => setValue("is_completed", value === "true")}
             >
               <SelectTrigger>
@@ -228,7 +229,7 @@ export default function EditGroupPage() {
           </div>
         </div>
 
-        <div className="flex gap-3 justify-end">
+        <div className="flex flex-col-reverse gap-3 border-t pt-4 sm:flex-row sm:justify-end">
           <Button
             type="button"
             variant="outline"

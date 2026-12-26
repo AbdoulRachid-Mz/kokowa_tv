@@ -2,8 +2,12 @@
 
 import { useState, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { AdvancedUpload } from "../ui/advanced-upload";
-import { ImageIcon } from "lucide-react";
+import { Loader2 } from "lucide-react";
+import { AdvancedUpload } from "@/components/ui/advanced-upload";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { Region } from "@/types";
 import { getRegionById } from "@/actions/regions";
 import { toast } from "sonner";
@@ -262,11 +266,11 @@ export default function FighterForm({
   const preselectedRegionName = getPreselectedRegionName();
 
   return (
-    <div className="max-w-5xl mx-auto bg-white p-4 rounded-lg shadow-md">
+    <div className="mx-auto w-full max-w-5xl rounded-xl border bg-card p-4 shadow-sm sm:p-6">
       <h1 className="text-2xl font-bold mb-4">
         {fighter ? "Modifier le Lutteur" : "Ajouter un Lutteur"}
         {preselectedRegionName && !fighter && (
-          <span className="text-sm font-normal text-gray-500 ml-2">
+          <span className="text-sm font-normal text-muted-foreground ml-2">
             pour la région {preselectedRegionName}
           </span>
         )}
@@ -274,102 +278,71 @@ export default function FighterForm({
 
       <form onSubmit={handleSubmit} className="space-y-4">
         {/* Section des images */}
-        <div className="relative w-full mb-10">
-          {/* Photo de profil */}
-          <div className="absolute left-10 -bottom-10 z-20">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <div className="space-y-2">
+            <Label>Photo de profil</Label>
             <AdvancedUpload
               value={formData.profile_image || ""}
-              onChange={(url) =>
-                setFormData((prev) => ({ ...prev, profile_image: url }))
-              }
+              onChange={(url) => setFormData((prev) => ({ ...prev, profile_image: url }))}
               maxSizeMB={2}
               uploadPath="fighters/profiles"
-              isRounded
+              previewClassName="aspect-video [&_img]:object-contain"
               maxWidthOrHeight={1000}
-              emptyPreview={
-                <div className="text-center text-muted-foreground p-4 bg-gray-100 rounded-full w-32 h-32 flex items-center justify-center">
-                  <ImageIcon className="h-10 w-10" />
-                </div>
-              }
             />
           </div>
-
-          {/* Image de couverture */}
-          <div className="w-full h-48 bg-gray-100 rounded-lg overflow-hidden">
-            {formData.cover_image ? (
-              <img
-                src={formData.cover_image}
-                alt="Couverture"
-                className="w-full h-full object-cover"
-              />
-            ) : (
-              <div className="w-full h-full flex items-center justify-center">
-                <AdvancedUpload
-                  value={formData.cover_image || ""}
-                  onChange={(url) =>
-                    setFormData((prev) => ({ ...prev, cover_image: url }))
-                  }
-                  maxSizeMB={5}
-                  uploadPath="fighters/covers"
-                  emptyPreview={
-                    <div className="text-center text-muted-foreground">
-                      <ImageIcon className="h-10 w-10 mx-auto mb-2" />
-                      <p className="text-sm">Ajouter une image de couverture</p>
-                    </div>
-                  }
-                />
-              </div>
-            )}
+          <div className="space-y-2">
+            <Label>Image de couverture</Label>
+            <AdvancedUpload
+              value={formData.cover_image || ""}
+              onChange={(url) => setFormData((prev) => ({ ...prev, cover_image: url }))}
+              maxSizeMB={5}
+              uploadPath="fighters/covers"
+              previewClassName="aspect-video"
+            />
           </div>
         </div>
 
         {/* Informations de base */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-16">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {/* Prénom */}
-          <div>
-            <label
-              htmlFor="first_name"
-              className="block text-sm font-medium mb-1"
-            >
-              Prénom <span className="text-red-500">*</span>
-            </label>
-            <input
+          <div className="space-y-2">
+            <Label
+              htmlFor="first_name">
+              Prénom <span className="text-destructive">*</span>
+            </Label>
+            <Input
               id="first_name"
               name="first_name"
               type="text"
               required
               value={formData.first_name}
               onChange={handleChange}
-              className={`w-full border rounded px-3 py-2 ${errors.first_name ? "border-red-500" : "border-gray-300"
-                }`}
+              aria-invalid={Boolean(errors.first_name)}
               placeholder="Prénom du lutteur"
             />
             {errors.first_name && (
-              <p className="text-red-500 text-sm mt-1">{errors.first_name}</p>
+              <p className="text-destructive text-sm">{errors.first_name}</p>
             )}
           </div>
 
           {/* Nom */}
-          <div>
-            <label
-              htmlFor="last_name"
-              className="block text-sm font-medium mb-1"
-            >
-              Nom <span className="text-red-500">*</span>
-            </label>
-            <input
+          <div className="space-y-2">
+            <Label
+              htmlFor="last_name">
+              Nom <span className="text-destructive">*</span>
+            </Label>
+            <Input
               id="last_name"
               name="last_name"
               type="text"
               required
               value={formData.last_name}
               onChange={handleChange}
-              className={`w-full border rounded px-3 py-2 ${errors.last_name ? "border-red-500" : "border-gray-300"
-                }`}
+              aria-invalid={Boolean(errors.last_name)}
               placeholder="Nom du lutteur"
             />
             {errors.last_name && (
-              <p className="text-red-500 text-sm mt-1">{errors.last_name}</p>
+              <p className="text-destructive text-sm">{errors.last_name}</p>
             )}
           </div>
         </div>
@@ -377,45 +350,40 @@ export default function FighterForm({
         {/* Surnom et Région */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {/* Surnom */}
-          <div>
-            <label
-              htmlFor="nickname"
-              className="block text-sm font-medium mb-1"
-            >
+          <div className="space-y-2">
+            <Label
+              htmlFor="nickname">
               Surnom
-            </label>
-            <input
+            </Label>
+            <Input
               id="nickname"
               name="nickname"
               type="text"
               value={formData.nickname || ""}
               onChange={handleChange}
-              className="w-full border border-gray-300 rounded px-3 py-2"
               placeholder="Surnom (optionnel)"
             />
           </div>
 
           {/* Région */}
-          <div>
-            <label
-              htmlFor="region_id"
-              className="block text-sm font-medium mb-1"
-            >
+          <div className="space-y-2">
+            <Label
+              htmlFor="region_id">
               Région {!fighter && preselectedRegion ? (
-                <span className="text-blue-600 text-xs ml-2">
+                <span className="text-xs text-muted-foreground">
                   (Présélectionnée)
                 </span>
               ) : (
-                <span className="text-red-500">*</span>
+                <span className="text-destructive">*</span>
               )}
-            </label>
+            </Label>
             <select
               id="region_id"
               name="region_id"
               value={formData.region_id || ""}
               onChange={handleChange}
-              className={`w-full border rounded px-3 py-2 ${errors.region_id ? "border-red-500" : "border-gray-300"
-                }`}
+              aria-invalid={Boolean(errors.region_id)}
+              className="h-9 w-full min-w-0 rounded-md border border-input bg-transparent px-3 text-base shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:opacity-50 aria-invalid:border-destructive dark:bg-input/30 md:text-sm"
               disabled={loadingRegions || (!!preselectedRegion && !fighter)}
             >
               <option value="">Sélectionnez une région</option>
@@ -423,7 +391,7 @@ export default function FighterForm({
                 <option
                   key={region.id}
                   value={region.id}
-                  className={region.id === preselectedRegion?.id ? "bg-blue-50" : ""}
+                  className="bg-popover text-popover-foreground"
                 >
                   {region.name} {region.code ? `(${region.code})` : ""}
                   {region.id === preselectedRegion?.id && " ✓"}
@@ -431,15 +399,15 @@ export default function FighterForm({
               ))}
             </select>
             {loadingRegions && (
-              <p className="text-gray-500 text-sm mt-1">
+              <p className="text-muted-foreground text-sm">
                 Chargement des régions...
               </p>
             )}
             {errors.region_id && (
-              <p className="text-red-500 text-sm mt-1">{errors.region_id}</p>
+              <p className="text-destructive text-sm">{errors.region_id}</p>
             )}
             {preselectedRegion && !fighter && (
-              <p className="text-blue-600 text-xs mt-1">
+              <p className="text-xs text-muted-foreground">
                 Région verrouillée pour ce formulaire
               </p>
             )}
@@ -449,38 +417,32 @@ export default function FighterForm({
         {/* Date et lieu de naissance */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {/* Date de naissance */}
-          <div>
-            <label
-              htmlFor="birth_date"
-              className="block text-sm font-medium mb-1"
-            >
+          <div className="space-y-2">
+            <Label
+              htmlFor="birth_date">
               Date de naissance
-            </label>
-            <input
+            </Label>
+            <Input
               id="birth_date"
               name="birth_date"
               type="date"
               value={formData.birth_date || ""}
               onChange={handleChange}
-              className="w-full border border-gray-300 rounded px-3 py-2"
             />
           </div>
 
           {/* Lieu de naissance */}
-          <div>
-            <label
-              htmlFor="birth_place"
-              className="block text-sm font-medium mb-1"
-            >
+          <div className="space-y-2">
+            <Label
+              htmlFor="birth_place">
               Lieu de naissance
-            </label>
-            <input
+            </Label>
+            <Input
               id="birth_place"
               name="birth_place"
               type="text"
               value={formData.birth_place || ""}
               onChange={handleChange}
-              className="w-full border border-gray-300 rounded px-3 py-2"
               placeholder="Ville de naissance"
             />
           </div>
@@ -489,11 +451,11 @@ export default function FighterForm({
         {/* Taille et Poids */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {/* Taille */}
-          <div>
-            <label htmlFor="height" className="block text-sm font-medium mb-1">
+          <div className="space-y-2">
+            <Label htmlFor="height">
               Taille (m)
-            </label>
-            <input
+            </Label>
+            <Input
               id="height"
               name="height"
               type="number"
@@ -502,17 +464,16 @@ export default function FighterForm({
               step="0.01"
               value={formData.height || ""}
               onChange={handleChange}
-              className="w-full border border-gray-300 rounded px-3 py-2"
               placeholder="1.75"
             />
           </div>
 
           {/* Poids */}
-          <div>
-            <label htmlFor="weight" className="block text-sm font-medium mb-1">
+          <div className="space-y-2">
+            <Label htmlFor="weight">
               Poids (kg)
-            </label>
-            <input
+            </Label>
+            <Input
               id="weight"
               name="weight"
               type="number"
@@ -521,7 +482,6 @@ export default function FighterForm({
               step="0.1"
               value={formData.weight || ""}
               onChange={handleChange}
-              className="w-full border border-gray-300 rounded px-3 py-2"
               placeholder="85.5"
             />
           </div>
@@ -530,14 +490,12 @@ export default function FighterForm({
         {/* Année de début, Classement, Style */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {/* Année de début */}
-          <div>
-            <label
-              htmlFor="debut_year"
-              className="block text-sm font-medium mb-1"
-            >
+          <div className="space-y-2">
+            <Label
+              htmlFor="debut_year">
               Année de début
-            </label>
-            <input
+            </Label>
+            <Input
               id="debut_year"
               name="debut_year"
               type="number"
@@ -545,105 +503,96 @@ export default function FighterForm({
               max={new Date().getFullYear()}
               value={formData.debut_year || ""}
               onChange={handleChange}
-              className="w-full border border-gray-300 rounded px-3 py-2"
               placeholder="2010"
             />
           </div>
 
           {/* Classement */}
-          <div>
-            <label htmlFor="ranking" className="block text-sm font-medium mb-1">
+          <div className="space-y-2">
+            <Label htmlFor="ranking">
               Classement
-            </label>
-            <input
+            </Label>
+            <Input
               id="ranking"
               name="ranking"
               type="number"
               min="0"
               value={formData.ranking || ""}
               onChange={handleChange}
-              className="w-full border border-gray-300 rounded px-3 py-2"
               placeholder="Position dans le classement"
             />
           </div>
 
           {/* Style de combat */}
-          <div>
-            <label
-              htmlFor="fighting_style"
-              className="block text-sm font-medium mb-1"
-            >
+          <div className="space-y-2">
+            <Label
+              htmlFor="fighting_style">
               Style de combat
-            </label>
-            <input
+            </Label>
+            <Input
               id="fighting_style"
               name="fighting_style"
               type="text"
               value={formData.fighting_style || ""}
               onChange={handleChange}
-              className="w-full border border-gray-300 rounded px-3 py-2"
               placeholder="Ex: Lutte traditionnelle, combat au sol..."
             />
           </div>
         </div>
 
         {/* Biographie */}
-        <div>
-          <label htmlFor="bio" className="block text-sm font-medium mb-1">
+        <div className="space-y-2">
+          <Label htmlFor="bio">
             Biographie
-          </label>
-          <textarea
+          </Label>
+          <Textarea
             id="bio"
             name="bio"
             value={formData.bio || ""}
             onChange={handleChange}
             rows={4}
-            className="w-full border border-gray-300 rounded px-3 py-2"
             placeholder="Biographie du lutteur, parcours, palmarès..."
           />
         </div>
 
         {/* Checkboxes */}
-        <div className="flex gap-6">
-          <div className="flex items-center">
+        <div className="flex flex-wrap gap-x-6 gap-y-3">
+          <div className="flex items-center gap-2">
             <input
               id="is_active"
               name="is_active"
               type="checkbox"
               checked={formData.is_active}
               onChange={handleChange}
-              className="h-6 w-6 text-primary border-gray-300 rounded"
+              className="size-4 shrink-0 rounded border-input accent-primary"
             />
-            <label
-              htmlFor="is_active"
-              className="ml-2 block text-sm text-gray-900"
-            >
+            <Label
+              htmlFor="is_active">
               Lutteur actif
-            </label>
+            </Label>
           </div>
 
-          <div className="flex items-center">
+          <div className="flex items-center gap-2">
             <input
               id="is_champion"
               name="is_champion"
               type="checkbox"
               checked={formData.is_champion}
               onChange={handleChange}
-              className="h-6 w-6 text-primary border-gray-300 rounded"
+              className="size-4 shrink-0 rounded border-input accent-primary"
             />
-            <label
-              htmlFor="is_champion"
-              className="ml-2 block text-sm text-gray-900"
-            >
+            <Label
+              htmlFor="is_champion">
               Champion en titre
-            </label>
+            </Label>
           </div>
         </div>
 
         {/* Boutons */}
-        <div className="flex justify-end gap-3 pt-4 border-t">
-          <button
+        <div className="flex flex-col-reverse gap-3 border-t pt-4 sm:flex-row sm:justify-end">
+          <Button
             type="button"
+            variant="outline"
             onClick={() => {
               if (formData.region_id && !fighter) {
                 router.push(`/regions/${formData.region_id}?tab=fighters`);
@@ -651,27 +600,22 @@ export default function FighterForm({
                 router.back();
               }
             }}
-            className="px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-100 transition-colors"
           >
             Annuler
-          </button>
-          <button
+          </Button>
+          <Button
             type="submit"
             disabled={isSubmitting}
-            className="px-6 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 disabled:opacity-50 transition-colors flex items-center gap-2"
           >
             {isSubmitting ? (
               <>
-                <svg className="animate-spin h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                </svg>
+                <Loader2 className="animate-spin" />
                 {fighter ? "Modification..." : "Création..."}
               </>
             ) : (
               fighter ? "Modifier le lutteur" : "Créer le lutteur"
             )}
-          </button>
+          </Button>
         </div>
       </form>
     </div>

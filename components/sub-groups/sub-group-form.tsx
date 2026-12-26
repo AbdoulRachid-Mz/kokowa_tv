@@ -447,8 +447,8 @@ export default function SubGroupForm({
   };
 
   return (
-    <div className="mx-auto">
-      <Card className="p-2">
+    <div className="mx-auto w-full max-w-5xl">
+      <Card>
         <CardHeader>
           <CardTitle>
             {subGroup?.id ? "Modifier la Rencontre" : "Nouvelle Rencontre"}
@@ -464,8 +464,8 @@ export default function SubGroupForm({
             {/* Informations du groupe parent */}
             {group && (
               <div className="p-4 bg-muted/50 rounded-lg">
-                <div className="flex items-center justify-between">
-                  <div>
+                <div className="flex items-center justify-between gap-3">
+                  <div className="min-w-0">
                     <Typography variant="body-base" weight="medium">
                       {group.name || "Groupe sans nom"}
                     </Typography>
@@ -488,17 +488,17 @@ export default function SubGroupForm({
             {/* Nom et description */}
             <div className="space-y-2">
               <Label htmlFor="name">
-                Nom de la rencontre <span className="text-red-500">*</span>
+                Nom de la rencontre <span className="text-destructive">*</span>
               </Label>
               <Input
                 id="name"
                 value={formData.name}
                 onChange={(e) => handleChange("name", e.target.value)}
                 placeholder="Ex: Rencontre A1 - Tahoua vs Maradi"
-                className={errors.name ? "border-red-500" : ""}
+                className={errors.name ? "border-destructive" : ""}
               />
               {errors.name && (
-                <p className="text-red-500 text-sm">{errors.name}</p>
+                <p className="text-destructive text-sm">{errors.name}</p>
               )}
             </div>
 
@@ -548,10 +548,10 @@ export default function SubGroupForm({
                     handleChange("score_region1", e.target.value)
                   }
                   placeholder="0"
-                  className={errors.score_region1 ? "border-red-500" : ""}
+                  className={errors.score_region1 ? "border-destructive" : ""}
                 />
                 {errors.score_region1 && (
-                  <p className="text-red-500 text-xs">{errors.score_region1}</p>
+                  <p className="text-destructive text-xs">{errors.score_region1}</p>
                 )}
               </div>
 
@@ -577,10 +577,10 @@ export default function SubGroupForm({
                     handleChange("score_region2", e.target.value)
                   }
                   placeholder="0"
-                  className={errors.score_region2 ? "border-red-500" : ""}
+                  className={errors.score_region2 ? "border-destructive" : ""}
                 />
                 {errors.score_region2 && (
-                  <p className="text-red-500 text-xs">{errors.score_region2}</p>
+                  <p className="text-destructive text-xs">{errors.score_region2}</p>
                 )}
               </div>
 
@@ -597,10 +597,10 @@ export default function SubGroupForm({
                   value={formData.nulls === undefined ? "" : formData.nulls}
                   onChange={(e) => handleChange("nulls", e.target.value)}
                   placeholder="0"
-                  className={errors.nulls ? "border-red-500" : ""}
+                  className={errors.nulls ? "border-destructive" : ""}
                 />
                 {errors.nulls && (
-                  <p className="text-red-500 text-xs">{errors.nulls}</p>
+                  <p className="text-destructive text-xs">{errors.nulls}</p>
                 )}
               </div>
             </div>
@@ -729,7 +729,7 @@ export default function SubGroupForm({
                     disabled={loading.regions}
                   >
                     <SelectTrigger
-                      className={errors.region2_id ? "border-red-500" : ""}
+                      className={errors.region2_id ? "border-destructive" : ""}
                     >
                       <SelectValue placeholder="Sélectionnez une région">
                         {formData.region2_id && regions.length > 0 ? (
@@ -764,7 +764,7 @@ export default function SubGroupForm({
                     </SelectContent>
                   </Select>
                   {errors.region2_id && (
-                    <p className="text-red-500 text-sm">{errors.region2_id}</p>
+                    <p className="text-destructive text-sm">{errors.region2_id}</p>
                   )}
 
                   <Select
@@ -1118,7 +1118,7 @@ export default function SubGroupForm({
             )}
 
             {/* Boutons */}
-            <div className="flex justify-end gap-3 pt-6 border-t">
+            <div className="flex flex-col-reverse gap-3 border-t pt-4 sm:flex-row sm:justify-end">
               <Button
                 type="button"
                 variant="outline"

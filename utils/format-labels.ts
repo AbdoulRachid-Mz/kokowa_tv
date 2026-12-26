@@ -196,7 +196,7 @@ export const formatUserRole = (role: string): string => {
     case 'moderator':
       return 'Modérateur';
     case 'fighter_manager':
-      return 'Gestionnaire de lutteur';
+      return 'Gestionnaire de lutteurs';
     default:
       return role;
   }

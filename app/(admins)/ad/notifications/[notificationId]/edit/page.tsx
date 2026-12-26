@@ -169,7 +169,7 @@ export default function NotificationFormPage() {
   };
 
   return (
-    <Card className="max-w-4xl mx-auto">
+    <Card className="mx-auto w-full max-w-5xl">
       <CardHeader>
         <CardTitle>
           {isEditMode
@@ -186,9 +186,9 @@ export default function NotificationFormPage() {
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
           {/* Destinataire */}
-          <div>
+          <div className="space-y-2">
             <Label htmlFor="user_id">
-              Destinataire <span className="text-red-500">*</span>
+              Destinataire <span className="text-destructive">*</span>
             </Label>
             <Select
               value={selectedUserId?.toString() || ""}
@@ -209,22 +209,22 @@ export default function NotificationFormPage() {
               </SelectContent>
             </Select>
             {loadingUsers && (
-              <p className="text-gray-500 text-sm mt-1">
+              <p className="text-muted-foreground text-sm mt-1">
                 Chargement des utilisateurs...
               </p>
             )}
             {errors.user_id && (
-              <p className="text-red-500 text-sm mt-1">
+              <p className="text-destructive text-sm">
                 {errors.user_id.message}
               </p>
             )}
           </div>
 
           {/* Titre et type */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="space-y-2">
               <Label htmlFor="title">
-                Titre <span className="text-red-500">*</span>
+                Titre <span className="text-destructive">*</span>
               </Label>
               <Input
                 id="title"
@@ -232,13 +232,13 @@ export default function NotificationFormPage() {
                 placeholder="Titre de la notification"
               />
               {errors.title && (
-                <p className="text-red-500 text-sm mt-1">
+                <p className="text-destructive text-sm">
                   {errors.title.message}
                 </p>
               )}
             </div>
 
-            <div>
+            <div className="space-y-2">
               <Label htmlFor="notification_type">Type de notification</Label>
               <Select
                 value={notificationType}
@@ -258,7 +258,7 @@ export default function NotificationFormPage() {
                 </SelectContent>
               </Select>
               {errors.notification_type && (
-                <p className="text-red-500 text-sm mt-1">
+                <p className="text-destructive text-sm">
                   {errors.notification_type.message}
                 </p>
               )}
@@ -266,9 +266,9 @@ export default function NotificationFormPage() {
           </div>
 
           {/* Message */}
-          <div>
+          <div className="space-y-2">
             <Label htmlFor="message">
-              Message <span className="text-red-500">*</span>
+              Message <span className="text-destructive">*</span>
             </Label>
             <Textarea
               id="message"
@@ -277,15 +277,15 @@ export default function NotificationFormPage() {
               rows={4}
             />
             {errors.message && (
-              <p className="text-red-500 text-sm mt-1">
+              <p className="text-destructive text-sm">
                 {errors.message.message}
               </p>
             )}
           </div>
 
           {/* Entité associée */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="space-y-2">
               <Label htmlFor="entity_type">
                 Sujet concerné (optionnel)
               </Label>
@@ -311,13 +311,13 @@ export default function NotificationFormPage() {
                 </SelectContent>
               </Select>
               {errors.entity_type && (
-                <p className="text-red-500 text-sm mt-1">
+                <p className="text-destructive text-sm">
                   {errors.entity_type.message}
                 </p>
               )}
             </div>
 
-            <div>
+            <div className="space-y-2">
               <Label htmlFor="entity_id">
                 Numéro du sujet (optionnel)
               </Label>
@@ -331,7 +331,7 @@ export default function NotificationFormPage() {
                 placeholder="Ex. : 12"
               />
               {errors.entity_id && (
-                <p className="text-red-500 text-sm mt-1">
+                <p className="text-destructive text-sm">
                   {errors.entity_id.message}
                 </p>
               )}
@@ -339,8 +339,8 @@ export default function NotificationFormPage() {
           </div>
 
           {/* URL d'action et priorité */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="space-y-2">
               <Label htmlFor="action_url">Lien à ouvrir (optionnel)</Label>
               <Input
                 id="action_url"
@@ -349,17 +349,17 @@ export default function NotificationFormPage() {
                 {...register("action_url", { setValueAs: (value) => value || undefined })}
                 placeholder="/matches/12 ou https://…"
               />
-              <p className="text-xs text-muted-foreground mt-1">
+              <p className="text-xs text-muted-foreground">
                 Page ouverte quand on touche la notification
               </p>
               {errors.action_url && (
-                <p className="text-red-500 text-sm mt-1">
+                <p className="text-destructive text-sm">
                   {errors.action_url.message}
                 </p>
               )}
             </div>
 
-            <div>
+            <div className="space-y-2">
               <Label htmlFor="priority">Priorité</Label>
               <Select
                 value={watch("priority")}
@@ -377,7 +377,7 @@ export default function NotificationFormPage() {
                 </SelectContent>
               </Select>
               {errors.priority && (
-                <p className="text-red-500 text-sm mt-1">
+                <p className="text-destructive text-sm">
                   {errors.priority.message}
                 </p>
               )}
@@ -385,7 +385,7 @@ export default function NotificationFormPage() {
           </div>
 
           {/* Date d'expiration */}
-          <div>
+          <div className="space-y-2">
             <Label>Date d'expiration (optionnel)</Label>
             <Popover>
               <PopoverTrigger asChild>
@@ -433,7 +433,7 @@ export default function NotificationFormPage() {
               )}
             </div>
             {errors.expires_at && (
-              <p className="text-red-500 text-sm mt-1">
+              <p className="text-destructive text-sm">
                 {errors.expires_at.message}
               </p>
             )}
@@ -449,7 +449,7 @@ export default function NotificationFormPage() {
           </Alert>
 
           {/* Boutons */}
-          <div className="flex justify-end gap-3 pt-4 border-t border-gray-200">
+          <div className="flex flex-col-reverse gap-3 border-t pt-4 sm:flex-row sm:justify-end">
             <Button
               type="button"
               variant="outline"

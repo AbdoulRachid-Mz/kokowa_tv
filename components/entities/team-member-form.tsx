@@ -270,7 +270,7 @@ export function TeamMemberForm({
                           <Phone className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
                           <Input
                             className="pl-9"
-                            placeholder="+223 ..."
+                            placeholder="+227 ..."
                             {...field}
                           />
                         </div>
@@ -678,7 +678,7 @@ export function TeamMemberForm({
                   )}
                 />
 
-                <div className="grid grid-cols-2 gap-4 pt-4 border-t">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 pt-4 border-t">
                   <FormField
                     control={form.control}
                     name="years_experience"

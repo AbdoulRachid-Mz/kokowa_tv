@@ -238,7 +238,7 @@ export default function EditionForm({ competitionId, edition }: Props) {
   };
 
   return (
-    <Card className="max-w-2xl mx-auto">
+    <Card className="mx-auto w-full max-w-5xl">
       <CardHeader>
         <CardTitle>
           {edition ? "Modifier l'édition" : "Créer une édition"}
@@ -246,7 +246,7 @@ export default function EditionForm({ competitionId, edition }: Props) {
       </CardHeader>
       <CardContent>
         {error && (
-          <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded mb-4">
+          <div className="bg-destructive/10 border border-destructive/30 text-destructive px-4 py-3 rounded mb-4">
             {error}
           </div>
         )}
@@ -254,7 +254,7 @@ export default function EditionForm({ competitionId, edition }: Props) {
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           {/* Competition selection - only show if no competitionId provided */}
           {!competitionId && (
-            <div>
+            <div className="space-y-2">
               <Label htmlFor="competition_id">Compétition *</Label>
               <select
                 id="competition_id"
@@ -269,7 +269,7 @@ export default function EditionForm({ competitionId, edition }: Props) {
                 ))}
               </select>
               {errors.competition_id && (
-                <p className="text-red-500 text-sm mt-1">
+                <p className="text-destructive text-sm">
                   {errors.competition_id.message}
                 </p>
               )}
@@ -285,8 +285,8 @@ export default function EditionForm({ competitionId, edition }: Props) {
           )}
 
           {/* Auto-determined fields - display only */}
-          <div className="grid grid-cols-2 gap-4">
-            <div>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="space-y-2">
               <Label htmlFor="edition_number">Numéro d'édition</Label>
               <Input
                 id="edition_number"
@@ -296,12 +296,12 @@ export default function EditionForm({ competitionId, edition }: Props) {
                 readOnly
                 className="bg-muted"
               />
-              <p className="text-xs text-muted-foreground mt-1">
+              <p className="text-xs text-muted-foreground">
                 Déterminé automatiquement
               </p>
             </div>
 
-            <div>
+            <div className="space-y-2">
               <Label htmlFor="year">Année</Label>
               <Input
                 id="year"
@@ -312,13 +312,13 @@ export default function EditionForm({ competitionId, edition }: Props) {
                 readOnly
                 className="bg-muted"
               />
-              <p className="text-xs text-muted-foreground mt-1">
+              <p className="text-xs text-muted-foreground">
                 Année en cours
               </p>
             </div>
           </div>
 
-          <div>
+          <div className="space-y-2">
             <Label htmlFor="theme">Thème (optionnel)</Label>
             <Input
               id="theme"
@@ -326,14 +326,14 @@ export default function EditionForm({ competitionId, edition }: Props) {
               placeholder="Thème de l'édition..."
             />
             {errors.theme && (
-              <p className="text-red-500 text-sm mt-1">
+              <p className="text-destructive text-sm">
                 {errors.theme.message}
               </p>
             )}
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div>
+            <div className="space-y-2">
               <Label>Date de début</Label>
               <Popover>
                 <PopoverTrigger asChild>
@@ -365,13 +365,13 @@ export default function EditionForm({ competitionId, edition }: Props) {
                 </PopoverContent>
               </Popover>
               {errors.start_date && (
-                <p className="text-red-500 text-sm mt-1">
+                <p className="text-destructive text-sm">
                   {errors.start_date.message}
                 </p>
               )}
             </div>
 
-            <div>
+            <div className="space-y-2">
               <Label>Date de fin</Label>
               <Popover>
                 <PopoverTrigger asChild>
@@ -403,13 +403,13 @@ export default function EditionForm({ competitionId, edition }: Props) {
                 </PopoverContent>
               </Popover>
               {errors.end_date && (
-                <p className="text-red-500 text-sm mt-1">
+                <p className="text-destructive text-sm">
                   {errors.end_date.message}
                 </p>
               )}
             </div>
 
-            <div>
+            <div className="space-y-2">
               <Label>Date limite d'inscription</Label>
               <Popover>
                 <PopoverTrigger asChild>
@@ -447,16 +447,16 @@ export default function EditionForm({ competitionId, edition }: Props) {
                 </PopoverContent>
               </Popover>
               {errors.registration_deadline && (
-                <p className="text-red-500 text-sm mt-1">
+                <p className="text-destructive text-sm">
                   {errors.registration_deadline.message}
                 </p>
               )}
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <Label htmlFor="prize_pool">Prize pool (optionnel)</Label>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="space-y-2">
+              <Label htmlFor="prize_pool">Dotation (optionnel)</Label>
               <Input
                 id="prize_pool"
                 type="number"
@@ -466,13 +466,13 @@ export default function EditionForm({ competitionId, edition }: Props) {
                 placeholder="0.00"
               />
               {errors.prize_pool && (
-                <p className="text-red-500 text-sm mt-1">
+                <p className="text-destructive text-sm">
                   {errors.prize_pool.message}
                 </p>
               )}
             </div>
 
-            <div>
+            <div className="space-y-2">
               <Label htmlFor="total_participants">Participants totaux</Label>
               <Input
                 id="total_participants"
@@ -481,7 +481,7 @@ export default function EditionForm({ competitionId, edition }: Props) {
                 {...register("total_participants", { valueAsNumber: true })}
               />
               {errors.total_participants && (
-                <p className="text-red-500 text-sm mt-1">
+                <p className="text-destructive text-sm">
                   {errors.total_participants.message}
                 </p>
               )}
@@ -493,7 +493,7 @@ export default function EditionForm({ competitionId, edition }: Props) {
               type="checkbox"
               id="is_active"
               {...register("is_active")}
-              className="rounded border-gray-300"
+              className="size-4 shrink-0 rounded border-input accent-primary"
             />
             <Label
               htmlFor="is_active"
@@ -503,10 +503,10 @@ export default function EditionForm({ competitionId, edition }: Props) {
             </Label>
           </div>
           {errors.is_active && (
-            <p className="text-red-500 text-sm">{errors.is_active.message}</p>
+            <p className="text-destructive text-sm">{errors.is_active.message}</p>
           )}
 
-          <div className="flex justify-end gap-2 pt-4">
+          <div className="flex flex-col-reverse gap-3 border-t pt-4 sm:flex-row sm:justify-end">
             <Button
               type="button"
               variant="outline"

@@ -8,7 +8,7 @@ export default function EditAchievementPage() {
   const { archiveId } = useParams();
 
   return (
-    <div className="container mx-auto px-4 py-6">
+    <div className="mx-auto w-full max-w-5xl">
       <AchievementForm achievementId={parseInt(archiveId as string)} />
     </div>
   );

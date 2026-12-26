@@ -27,11 +27,28 @@ interface SessionResponse {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
+export interface NewAccountProfile {
+  firstName: string;
+  lastName: string;
+  username: string;
+}
+
+/** Nom saisi à l'inscription : Firebase ouvre la session aussitôt, il part donc avec la création du compte en base. */
+let newAccountProfile: NewAccountProfile | null = null;
+export function setNewAccountProfile(profile: NewAccountProfile | null) {
+  newAccountProfile = profile;
+}
+
 /** Compte en base : `sync` le crée si besoin et renouvelle le cookie de session ; `me` prend le relais s'il échoue. */
 async function loadAccount(firebaseUser: FirebaseUser): Promise<UserDocument | null> {
   const headers = { Authorization: `Bearer ${await firebaseUser.getIdToken()}` };
   try {
-    const { data } = await fetchJson<SessionResponse>("/api/auth/sync", { method: "POST", headers });
+    const { data } = await fetchJson<SessionResponse>("/api/auth/sync", {
+      method: "POST",
+      headers,
+      body: newAccountProfile ? JSON.stringify(newAccountProfile) : undefined,
+    });
+    newAccountProfile = null;
     return data?.db ?? null;
   } catch {
     const { data } = await fetchJson<SessionResponse>("/api/auth/me", { headers });

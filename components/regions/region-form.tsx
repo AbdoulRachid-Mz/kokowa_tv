@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { Typography } from "@/components/ui/typography";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { AdvancedUpload } from "@/components/ui/advanced-upload";
 
@@ -96,137 +98,118 @@ export function RegionForm({ region, isEdit = false }: RegionFormProps) {
   };
 
   return (
-    <div className="p-2">
-      <div className="max-w-4xl mx-auto">
+    <div>
+      <div className="mx-auto w-full max-w-5xl">
         <Typography variant="h4" className="mb-3">
           {isEdit ? "Modifier la Région" : "Créer une Région"}
         </Typography>
 
-        <Card className="p-2 gap-2">
+        <Card>
           <CardHeader>
             <CardTitle>Informations de la région</CardTitle>
           </CardHeader>
           <CardContent>
             <form onSubmit={handleSubmit} className="space-y-4">
-              <div className="relative mb-14">
-                <div>
-                  <Typography
-                    variant="body-sm"
-                    weight="medium"
-                    className="mb-2"
-                  >
-                    Stade
-                  </Typography>
-                  <AdvancedUpload
-                    value={stadiumImage}
-                    onChange={setStadiumImage}
-                    maxSizeMB={2}
-                    uploadPath="regions/stadiums"
-                    isRounded={false}
-                    className="w-full"
-                  />
-                </div>
-                {/* Upload du drapeau */}
-                <div className="max-w-fit absolute -bottom-14 left-2 ">
-                  <Typography
-                    variant="body-sm"
-                    weight="medium"
-                    className="mb-2"
-                  >
-                    Drapeau de la région
-                  </Typography>
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                <div className="space-y-2">
+                  <Label>Drapeau de la région</Label>
                   <AdvancedUpload
                     value={flagImage}
                     onChange={setFlagImage}
                     maxSizeMB={2}
                     uploadPath="regions/flags"
-                    isRounded={true}
-                    className="w-full "
+              previewClassName="aspect-video [&_img]:object-contain"
+                    isRounded={false}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label>Photo du stade</Label>
+                  <AdvancedUpload
+                    value={stadiumImage}
+                    onChange={setStadiumImage}
+                    maxSizeMB={2}
+                    uploadPath="regions/stadiums"
+              previewClassName="aspect-video"
+                    isRounded={false}
                   />
                 </div>
               </div>
 
               {/* nom et stade */}
-              {/* <div className="grid grid-cols-1 md:grid-cols-2 gap-2"> */}
                 {/* Nom */}
-                <div className="grid grid cols-1 md:grid-cols-2 gap-2 ">
-                  <div>
-                    <label
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label
                       htmlFor="name"
-                      className="block text-sm font-medium mb-2"
-                    >
+                      >
                       Nom de la région *
-                    </label>
+                    </Label>
                     <Input
                       id="name"
                       name="name"
                       type="text"
                       value={formData.name}
                       onChange={handleChange}
-                      placeholder="Ex: Dakar"
-                      className={errors.name ? "border-red-500" : ""}
+                      placeholder="Ex : Zinder"
+                      className={errors.name ? "border-destructive" : ""}
                     />
                     {errors.name && (
-                      <p className="text-red-500 text-sm mt-1">{errors.name}</p>
+                      <p className="text-destructive text-sm">{errors.name}</p>
                     )}
                   </div>
-                  <div>
-                    <label
+                  <div className="space-y-2">
+                    <Label
                       htmlFor="stadium_name"
-                      className="block text-sm font-medium mb-2"
-                    >
+                      >
                       Nom du stade
-                    </label>
+                    </Label>
                     <Input
                       id="stadium_name"
                       name="stadium_name"
                       type="text"
                       value={formData.stadium_name}
                       onChange={handleChange}
-                      placeholder="Ex: Dakar"
-                      className={errors.stadium_name ? "border-red-500" : ""}
+                      placeholder="Ex : Arène de Zinder"
+                      className={errors.stadium_name ? "border-destructive" : ""}
                     />
                     {errors.stadium_name && (
-                      <p className="text-red-500 text-sm mt-1">
+                      <p className="text-destructive text-sm">
                         {errors.stadium_name}
                       </p>
                     )}
                   </div>
                 </div>
-              {/* </div> */}
 
-               <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {/* Code */}
-              <div>
-                <label
+              <div className="space-y-2">
+                <Label
                   htmlFor="code"
-                  className="block text-sm font-medium mb-2"
-                >
+                  >
                   Code *
-                </label>
+                </Label>
                 <Input
                   id="code"
                   name="code"
                   type="text"
                   value={formData.code}
                   onChange={handleChange}
-                  placeholder="Ex: DK"
+                  placeholder="Ex : ZR"
                   maxLength={10}
-                  className={errors.code ? "border-red-500" : ""}
+                  className={errors.code ? "border-destructive" : ""}
                 />
                 {errors.code && (
-                  <p className="text-red-500 text-sm mt-1">{errors.code}</p>
+                  <p className="text-destructive text-sm">{errors.code}</p>
                 )}
               </div>
 
               {/* Couleur */}
-              <div>
-                <label
+              <div className="space-y-2">
+                <Label
                   htmlFor="color"
-                  className="block text-sm font-medium mb-2"
-                >
+                  >
                   Couleur
-                </label>
+                </Label>
                 <div className="flex gap-4 items-center">
                   <Input
                     id="color"
@@ -246,26 +229,25 @@ export function RegionForm({ region, isEdit = false }: RegionFormProps) {
                </div>
 
               {/* Description */}
-              <div>
-                <label
+              <div className="space-y-2">
+                <Label
                   htmlFor="description"
-                  className="block text-sm font-medium mb-2"
-                >
+                  >
                   Description
-                </label>
-                <textarea
+                </Label>
+                <Textarea
                   id="description"
                   name="description"
                   value={formData.description}
                   onChange={handleChange}
                   rows={4}
-                  className="w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary"
+                  
                   placeholder="Description de la région..."
                 />
               </div>
 
               {/* Boutons */}
-              <div className="flex justify-end gap-3 pt-6">
+              <div className="flex flex-col-reverse gap-3 border-t pt-4 sm:flex-row sm:justify-end">
                 <Button
                   type="button"
                   variant="outline"
@@ -283,7 +265,7 @@ export function RegionForm({ region, isEdit = false }: RegionFormProps) {
               </div>
 
               {errors.submit && (
-                <div className="bg-red-50 border border-red-200 rounded p-3">
+                <div className="bg-destructive/10 border border-destructive/30 rounded p-3">
                   <Typography variant="body-sm" theme="danger">
                     {errors.submit}
                   </Typography>

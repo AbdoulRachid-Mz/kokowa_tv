@@ -39,7 +39,7 @@ export default async function EditCompetitionPage({ params }: PageProps) {
 
   return (
     <div className="">
-      <div className="max-w-4xl mx-auto">
+      <div className="mx-auto w-full max-w-5xl">
         <div className="mb-4 flex justify-end">
           <DeleteButton
             entityType="competition"

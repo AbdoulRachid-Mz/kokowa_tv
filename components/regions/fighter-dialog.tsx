@@ -95,7 +95,7 @@ export function FighterDialog({ open, onOpenChange, regionId, onSuccess }: Fight
               onChange={(e) => setFormData(prev => ({ ...prev, first_name: e.target.value }))}
               placeholder="Prénom"
             />
-            {errors.first_name && <p className="text-red-500 text-sm mt-1">{errors.first_name}</p>}
+            {errors.first_name && <p className="text-destructive text-sm mt-1">{errors.first_name}</p>}
           </div>
 
           {/* Nom */}
@@ -110,7 +110,7 @@ export function FighterDialog({ open, onOpenChange, regionId, onSuccess }: Fight
               onChange={(e) => setFormData(prev => ({ ...prev, last_name: e.target.value }))}
               placeholder="Nom"
             />
-            {errors.last_name && <p className="text-red-500 text-sm mt-1">{errors.last_name}</p>}
+            {errors.last_name && <p className="text-destructive text-sm mt-1">{errors.last_name}</p>}
           </div>
 
           {/* Surnom */}
@@ -128,12 +128,12 @@ export function FighterDialog({ open, onOpenChange, regionId, onSuccess }: Fight
           </div>
 
           {errors.submit && (
-            <div className="bg-red-50 border border-red-200 rounded p-3">
-              <p className="text-red-500 text-sm">{errors.submit}</p>
+            <div className="bg-destructive/10 border border-destructive/30 rounded p-3">
+              <p className="text-destructive text-sm">{errors.submit}</p>
             </div>
           )}
 
-          <div className="flex justify-end gap-3 pt-4">
+          <div className="flex flex-col-reverse gap-3 border-t pt-4 sm:flex-row sm:justify-end">
             <Button
               type="button"
               variant="outline"

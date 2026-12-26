@@ -58,7 +58,7 @@ import { DynamicActionMenu, MenuItemAction } from "../shared/dynamic-action-menu
 
 import { CardActionMenu } from "./card-action-menu";
 import { getStatusBorder } from "./status-border";
-import { formatPhaseType } from "@/utils/format-labels";
+import { formatPhaseType, formatUserRole } from "@/utils/format-labels";
 
 
 
@@ -2021,25 +2021,6 @@ export function UserCard({
       className: "text-red-500",
     });
 
-  const getRoleBadge = (role: string) => {
-    const roleConfig = {
-      admin: { label: "Administrateur", color: "bg-red-100 text-red-800" },
-      editor: { label: "Éditeur", color: "bg-blue-100 text-blue-800" },
-      moderator: { label: "Modérateur", color: "bg-green-100 text-green-800" },
-      fighter_manager: {
-        label: "Manager Lutteurs",
-        color: "bg-purple-100 text-purple-800",
-      },
-      user: { label: "Utilisateur", color: "bg-gray-100 text-gray-800" },
-    };
-
-    const config =
-      roleConfig[role as keyof typeof roleConfig] || roleConfig.user;
-    return config;
-  };
-
-  const roleConfig = getRoleBadge(user.role);
-
   return (
     <Card
       className={cn(
@@ -2054,18 +2035,12 @@ export function UserCard({
       >
         {/* Avatar */}
         <div className={cn("flex-shrink-0 mb-2", isListView && "mb-0")}>
-          <div className="relative w-12 h-12 rounded-full overflow-hidden bg-gradient-to-br from-gray-400 to-gray-600 flex items-center justify-center">
-            {user.profile_picture ? (
-              <Image
-                src={user.profile_picture}
-                alt={user.username}
-                fill
-                className="object-cover"
-              />
-            ) : (
-              <UserIcon className="h-6 w-6 text-white" />
-            )}
-          </div>
+          <Avatar className="size-12">
+            <AvatarImage src={user.profile_picture || undefined} alt="" className="object-cover" />
+            <AvatarFallback className="bg-primary/10 font-semibold text-primary">
+              {(user.first_name || user.username).replace(/^@/, "").charAt(0).toUpperCase()}
+            </AvatarFallback>
+          </Avatar>
         </div>
 
         <div
@@ -2087,9 +2062,7 @@ export function UserCard({
               )}
 
               <div className="flex items-center gap-2 mt-2 flex-wrap">
-                <Badge variant="outline" className={roleConfig.color}>
-                  {roleConfig.label}
-                </Badge>
+                <Badge variant={user.role === "user" ? "outline" : "secondary"}>{formatUserRole(user.role)}</Badge>
 
                 <Badge variant={user.is_active ? "default" : "secondary"}>
                   {user.is_active ? "Actif" : "Inactif"}

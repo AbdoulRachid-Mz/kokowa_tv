@@ -58,7 +58,7 @@ const profileSchema = z.object({
     .trim()
     .min(3, "3 caractères au minimum")
     .max(50, "50 caractères au maximum")
-    .regex(/^[\p{L}\p{N}._ -]+$/u, "Lettres, chiffres, espaces, points et tirets seulement"),
+    .regex(/^@?[\p{L}\p{N}._ -]+$/u, "Lettres, chiffres, espaces, points et tirets seulement"),
   first_name: optionalText(50),
   last_name: optionalText(50),
   phone_number: optionalText(20).refine((value) => !value || /^\+?[\d\s().-]{6,20}$/.test(value), "Numéro invalide"),

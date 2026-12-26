@@ -2,17 +2,11 @@
 'use server';
 
 import { query, queryOne } from '@/lib/db/neon-client';
-import { requireAdmin, requireStaff } from '@/lib/server/action-guard';
+import { ActionAuthError, requireAdmin, requireStaff } from '@/lib/server/action-guard';
 import { withoutPassword } from '@/lib/server/user-queries';
 import { revalidatePath } from 'next/cache';
-import { User, UserFilters, PaginatedResponse, CreateUserData, UpdateUserData } from '@/types';
-import { userSchema } from '@/validation/schemas';
-
-export async function sanitizeUser<T extends Record<string, any>>(user: T | null): Promise<T | null> {
-  if (!user) return null;
-  const { password_hash, ...safe } = user;
-  return safe as T;
-}
+import { User, UserFilters, PaginatedResponse } from '@/types';
+import { USER_ROLES, type UserRole } from '@/lib/user-roles';
 
 export async function getUsers(
   filters: UserFilters = {}
@@ -130,7 +124,6 @@ export async function getUsers(
               )
             ) as interactions
           FROM interactions
-          WHERE user_id = u.id
           GROUP BY user_id
         ) i ON i.user_id = u.id
       `);
@@ -153,7 +146,7 @@ export async function getUsers(
               )
             ) as messages
           FROM messages
-          WHERE author_id = u.id AND is_deleted = false
+          WHERE is_deleted = false
           GROUP BY author_id
         ) m ON m.author_id = u.id
       `);
@@ -206,116 +199,6 @@ export async function getUsers(
   }
 }
 
-export async function getUserById(
-  id: number,
-  options: {
-    with_relations?: boolean;
-    relations?: {
-      with_messages?: boolean;
-      with_interactions?: boolean;
-    };
-    is_active?: boolean;
-  } = {}
-) {
-  await requireStaff(); // lecture réservée à l'équipe
-  try {
-    const {
-      with_relations = true,
-      relations = {
-        with_messages: true,
-        with_interactions: true
-      },
-      is_active
-    } = options;
-
-    const { with_messages = true, with_interactions = true } = relations;
-
-    const params: any[] = [id];
-    let whereClause = 'WHERE u.id = $1';
-
-    if (typeof is_active === 'boolean') {
-      params.push(is_active);
-      whereClause += ` AND u.is_active = $${params.length}`;
-    }
-
-    let sql = `SELECT * FROM users u ${whereClause}`;
-
-    if (with_relations) {
-      const selectFields = ['u.*'];
-      const joinClauses: string[] = [];
-
-      if (with_messages) {
-        joinClauses.push(`
-          LEFT JOIN (
-            SELECT 
-              author_id,
-              JSONB_AGG(
-                JSONB_BUILD_OBJECT(
-                  'id', id,
-                  'content', content,
-                  'message_type', message_type,
-                  'entity_type', entity_type,
-                  'entity_id', entity_id,
-                  'created_at', created_at,
-                  'like_count', like_count,
-                  'is_read', is_read
-                )
-              ) as messages
-            FROM messages
-            WHERE author_id = u.id AND is_deleted = false
-            GROUP BY author_id
-          ) m ON m.author_id = u.id
-        `);
-        selectFields.push(`COALESCE(m.messages, '[]'::jsonb) as messages`);
-      }
-
-      if (with_interactions) {
-        joinClauses.push(`
-          LEFT JOIN (
-            SELECT 
-              user_id,
-              JSONB_OBJECT_AGG(
-                entity_type,
-                JSONB_BUILD_OBJECT(
-                  'entity_type', entity_type,
-                  'interactions', JSONB_AGG(
-                    JSONB_BUILD_OBJECT(
-                      'entity_id', entity_id,
-                      'interaction_type', interaction_type,
-                      'created_at', created_at
-                    )
-                  )
-                )
-              ) as interactions
-            FROM interactions
-            WHERE user_id = u.id
-            GROUP BY user_id
-          ) i ON i.user_id = u.id
-        `);
-        selectFields.push(`COALESCE(i.interactions, '{}'::jsonb) as interactions`);
-      }
-
-      sql = `
-        SELECT ${selectFields.join(', ')}
-        FROM users u
-        ${joinClauses.join(' ')}
-        ${whereClause}
-      `;
-    }
-
-    const result = await queryOne<User & { messages?: any; interactions?: any }>(sql, params);
-
-    if (!result) {
-      throw new Error('Utilisateur non trouvé');
-    }
-
-    return withoutPassword(result);
-  } catch (error) {
-    console.error('Error in getUserById:', error);
-    throw error;
-  }
-}
-
 export async function getUserIdFromAuthId(authId?: string | null): Promise<number | undefined> {
   if (!authId) return undefined;
   
@@ -328,144 +211,6 @@ export async function getUserIdFromAuthId(authId?: string | null): Promise<numbe
   } catch (error) {
     console.error('Error getting user ID from auth ID:', error);
     return undefined;
-  }
-}
-
-export async function createUser(userData: CreateUserData) {
-  await requireAdmin();
-  try {
-    // Validate user data with Zod schema
-    const validatedData = userSchema.parse(userData);
-
-    const sql = `
-      INSERT INTO users (
-        auth_id, username, email, password_hash, role,
-        first_name, last_name, profile_picture, bio,
-        phone_number, country, is_active, is_verified
-      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
-      RETURNING id
-    `;
-    
-    const result = await query<{ id: number }>(sql, [
-      validatedData.auth_id ?? null,
-      validatedData.username,
-      validatedData.email,
-      validatedData.password_hash,
-      validatedData.role || 'user',
-      validatedData.first_name || null,
-      validatedData.last_name || null,
-      validatedData.profile_picture || null,
-      validatedData.bio || null,
-      validatedData.phone_number || null,
-      validatedData.country || null,
-      validatedData.is_active,
-      validatedData.is_verified,
-    ]);
-
-    revalidatePath("/ad/users");
-
-    return { 
-      success: true, 
-      id: result[0].id,
-      message: "Utilisateur créé avec succès",
-    };
-  } catch (error) {
-    console.error("Error in createUser:", error);
-    throw new Error(`Erreur lors de la création de l'utilisateur: ${(error as Error).message}`);
-  }
-}
-
-export async function updateUser(id: number, userData: UpdateUserData) {
-  await requireAdmin();
-  try {
-    const existing = await getUserById(id);
-    if (!existing) {
-      throw new Error('Utilisateur non trouvé');
-    }
-
-    const sql = `
-      UPDATE users 
-      SET 
-        username = $1,
-        email = $2,
-        role = $3,
-        first_name = $4,
-        last_name = $5,
-        profile_picture = $6,
-        bio = $7,
-        phone_number = $8,
-        country = $9,
-        is_active = $10,
-        is_verified = $11,
-        updated_at = CURRENT_TIMESTAMP
-      WHERE id = $12
-    `;
-    
-    await query(sql, [
-      userData.username || existing.username,
-      userData.email || existing.email,
-      userData.role || existing.role,
-      userData.first_name ?? existing.first_name ?? null,
-      (userData.last_name ?? existing.last_name) ?? null,
-      (userData.profile_picture || existing.profile_picture) ?? null,
-      (userData.bio || existing.bio) ?? null,
-      (userData.phone_number || existing.phone_number) ?? null,
-      (userData.country || existing.country) ?? null,
-      userData.is_active !== undefined ? userData.is_active : existing.is_active,
-      userData.is_verified !== undefined ? userData.is_verified : existing.is_verified,
-      id,
-    ]);
-
-    revalidatePath('/ad/users');
-    
-    return { 
-      success: true, 
-      message: 'Utilisateur modifié avec succès' 
-    };
-  } catch (error) {
-    console.error('Error in updateUser:', error);
-    if (error instanceof Error) {
-      throw new Error(`Erreur lors de la modification de l'utilisateur: ${error.message}`);
-    }
-    throw error;
-  }
-}
-
-export async function deleteUser(id: number) {
-  await requireAdmin();
-  try {
-    const existing = await getUserById(id);
-    if (!existing) {
-      throw new Error('Utilisateur non trouvé');
-    }
-
-    // Vérifier si c'est le dernier admin
-    if (existing.role === 'admin') {
-      const adminCount = await query<{ count: string }>(
-        'SELECT COUNT(*) as count FROM users WHERE role = $1 AND id != $2',
-        ['admin', id]
-      );
-      
-      if (parseInt(adminCount[0].count) === 0) {
-        throw new Error('Impossible de supprimer le dernier administrateur');
-      }
-    }
-
-    const sql = 'DELETE FROM users WHERE id = $1';
-    await query(sql, [id]);
-
-    revalidatePath('/ad/users');
-    
-    return { 
-      success: true, 
-      message: 'Utilisateur supprimé avec succès' 
-    };
-  } catch (error) {
-    console.error('Error in deleteUser:', error);
-    if (error instanceof Error) {
-      throw new Error(`Erreur lors de la suppression de l'utilisateur: ${error.message}`);
-    }
-    throw new Error('Erreur lors de la suppression de l\'utilisateur');
   }
 }
 
@@ -554,45 +299,114 @@ export async function getUsersForSelect() {
   }
 }
 
-export async function changeUserRole(id: number, newRole: string) {
-  await requireAdmin();
+export interface UserActivity {
+  kind: 'like' | 'follow' | 'bookmark' | 'view' | 'share' | 'comment';
+  entity_type: string | null;
+  entity_id: number | null;
+  /** Nom du lutteur, titre de l'article… ; null si l'élément n'existe plus */
+  title: string | null;
+  /** Texte du commentaire */
+  content: string | null;
+  created_at: string;
+}
+
+export interface UserDetails {
+  user: Pick<
+    User,
+    | 'id' | 'username' | 'email' | 'role' | 'first_name' | 'last_name' | 'profile_picture' | 'bio'
+    | 'phone_number' | 'country' | 'is_active' | 'is_verified' | 'last_login' | 'created_at'
+  >;
+  counts: { likes: number; follows: number; comments: number; articles: number };
+  activity: UserActivity[];
+  /** Fiche de l'administrateur connecté : il ne peut ni changer son rôle ni se désactiver */
+  isSelf: boolean;
+}
+
+/** Fiche complète d'un compte pour l'administration ; null s'il n'existe pas. */
+export async function getUserDetails(id: number): Promise<UserDetails | null> {
+  const admin = await requireAdmin();
+  if (!Number.isInteger(id) || id <= 0) return null;
+
+  const [user, counts, activity] = await Promise.all([
+    queryOne<UserDetails['user']>(
+      `SELECT id, username, email, role, first_name, last_name, profile_picture, bio, phone_number, country,
+              is_active, is_verified, last_login, created_at
+       FROM users WHERE id = $1`,
+      [id],
+    ),
+    queryOne<UserDetails['counts']>(
+      `SELECT
+         (SELECT COUNT(*)::int FROM interactions WHERE user_id = $1 AND interaction_type = 'like') AS likes,
+         (SELECT COUNT(*)::int FROM interactions WHERE user_id = $1 AND interaction_type = 'follow') AS follows,
+         (SELECT COUNT(*)::int FROM messages
+           WHERE author_id = $1 AND message_type <> 'direct_message' AND is_deleted = false) AS comments,
+         (SELECT COUNT(*)::int FROM articles WHERE author_id = $1) AS articles`,
+      [id],
+    ),
+    // Les messages privés n'apparaissent pas : seuls les commentaires publics sont repris
+    query<UserActivity>(
+      `SELECT recent.kind, recent.entity_type, recent.entity_id, recent.content, recent.created_at,
+              CASE recent.entity_type
+                WHEN 'fighter' THEN (SELECT TRIM(CONCAT(f.first_name, ' ', f.last_name)) FROM fighters f WHERE f.id = recent.entity_id)
+                WHEN 'region' THEN (SELECT r.name FROM regions r WHERE r.id = recent.entity_id)
+                WHEN 'article' THEN (SELECT a.title FROM articles a WHERE a.id = recent.entity_id)
+                WHEN 'video' THEN (SELECT v.title FROM videos v WHERE v.id = recent.entity_id)
+              END AS title
+       FROM (
+         SELECT i.interaction_type AS kind, i.entity_type, i.entity_id, NULL::text AS content, i.created_at
+         FROM interactions i WHERE i.user_id = $1
+         UNION ALL
+         SELECT 'comment', m.entity_type, m.entity_id, LEFT(m.content, 300), m.created_at
+         FROM messages m
+         WHERE m.author_id = $1 AND m.message_type IS DISTINCT FROM 'direct_message' AND m.is_deleted = false
+       ) recent
+       ORDER BY recent.created_at DESC
+       LIMIT 20`,
+      [id],
+    ),
+  ]);
+
+  if (!user) return null;
+  return {
+    user,
+    counts: counts ?? { likes: 0, follows: 0, comments: 0, articles: 0 },
+    activity,
+    isSelf: Number(admin.user_id) === user.id,
+  };
+}
+
+type AccountResult = { success: true } | { success: false; error: string };
+
+/**
+ * Modifie le compte de quelqu'un d'autre. Un administrateur ne peut pas toucher au sien :
+ * il reste donc toujours au moins un administrateur actif.
+ */
+async function updateAccount(id: number, column: 'role' | 'is_active', value: string | boolean): Promise<AccountResult> {
   try {
-    const validRoles = ['admin', 'editor', 'user', 'moderator', 'fighter_manager'];
-    if (!validRoles.includes(newRole)) {
-      throw new Error('Rôle invalide');
+    const admin = await requireAdmin();
+    if (Number(admin.user_id) === id) {
+      return { success: false, error: 'Vous ne pouvez pas modifier votre propre accès.' };
     }
-
-    const existing = await getUserById(id);
-    if (!existing) {
-      throw new Error('Utilisateur non trouvé');
-    }
-
-    // Vérifier si c'est le dernier admin
-    if (existing.role === 'admin' && newRole !== 'admin') {
-      const adminCount = await query<{ count: string }>(
-        'SELECT COUNT(*) as count FROM users WHERE role = $1 AND id != $2',
-        ['admin', id]
-      );
-      
-      if (parseInt(adminCount[0].count) === 0) {
-        throw new Error('Impossible de retirer le rôle admin du dernier administrateur');
-      }
-    }
-
-    const sql = 'UPDATE users SET role = $1, updated_at = CURRENT_TIMESTAMP WHERE id = $2';
-    await query(sql, [newRole, id]);
-
+    const updated = await query<{ id: number }>(
+      `UPDATE users SET ${column} = $2, updated_at = CURRENT_TIMESTAMP WHERE id = $1 RETURNING id`,
+      [id, value],
+    );
+    if (updated.length === 0) return { success: false, error: "Ce compte n'existe plus." };
     revalidatePath('/ad/users');
-    
-    return { 
-      success: true, 
-      message: `Rôle de l'utilisateur modifié en ${newRole}` 
-    };
+    return { success: true };
   } catch (error) {
-    console.error('Error in changeUserRole:', error);
-    if (error instanceof Error) {
-      throw new Error(`Erreur lors du changement de rôle: ${error.message}`);
-    }
-    throw error;
+    console.error('updateAccount:', error);
+    const message = error instanceof ActionAuthError ? error.message : "La modification n'a pas pu être enregistrée. Réessayez.";
+    return { success: false, error: message };
   }
+}
+
+export async function changeUserRole(id: number, role: UserRole): Promise<AccountResult> {
+  if (!USER_ROLES.includes(role)) return { success: false, error: 'Rôle inconnu.' };
+  return updateAccount(id, 'role', role);
+}
+
+/** Un compte désactivé ne peut plus se connecter ; ses données sont conservées. */
+export async function setUserActive(id: number, isActive: boolean): Promise<AccountResult> {
+  return updateAccount(id, 'is_active', Boolean(isActive));
 }

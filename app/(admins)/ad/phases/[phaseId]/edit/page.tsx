@@ -99,7 +99,7 @@ export default function EditPhasePage() {
   }
 
   return (
-    <div className="container mx-auto px-4 py-6 space-y-4">
+    <div className="mx-auto w-full max-w-5xl space-y-4">
       <div className="flex items-center justify-between">
         <Button variant="outline" size="sm" onClick={() => router.back()}>
           <ArrowLeft className="h-4 w-4 mr-2" />
@@ -120,7 +120,7 @@ export default function EditPhasePage() {
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="space-y-1">
+            <div className="space-y-2">
               <Label>Nom</Label>
               <Input
                 value={form.name}
@@ -128,7 +128,7 @@ export default function EditPhasePage() {
                 required
               />
             </div>
-            <div className="space-y-1">
+            <div className="space-y-2">
               <Label>Type de phase</Label>
               <Select
                 value={form.phase_type}
@@ -147,7 +147,7 @@ export default function EditPhasePage() {
                 </SelectContent>
               </Select>
             </div>
-            <div className="space-y-1">
+            <div className="space-y-2">
               <Label>Ordre</Label>
               <Input
                 type="number"
@@ -155,15 +155,15 @@ export default function EditPhasePage() {
                 onChange={(e) => setForm({ ...form, phase_order: Number(e.target.value) })}
               />
             </div>
-            <div className="space-y-1">
+            <div className="space-y-2">
               <Label>Description</Label>
               <Textarea
                 value={form.description}
                 onChange={(e) => setForm({ ...form, description: e.target.value })}
               />
             </div>
-            <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-1">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="space-y-2">
                 <Label>Date de début</Label>
                 <Input
                   type="date"
@@ -171,7 +171,7 @@ export default function EditPhasePage() {
                   onChange={(e) => setForm({ ...form, start_date: e.target.value })}
                 />
               </div>
-              <div className="space-y-1">
+              <div className="space-y-2">
                 <Label>Date de fin</Label>
                 <Input
                   type="date"
@@ -180,9 +180,10 @@ export default function EditPhasePage() {
                 />
               </div>
             </div>
-            <div className="flex gap-4">
+            <div className="flex flex-wrap gap-x-6 gap-y-3 text-sm">
               <label className="flex items-center gap-2">
                 <input
+                  className="size-4 shrink-0 rounded border-input accent-primary"
                   type="checkbox"
                   checked={form.is_active}
                   onChange={(e) => setForm({ ...form, is_active: e.target.checked })}
@@ -191,6 +192,7 @@ export default function EditPhasePage() {
               </label>
               <label className="flex items-center gap-2">
                 <input
+                  className="size-4 shrink-0 rounded border-input accent-primary"
                   type="checkbox"
                   checked={form.is_completed}
                   onChange={(e) => setForm({ ...form, is_completed: e.target.checked })}
@@ -198,10 +200,15 @@ export default function EditPhasePage() {
                 Terminée
               </label>
             </div>
-            <Button type="submit" disabled={saving}>
-              <Save className="h-4 w-4 mr-2" />
-              {saving ? "Enregistrement..." : "Enregistrer"}
-            </Button>
+            <div className="flex flex-col-reverse gap-3 border-t pt-4 sm:flex-row sm:justify-end">
+              <Button type="button" variant="outline" onClick={() => router.back()} disabled={saving}>
+                Annuler
+              </Button>
+              <Button type="submit" disabled={saving}>
+                <Save className="h-4 w-4 mr-2" />
+                {saving ? "Enregistrement..." : "Enregistrer"}
+              </Button>
+            </div>
           </form>
         </CardContent>
       </Card>

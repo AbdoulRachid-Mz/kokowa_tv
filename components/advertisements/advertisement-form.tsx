@@ -172,9 +172,9 @@ export function AdvertisementForm({ initialData, isEditing = false }: Advertisem
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+      <form onSubmit={form.handleSubmit(onSubmit)} className="mx-auto w-full max-w-5xl space-y-6">
         {/* Header avec actions */}
-        <div className="flex items-center justify-between">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h2 className="text-2xl font-bold tracking-tight">
               {isEditing ? "Modifier la publicité" : "Nouvelle publicité"}
@@ -185,7 +185,7 @@ export function AdvertisementForm({ initialData, isEditing = false }: Advertisem
                 : "Créez une nouvelle campagne publicitaire"}
             </p>
           </div>
-          <div className="flex gap-2">
+          <div className="grid grid-cols-2 gap-2 sm:flex">
             <Button
               type="button"
               variant="outline"
@@ -214,7 +214,7 @@ export function AdvertisementForm({ initialData, isEditing = false }: Advertisem
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <div className={`w-3 h-3 rounded-full ${watchIsActive ? "bg-green-500 animate-pulse" : "bg-gray-300"}`} />
+                <div className={`w-3 h-3 rounded-full ${watchIsActive ? "bg-green-500 animate-pulse" : "bg-muted-foreground/40"}`} />
                 <FormField
                   control={form.control}
                   name="is_active"
@@ -553,17 +553,17 @@ export function AdvertisementForm({ initialData, isEditing = false }: Advertisem
                   name="media_type"
                   render={({ field }) => (
                     <FormItem>
-                      <div className="grid grid-cols-3 gap-4">
+                      <div className="grid grid-cols-3 gap-2 sm:gap-4">
                         {MEDIA_TYPES.map((type) => {
                           const Icon = type.icon;
                           return (
                             <div
                               key={type.value}
                               className={cn(
-                                "flex flex-col items-center gap-2 p-4 border rounded-lg cursor-pointer transition-all",
+                                "flex flex-col items-center gap-2 p-2 text-center sm:p-4 border rounded-lg cursor-pointer transition-all",
                                 field.value === type.value
                                   ? "border-primary bg-primary/5 ring-2 ring-primary/20"
-                                  : "hover:border-gray-400"
+                                  : "hover:border-primary/50"
                               )}
                               onClick={() => field.onChange(type.value)}
                             >

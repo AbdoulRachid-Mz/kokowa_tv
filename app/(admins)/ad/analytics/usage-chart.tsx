@@ -45,7 +45,7 @@ export function UsageChart({ daily }: { daily: Day[] }) {
             tick={{ fill: "var(--muted-foreground)", fontSize: 12 }}
             tickLine={false}
             axisLine={false}
-            width={48}
+            width={40}
           />
           <Tooltip content={<DayTooltip />} cursor={{ stroke: "var(--muted-foreground)", strokeWidth: 1 }} />
           <Area

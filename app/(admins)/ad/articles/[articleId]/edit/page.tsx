@@ -11,14 +11,14 @@ export default function EditArticlePage() {
   // Vérifier si c'est "create" ou un ID numérique
   if (articleId === "create" || !articleId) {
     return (
-      <div className="container mx-auto py-6">
+      <div className="mx-auto w-full max-w-5xl">
         <ArticleForm mode="create" />
       </div>
     );
   }
 
   return (
-    <div className="container mx-auto py-6">
+    <div className="mx-auto w-full max-w-5xl">
       <ArticleForm mode="edit" articleId={articleId} />
     </div>
   );

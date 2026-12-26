@@ -513,7 +513,7 @@ export default function SubGroupFormV2({
           src={referee.profile_image}
           alt={`${referee.first_name} ${referee.last_name}`}
         />
-        <AvatarFallback className="bg-gradient-to-br from-gray-100 to-gray-200">
+        <AvatarFallback className="bg-gradient-to-br from-muted to-muted">
           {referee.first_name?.[0]}
           {referee.last_name?.[0]}
         </AvatarFallback>
@@ -559,7 +559,7 @@ export default function SubGroupFormV2({
                 }
                 className={cn(
                   "text-lg font-semibold border-none shadow-none focus-visible:ring-0",
-                  errors[`${index}_name`] && "border-red-500",
+                  errors[`${index}_name`] && "border-destructive",
                 )}
               />
             </div>
@@ -573,7 +573,7 @@ export default function SubGroupFormV2({
             </Button>
           </div>
           {errors[`${index}_name`] && (
-            <p className="text-red-500 text-sm mt-1">
+            <p className="text-destructive text-sm mt-1">
               {errors[`${index}_name`]}
             </p>
           )}
@@ -587,7 +587,7 @@ export default function SubGroupFormV2({
               <Label htmlFor={`region1-${index}`}>
                 Région 1{" "}
                 {errors[`${index}_region1_id`] && (
-                  <span className="text-red-500">*</span>
+                  <span className="text-destructive">*</span>
                 )}
               </Label>
               <Select
@@ -599,7 +599,7 @@ export default function SubGroupFormV2({
               >
                 <SelectTrigger
                   className={cn(
-                    errors[`${index}_region1_id`] && "border-red-500",
+                    errors[`${index}_region1_id`] && "border-destructive",
                   )}
                 >
                   <SelectValue placeholder="Sélectionnez une région">
@@ -677,7 +677,7 @@ export default function SubGroupFormV2({
               >
                 <SelectTrigger
                   className={cn(
-                    errors[`${index}_region2_id`] && "border-red-500",
+                    errors[`${index}_region2_id`] && "border-destructive",
                   )}
                 >
                   <SelectValue placeholder="Sélectionnez une région">
@@ -718,7 +718,7 @@ export default function SubGroupFormV2({
                 </SelectContent>
               </Select>
               {errors[`${index}_region2_id`] && (
-                <p className="text-red-500 text-sm">
+                <p className="text-destructive text-sm">
                   {errors[`${index}_region2_id`]}
                 </p>
               )}
@@ -801,11 +801,11 @@ export default function SubGroupFormV2({
                 }
                 placeholder="0"
                 className={cn(
-                  errors[`${index}_score_region1`] && "border-red-500",
+                  errors[`${index}_score_region1`] && "border-destructive",
                 )}
               />
               {errors[`${index}_score_region1`] && (
-                <p className="text-red-500 text-xs">
+                <p className="text-destructive text-xs">
                   {errors[`${index}_score_region1`]}
                 </p>
               )}
@@ -830,11 +830,11 @@ export default function SubGroupFormV2({
                 }
                 placeholder="0"
                 className={cn(
-                  errors[`${index}_score_region2`] && "border-red-500",
+                  errors[`${index}_score_region2`] && "border-destructive",
                 )}
               />
               {errors[`${index}_score_region2`] && (
-                <p className="text-red-500 text-xs">
+                <p className="text-destructive text-xs">
                   {errors[`${index}_score_region2`]}
                 </p>
               )}
@@ -858,10 +858,10 @@ export default function SubGroupFormV2({
                   handleUpdateSubGroup(index, "nulls", e.target.value)
                 }
                 placeholder="0"
-                className={cn(errors[`${index}_nulls`] && "border-red-500")}
+                className={cn(errors[`${index}_nulls`] && "border-destructive")}
               />
               {errors[`${index}_nulls`] && (
-                <p className="text-red-500 text-xs">
+                <p className="text-destructive text-xs">
                   {errors[`${index}_nulls`]}
                 </p>
               )}
@@ -987,7 +987,7 @@ export default function SubGroupFormV2({
 
           {/* Aperçu visuel */}
           {(sg.region1_id || sg.region2_id) && (
-            <div className="mt-4 p-4 bg-gradient-to-r from-gray-50 to-gray-100 rounded-lg border">
+            <div className="mt-4 p-4 bg-muted/50 rounded-lg border">
               <div className="flex items-center justify-between">
                 {/* Région 1 */}
                 {region1 && (
@@ -1415,7 +1415,7 @@ export default function SubGroupFormV2({
                           </>
                         ) : (
                           <>
-                            <div className="h-2 w-2 rounded-full bg-gray-400"></div>
+                            <div className="h-2 w-2 rounded-full bg-muted-foreground"></div>
                             <span>Inactif</span>
                           </>
                         )}
@@ -1438,8 +1438,8 @@ export default function SubGroupFormV2({
         )}
 
         {/* Boutons d'action */}
-        <div className="sticky bottom-6 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 p-4 rounded-lg border shadow-lg">
-          <div className="flex items-center justify-between">
+        <div className="sticky bottom-3 sm:bottom-6 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 p-4 rounded-lg border shadow-lg">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <Typography variant="body-base" weight="medium">
                 {newSubGroups.length} rencontre(s) à créer
@@ -1449,7 +1449,7 @@ export default function SubGroupFormV2({
               </Typography>
             </div>
 
-            <div className="flex items-center gap-3">
+            <div className="grid grid-cols-2 gap-3 sm:flex sm:items-center">
               <Button
                 type="button"
                 variant="outline"

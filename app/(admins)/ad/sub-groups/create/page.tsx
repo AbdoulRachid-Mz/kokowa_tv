@@ -3,7 +3,7 @@ import SubGroupForm from "@/components/sub-groups/sub-group-form";
 
 export default function CreateSubGroupPage() {
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div>
       <SubGroupForm />
     </div>
   );

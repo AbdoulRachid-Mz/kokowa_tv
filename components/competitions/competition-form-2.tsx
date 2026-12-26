@@ -189,7 +189,7 @@ export default function CompetitionForm({
 };
 
   return (
-    <Card className="p-3">
+    <Card>
       <CardHeader>
         <CardTitle>
           {competition ? "Modifier la Compétition" : "Créer une Compétition"}
@@ -204,7 +204,7 @@ export default function CompetitionForm({
         <form onSubmit={handleSubmit} className="space-y-6">
           {/* Image de couverture */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label className="block text-sm font-medium text-foreground mb-2">
               Image de couverture
             </label>
             <AdvancedUpload
@@ -217,9 +217,9 @@ export default function CompetitionForm({
               uploadPath="competitions"
               isRounded={false}
               emptyPreview={
-                <div className="text-center border-2 border-dashed border-gray-300 rounded-lg p-6">
-                  <ImageIcon className="mx-auto h-10 w-10 text-gray-400 mb-2" />
-                  <p className="text-sm text-gray-600">
+                <div className="text-center border-2 border-dashed border-input rounded-lg p-6">
+                  <ImageIcon className="mx-auto h-10 w-10 text-muted-foreground mb-2" />
+                  <p className="text-sm text-muted-foreground">
                     Aucune image sélectionnée
                   </p>
                 </div>
@@ -233,9 +233,9 @@ export default function CompetitionForm({
             <div className="">
               <label
                 htmlFor="name"
-                className="block text-sm font-medium text-gray-700 mb-2"
+                className="block text-sm font-medium text-foreground mb-2"
               >
-                Nom de la compétition <span className="text-red-500">*</span>
+                Nom de la compétition <span className="text-destructive">*</span>
               </label>
               <Input
                 id="name"
@@ -245,10 +245,10 @@ export default function CompetitionForm({
                 value={formData.name}
                 onChange={handleChange}
                 placeholder="Ex: Coupe Nationale 2024"
-                className={errors.name ? "border-red-500" : ""}
+                className={errors.name ? "border-destructive" : ""}
               />
               {errors.name && (
-                <p className="text-red-500 text-sm mt-1">{errors.name}</p>
+                <p className="text-destructive text-sm mt-1">{errors.name}</p>
               )}
             </div>
 
@@ -256,7 +256,7 @@ export default function CompetitionForm({
             <div>
               <label
                 htmlFor="slug"
-                className="block text-sm font-medium text-gray-700 mb-2"
+                className="block text-sm font-medium text-foreground mb-2"
               >
                 Slug (URL)
               </label>
@@ -268,7 +268,7 @@ export default function CompetitionForm({
                 onChange={handleChange}
                 placeholder="ex: coupe-nationale-2024"
               />
-              <p className="text-xs text-gray-500 mt-1">
+              <p className="text-xs text-muted-foreground mt-1">
                 Identifiant unique pour l'URL. Laissé vide pour génération
                 automatique.
               </p>
@@ -279,9 +279,9 @@ export default function CompetitionForm({
               <div>
                 <label
                   htmlFor="status"
-                  className="block text-sm font-medium text-gray-700 mb-2"
+                  className="block text-sm font-medium text-foreground mb-2"
                 >
-                  Statut <span className="text-red-500">*</span>
+                  Statut <span className="text-destructive">*</span>
                 </label>
                 <Select
                   value={formData.status}
@@ -306,33 +306,6 @@ export default function CompetitionForm({
             )}
           </div>
 
-          {/* Option création avec édition (seulement en mode création) */}
-          {/* {!competition && (
-            <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">
-              <div className="flex items-center space-x-3">
-                <input
-                  id="create_with_edition"
-                  type="checkbox"
-                  checked={createWithEdition}
-                  onChange={(e) => setCreateWithEdition(e.target.checked)}
-                  className="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
-                />
-                <div>
-                  <label
-                    htmlFor="create_with_edition"
-                    className="text-sm font-medium text-gray-700"
-                  >
-                    Créer automatiquement une première édition
-                  </label>
-                  <p className="text-xs text-gray-500 mt-1">
-                    Si coché, une édition sera créée automatiquement avec le numéro 1 et l'année en cours.
-                    Sinon, vous devrez créer manuellement une édition plus tard.
-                  </p>
-                </div>
-              </div>
-            </div>
-          )} */}
-
           {competition && (
             <div className="flex items-center space-x-2">
               <input
@@ -346,24 +319,22 @@ export default function CompetitionForm({
                     is_active: e.target.checked,
                   }))
                 }
-                className="h-4 w-4 text-orange-600 border-gray-300 rounded focus:ring-orange-500"
+                className="size-4 shrink-0 rounded border-input accent-primary"
               />
               <label
                 htmlFor="is_active"
-                className="text-sm font-medium text-gray-700"
+                className="text-sm font-medium text-foreground"
               >
                 Compétition active
               </label>
             </div>
           )}
 
-          {/* Statut actif */}
-
           {/* Description */}
           <div>
             <label
               htmlFor="description"
-              className="block text-sm font-medium text-gray-700 mb-2"
+              className="block text-sm font-medium text-foreground mb-2"
             >
               Description
             </label>
@@ -377,19 +348,8 @@ export default function CompetitionForm({
             />
           </div>
 
-          {/* Information */}
-          {/* <Alert>
-            <AlertDescription>
-              {competition
-                ? "Modifiez les informations de la compétition. Les changements seront visibles immédiatement."
-                : createWithEdition
-                ? "La compétition sera créée avec une première édition automatique. Vous pourrez ensuite ajouter des phases et combats."
-                : "La compétition sera créée sans édition. Vous devrez créer manuellement une édition pour pouvoir ajouter des phases et combats."}
-            </AlertDescription>
-          </Alert> */}
-
           {/* Boutons */}
-          <div className="flex justify-end gap-3 pt-4 border-t border-gray-200">
+          <div className="flex flex-col-reverse gap-3 border-t pt-4 sm:flex-row sm:justify-end">
             <Button
               type="button"
               variant="outline"
@@ -400,7 +360,7 @@ export default function CompetitionForm({
             <Button
               type="submit"
               disabled={isSubmitting}
-              className="bg-orange-600 hover:bg-orange-700"
+             
             >
               {isSubmitting
                 ? `${competition ? "Modification..." : "Création..."}`

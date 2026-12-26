@@ -11,7 +11,7 @@ export async function fetchJson<T>(url: string, init?: RequestInit): Promise<T> 
   const body = await response.json().catch(() => null);
   if (!response.ok) {
     const detail = body?.details?.[0]?.message;
-    throw new Error([body?.error || "Une erreur est survenue", detail].filter(Boolean).join(" : "));
+    throw new Error([body?.error?.message || body?.error || "Une erreur est survenue", detail].filter(Boolean).join(" : "));
   }
   return body as T;
 }

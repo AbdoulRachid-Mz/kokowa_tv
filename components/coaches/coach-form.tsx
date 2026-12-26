@@ -201,7 +201,7 @@ export default function CoachForm({ coach, region, onSuccess }: CoachFormProps) 
   };
 
   return (
-    <div className="container mx-auto max-w-4xl py-8">
+    <div className="mx-auto w-full max-w-5xl">
       <Card>
         <CardHeader>
           <CardTitle>
@@ -239,41 +239,41 @@ export default function CoachForm({ coach, region, onSuccess }: CoachFormProps) 
             </div>
 
             {/* Informations personnelles */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label htmlFor="first_name">
-                  Prénom <span className="text-red-500">*</span>
+                  Prénom <span className="text-destructive">*</span>
                 </Label>
                 <Input
                   id="first_name"
                   value={formData.first_name}
                   onChange={(e) => handleChange("first_name", e.target.value)}
                   placeholder="Prénom du coach"
-                  className={errors.first_name ? "border-red-500" : ""}
+                  className={errors.first_name ? "border-destructive" : ""}
                 />
                 {errors.first_name && (
-                  <p className="text-red-500 text-sm">{errors.first_name}</p>
+                  <p className="text-destructive text-sm">{errors.first_name}</p>
                 )}
               </div>
 
               <div className="space-y-2">
                 <Label htmlFor="last_name">
-                  Nom <span className="text-red-500">*</span>
+                  Nom <span className="text-destructive">*</span>
                 </Label>
                 <Input
                   id="last_name"
                   value={formData.last_name}
                   onChange={(e) => handleChange("last_name", e.target.value)}
                   placeholder="Nom du coach"
-                  className={errors.last_name ? "border-red-500" : ""}
+                  className={errors.last_name ? "border-destructive" : ""}
                 />
                 {errors.last_name && (
-                  <p className="text-red-500 text-sm">{errors.last_name}</p>
+                  <p className="text-destructive text-sm">{errors.last_name}</p>
                 )}
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label htmlFor="nickname">Surnom</Label>
                 <Input
@@ -296,20 +296,20 @@ export default function CoachForm({ coach, region, onSuccess }: CoachFormProps) 
             </div>
 
             {/* Informations professionnelles */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label htmlFor="license_number">
-                  Numéro de licence <span className="text-red-500">*</span>
+                  Numéro de licence <span className="text-destructive">*</span>
                 </Label>
                 <Input
                   id="license_number"
                   value={formData.license_number}
                   onChange={(e) => handleChange("license_number", e.target.value)}
                   placeholder="Numéro de licence"
-                  className={errors.license_number ? "border-red-500" : ""}
+                  className={errors.license_number ? "border-destructive" : ""}
                 />
                 {errors.license_number && (
-                  <p className="text-red-500 text-sm">{errors.license_number}</p>
+                  <p className="text-destructive text-sm">{errors.license_number}</p>
                 )}
               </div>
 
@@ -333,7 +333,7 @@ export default function CoachForm({ coach, region, onSuccess }: CoachFormProps) 
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label htmlFor="experience_years">Années d'expérience</Label>
                 <Input
@@ -396,7 +396,7 @@ export default function CoachForm({ coach, region, onSuccess }: CoachFormProps) 
             </div>
 
             {/* Boutons */}
-            <div className="flex justify-end gap-3 pt-6 border-t">
+            <div className="flex flex-col-reverse gap-3 border-t pt-4 sm:flex-row sm:justify-end">
               <Button
                 type="button"
                 variant="outline"
