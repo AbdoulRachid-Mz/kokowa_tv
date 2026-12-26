@@ -42,32 +42,16 @@ interface CompetitionAchievement {
   name?: string | null;
   flagImage?: string | null;
 
-  year?: number | null;
-}
-
-interface OtherAchievement {
-  achieveId: number;
-  type: string;
-  position: string | null;
-  title: string | null;
-  description: string | null;
-  medalImage: string | null;
-  matchId: number | null;
-  year?: number | null;
-  fighter?: number;
-  firstName?: string | null;
-  lastName?: string | null;
-  nickname?: string | null;
-  profileImage?: string | null;
-  region?: number;
-  name?: string | null;
-  flagImage?: string | null;
+  // Bénéficiaire hors lutteur et région
   actor?: {
     name: string | null;
     role: string | null;
   };
+
+  year?: number | null;
 }
 
+/** Palmarès de compétition. Les prix annexes (Kirari, fair-play, danse…) ne sont jamais envoyés. */
 export async function getMobileAchievements(
   filters?: MobileAchievementFilters,
 ) {
@@ -86,6 +70,7 @@ export async function getMobileAchievements(
 
     const conditions: string[] = [
       "fa.is_active = TRUE",
+      "fa.type = 'competition'",
       "(f.id IS NULL OR f.is_active = TRUE)",
     ];
     const params: any[] = [];
@@ -173,7 +158,6 @@ export async function getMobileAchievements(
     const rows = await query(sql, params);
 
     const competition: CompetitionAchievement[] = [];
-    const others: OtherAchievement[] = [];
 
     for (const row of rows) {
       const achievement = {
@@ -217,14 +201,7 @@ export async function getMobileAchievements(
             }
           : {};
 
-      const enriched = { ...achievement, ...fighterInfo, ...regionInfo, ...otherInfo };
-
-      // Répartition par type : competition vs autres (dance, walki, etc.).
-      if (row.type === "competition") {
-        competition.push(enriched as CompetitionAchievement);
-      } else {
-        others.push(enriched as OtherAchievement);
-      }
+      competition.push({ ...achievement, ...fighterInfo, ...regionInfo, ...otherInfo });
     }
 
     // Tri par position à l'intérieur de l'ordre chronologique des éditions.
@@ -239,7 +216,6 @@ export async function getMobileAchievements(
       );
 
     const sortedCompetition = sortByPosition(competition);
-    const sortedOthers = sortByPosition(others);
 
     const limit =
       typeof filters?.limit === "number" && filters.limit > 0
@@ -254,7 +230,8 @@ export async function getMobileAchievements(
       message: "Palmarès récupérés avec succès",
       data: {
         competition: applyLimit(sortedCompetition),
-        others: applyLimit(sortedOthers),
+        // Toujours vide, gardé car l'app attend ce champ
+        others: [],
       },
     };
   } catch (error) {

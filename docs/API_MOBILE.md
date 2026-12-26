@@ -61,7 +61,7 @@ L'API n'envoie que ce qui est actif (`is_active = TRUE`) : lutteurs, éditions, 
 | `GET /regions/{regionId}` | Fiche d'une région | optionnelle |
 | `GET /regions/{regionId}/matches` | Combats d'une région | — |
 | `GET /competitions`, `GET /competitions/{competitionId}` | Compétitions (`withEditions`) | — |
-| `GET /achievements` | Palmarès (`editionId`, `year`, `entityType`, `type`, `position`, `limit`) | — |
+| `GET /achievements` | Palmarès de type `competition` uniquement (`editionId`, `year`, `entityType`, `position`, `limit`). `others` est toujours vide ; un autre `type` donne une liste vide | — |
 | `GET /articles`, `GET /articles/{articleId}` | Articles publiés (`type`, `language`, `search`) | optionnelle |
 | `GET /ads`, `GET /ads/{adId}` | Publicités actives (`position`) | — |
 | `GET /transfers` | Transferts (`fighterId`, `regionId`, `status`, `search`) | — |
