@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { AlertCircle, Download, RefreshCw } from "lucide-react";
+import { AnimatedNumber } from "@/components/shared/animated-number";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -13,6 +14,7 @@ import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Typography } from "@/components/ui/typography";
 import {
+  LIVE_REFRESH_S,
   MAX_PERIOD_DAYS,
   niameyDay,
   PERIOD_PRESETS,
@@ -33,6 +35,7 @@ const UsageChart = dynamic(() => import("./usage-chart").then((m) => m.UsageChar
 const number = new Intl.NumberFormat("fr-FR");
 const fullDate = new Intl.DateTimeFormat("fr-FR", { dateStyle: "long", timeZone: "UTC" });
 const compactDate = new Intl.DateTimeFormat("fr-FR", { day: "2-digit", month: "2-digit", year: "2-digit", timeZone: "UTC" });
+const clock = new Intl.DateTimeFormat("fr-FR", { timeStyle: "medium" });
 const formatDay = (day: string) => fullDate.format(new Date(`${day}T00:00:00Z`));
 
 const PLATFORM_NAMES: Record<string, string> = { android: "Android", ios: "iPhone / iPad", other: "Autre" };
@@ -67,24 +70,35 @@ function exportReport(report: UsageReport) {
 export default function AppAnalyticsPage() {
   const today = niameyDay();
   const [preset, setPreset] = useState<PeriodPreset | null>("month");
-  const [period, setPeriod] = useState(() => presetPeriod("month"));
-  const { from, to } = period;
+  const [dates, setDates] = useState(() => presetPeriod("month"));
+  // Une période toute faite suit le jour courant, même si la page reste ouverte après minuit
+  const { from, to } = preset ? presetPeriod(preset, today) : dates;
 
   const isValid = Boolean(from && to && from <= to && to <= today && periodDays(from, to) <= MAX_PERIOD_DAYS);
-  const { data, error, isFetching, isPlaceholderData, refetch } = useQuery({
+  const isLive = isValid && to === today;
+  const { data, dataUpdatedAt, error, isPlaceholderData, refetch } = useQuery({
     queryKey: ["app-analytics", from, to],
     queryFn: () => fetchReport(from, to),
     enabled: isValid,
     placeholderData: keepPreviousData,
+    // En pause quand l'onglet est caché, puis rattrapé au retour
+    refetchInterval: isLive && LIVE_REFRESH_S * 1000,
+    refetchOnWindowFocus: isLive && "always",
+    refetchOnReconnect: isLive && "always",
   });
+  const [refreshing, setRefreshing] = useState(false);
+  const refresh = async () => {
+    setRefreshing(true);
+    await refetch();
+    setRefreshing(false);
+  };
 
   const choosePreset = (id: PeriodPreset) => {
     setPreset(id);
-    setPeriod(presetPeriod(id));
   };
   const chooseDate = (key: "from" | "to", value: string) => {
     setPreset(null);
-    setPeriod((current) => ({ ...current, [key]: value }));
+    setDates({ from, to, [key]: value });
   };
 
   return (
@@ -95,10 +109,11 @@ export default function AppAnalyticsPage() {
           <Typography variant="body-sm" theme="muted">
             Personnes qui ouvrent l&apos;application mobile. Un utilisateur = un téléphone, compté une seule fois par période.
           </Typography>
+          {isLive && data && !isPlaceholderData && <LiveBadge updatedAt={dataUpdatedAt} interrupted={Boolean(error)} />}
         </div>
         <div className="grid shrink-0 grid-cols-2 gap-2 sm:flex">
-          <Button variant="outline" onClick={() => refetch()} disabled={isFetching || !isValid}>
-            <RefreshCw className={cn(isFetching && "animate-spin")} aria-hidden />
+          <Button variant="outline" onClick={refresh} disabled={refreshing || !isValid}>
+            <RefreshCw className={cn(refreshing && "animate-spin")} aria-hidden />
             Actualiser
           </Button>
           <Button onClick={() => data && exportReport(data)} disabled={!data || isPlaceholderData || !isValid}>
@@ -142,30 +157,48 @@ export default function AppAnalyticsPage() {
           </AlertDescription>
         </Alert>
       )}
-      {isValid && error && (
+      {isValid && error && !data && (
         <Alert variant="destructive">
           <AlertCircle className="h-4 w-4" />
           <AlertDescription>{(error as Error).message}</AlertDescription>
         </Alert>
       )}
 
-      {isValid && !error && (data ? <Report report={data} stale={isPlaceholderData} /> : <ReportSkeleton />)}
+      {isValid && (data ? <Report report={data} stale={isPlaceholderData} today={today} /> : !error && <ReportSkeleton />)}
     </div>
   );
 }
 
-function Report({ report, stale }: { report: UsageReport; stale: boolean }) {
+function LiveBadge({ updatedAt, interrupted }: { updatedAt: number; interrupted: boolean }) {
+  return (
+    <p className="flex items-center gap-2 pt-1 text-xs text-muted-foreground">
+      <span className="relative flex size-2" aria-hidden>
+        {!interrupted && (
+          <span className="absolute inline-flex size-full rounded-full bg-green-500 opacity-75 motion-safe:animate-ping" />
+        )}
+        <span className={cn("relative inline-flex size-2 rounded-full", interrupted ? "bg-orange-500" : "bg-green-500")} />
+      </span>
+      <span>
+        <span className="font-medium text-foreground">{interrupted ? "Connexion interrompue" : "En temps réel"}</span>
+        {" · "}mis à jour à {clock.format(updatedAt)}
+      </span>
+    </p>
+  );
+}
+
+function Report({ report, stale, today }: { report: UsageReport; stale: boolean; today: string }) {
   const { current, previous, now } = report;
   const days = report.daily.length;
+  const periodKey = `${report.from}:${report.to}`;
   const rows = useMemo(() => [...report.daily].reverse(), [report.daily]);
 
   return (
     <div className={cn("space-y-4 transition-opacity md:space-y-6", stale && "opacity-50")} aria-busy={stale}>
       <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-        <Tile label="Utilisateurs actifs" value={current.users} previous={previous.users} />
-        <Tile label="Nouveaux utilisateurs" value={current.newUsers} previous={previous.newUsers} />
-        <Tile label="Ouvertures de l'app" value={current.opens} previous={previous.opens} />
-        <Tile label="Connectés à un compte" value={current.loggedInUsers} previous={previous.loggedInUsers} />
+        <Tile label="Utilisateurs actifs" value={current.users} previous={previous.users} periodKey={periodKey} />
+        <Tile label="Nouveaux utilisateurs" value={current.newUsers} previous={previous.newUsers} periodKey={periodKey} />
+        <Tile label="Ouvertures de l'app" value={current.opens} previous={previous.opens} periodKey={periodKey} />
+        <Tile label="Connectés à un compte" value={current.loggedInUsers} previous={previous.loggedInUsers} periodKey={periodKey} />
       </div>
       <Typography variant="body-sm" theme="muted">
         Du {formatDay(report.from)} au {formatDay(report.to)}
@@ -187,7 +220,7 @@ function Report({ report, stale }: { report: UsageReport; stale: boolean }) {
               ).map(([label, value]) => (
                 <div key={label} className="flex gap-1.5">
                   <dt>{label}</dt>
-                  <dd className="font-medium text-foreground">{number.format(value)}</dd>
+                  <dd className="font-medium text-foreground"><AnimatedNumber value={value} trendKey={today} /></dd>
                 </div>
               ))}
             </dl>
@@ -232,9 +265,9 @@ function Report({ report, stale }: { report: UsageReport; stale: boolean }) {
                       <span className="sm:hidden">{compactDate.format(new Date(`${d.date}T00:00:00Z`))}</span>
                       <span className="hidden sm:inline">{formatDay(d.date)}</span>
                     </td>
-                    <td className="px-2 py-2 text-right sm:px-4">{number.format(d.users)}</td>
-                    <td className="px-2 py-2 text-right sm:px-4">{number.format(d.newUsers)}</td>
-                    <td className="py-2 pl-2 text-right sm:pl-4">{number.format(d.opens)}</td>
+                    <td className="px-2 py-2 text-right sm:px-4"><DayCount value={d.users} live={d.date === today} /></td>
+                    <td className="px-2 py-2 text-right sm:px-4"><DayCount value={d.newUsers} live={d.date === today} /></td>
+                    <td className="py-2 pl-2 text-right sm:pl-4"><DayCount value={d.opens} live={d.date === today} /></td>
                   </tr>
                 ))}
               </tbody>
@@ -246,14 +279,26 @@ function Report({ report, stale }: { report: UsageReport; stale: boolean }) {
   );
 }
 
-function Tile({ label, value, previous }: { label: string; value: number; previous: number }) {
+/** Seule la ligne d'aujourd'hui bouge : inutile d'animer les jours passés. */
+function DayCount({ value, live }: { value: number; live: boolean }) {
+  return live ? <AnimatedNumber value={value} className="justify-end" /> : number.format(value);
+}
+
+function Tile({ label, value, previous, periodKey }: {
+  label: string;
+  value: number;
+  previous: number;
+  periodKey: string;
+}) {
   // Sans période précédente, un pourcentage n'aurait pas de sens
   const change = previous > 0 ? Math.round(((value - previous) / previous) * 100) : null;
   return (
     <Card className="py-4">
       <CardContent className="flex h-full flex-col gap-1 px-4">
         <p className="text-sm text-muted-foreground">{label}</p>
-        <p className="mt-auto text-2xl font-semibold sm:text-3xl">{number.format(value)}</p>
+        <p className="mt-auto text-2xl font-semibold sm:text-3xl">
+          <AnimatedNumber value={value} trendKey={periodKey} />
+        </p>
         <p className="text-xs text-muted-foreground">
           {change === null
             ? "Pas de période précédente"
@@ -290,11 +335,14 @@ function BreakdownCard({ title, items, total, label }: {
               <div className="flex justify-between gap-4 text-sm">
                 <span className="truncate">{name}</span>
                 <span className="tabular-nums shrink-0">
-                  {number.format(users)} <span className="text-muted-foreground">({Math.round(share)} %)</span>
+                  <AnimatedNumber value={users} /> <span className="text-muted-foreground">({Math.round(share)} %)</span>
                 </span>
               </div>
               <div className="h-2 rounded bg-muted">
-                <div className="h-2 rounded bg-[#257de0] dark:bg-[#338ced]" style={{ width: `${share}%` }} />
+                <div
+                  className="h-2 rounded bg-[#257de0] transition-[width] duration-700 motion-reduce:transition-none dark:bg-[#338ced]"
+                  style={{ width: `${share}%` }}
+                />
               </div>
             </div>
           );

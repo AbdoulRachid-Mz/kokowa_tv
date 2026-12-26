@@ -1,6 +1,7 @@
 "use client";
 
 // Chargé à la demande : la bibliothèque de graphiques est lourde.
+import { useReducedMotion } from "framer-motion";
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import type { UsageReport } from "@/lib/analytics/periods";
 
@@ -26,6 +27,7 @@ function DayTooltip({ active, payload }: { active?: boolean; payload?: readonly 
 }
 
 export function UsageChart({ daily }: { daily: Day[] }) {
+  const reduceMotion = useReducedMotion();
   return (
     <div className="h-72 w-full text-[#257de0] dark:text-[#338ced]">
       <ResponsiveContainer width="100%" height="100%">
@@ -58,7 +60,8 @@ export function UsageChart({ daily }: { daily: Day[] }) {
             // Une période d'un seul jour n'a pas de ligne : on montre le point
             dot={daily.length === 1 ? { r: 4, fill: "currentColor" } : false}
             activeDot={{ r: 4, fill: "currentColor", stroke: "var(--card)", strokeWidth: 2 }}
-            isAnimationActive={false}
+            isAnimationActive={!reduceMotion}
+            animationDuration={700}
           />
         </AreaChart>
       </ResponsiveContainer>

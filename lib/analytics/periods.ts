@@ -5,6 +5,9 @@
 const DAY_MS = 86_400_000;
 const NIAMEY_OFFSET_MS = 3_600_000;
 
+/** Actualisation d'un rapport qui contient aujourd'hui (page et cache du serveur). */
+export const LIVE_REFRESH_S = 5;
+
 /** Plus longue période affichable d'un coup. */
 export const MAX_PERIOD_DAYS = 731;
 

@@ -8,7 +8,7 @@
 
 import { randomUUID } from "node:crypto";
 import { query } from "@/lib/db/neon-client";
-import { addDays, niameyDay, periodDays, type UsageReport } from "@/lib/analytics/periods";
+import { addDays, LIVE_REFRESH_S, niameyDay, periodDays, type UsageReport } from "@/lib/analytics/periods";
 import { cached, isRedisReady, withRedis } from "./redis";
 
 const BUFFER = "analytics:buffer";
@@ -200,11 +200,11 @@ async function saveRows(input: Row[]): Promise<void> {
 
 // ─── Rapport ────────────────────────────────────────────────────────────────
 
-/** Rapport d'une période : 1 min de cache si elle contient aujourd'hui, sinon 1 h. */
+/** Rapport d'une période : quelques secondes de cache si elle contient aujourd'hui, sinon 1 h. */
 export function getUsageReport(from: string, to: string): Promise<UsageReport> {
   const today = niameyDay();
   // « now » dépend du jour courant : il fait partie de la clé
-  return cached(`analytics:report:${today}:${from}:${to}`, to >= today ? 60 : 3600, async () => {
+  return cached(`analytics:report:${today}:${from}:${to}`, to >= today ? LIVE_REFRESH_S : 3600, async () => {
     // Le rapport tient compte des dernières ouvertures encore dans Redis
     await flushAppOpens().catch(() => 0);
     return buildReport(from, to, today);
