@@ -164,7 +164,7 @@ export default function PhasesPage() {
                   actions={actions}
                   menuTitle="Actions"
                 >
-                  <Button 
+                  <Button aria-label="Ouvrir les actions" 
                     variant="ghost" 
                     size="icon" 
                     className="h-8 w-8 rounded-full hover:bg-muted"

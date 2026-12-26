@@ -33,7 +33,6 @@ import {
   Award,
   Shield,
   Flag,
-  Search,
   ChevronLeft,
   ChevronRight,
   Trophy,
@@ -553,6 +552,7 @@ export default function SubGroupFormV2({
                 </Typography>
               </div>
               <Input
+                aria-label="Nom du sous-groupe"
                 value={sg.name}
                 onChange={(e) =>
                   handleUpdateSubGroup(index, "name", e.target.value)
@@ -564,6 +564,7 @@ export default function SubGroupFormV2({
               />
             </div>
             <Button
+              aria-label="Supprimer"
               variant="ghost"
               size="sm"
               onClick={() => handleRemoveSubGroup(index)}
@@ -610,16 +611,6 @@ export default function SubGroupFormV2({
                 </SelectTrigger>
                 <SelectContent>
                   <div className="p-2">
-                    <div className="relative mb-2">
-                      <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                      <Input
-                        placeholder="Rechercher une région..."
-                        className="pl-9"
-                        onChange={(e) => {
-                          // Implémenter la recherche si nécessaire
-                        }}
-                      />
-                    </div>
                     {(() => {
                       const availableRegions =
                         editionRegions?.length > 0
@@ -688,13 +679,6 @@ export default function SubGroupFormV2({
                 </SelectTrigger>
                 <SelectContent>
                   <div className="p-2">
-                    <div className="relative mb-2">
-                      <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                      <Input
-                        placeholder="Rechercher une région..."
-                        className="pl-9"
-                      />
-                    </div>
                     {editionRegions.length > 0
                       ? editionRegions.map((er) => (
                           <SelectItem

@@ -9,6 +9,8 @@ import { EmptyState } from "@/components/pages/shared/page-header";
 import { safeImageSrc } from "@/lib/safe-image-src";
 import { getPublicCompetition } from "@/lib/server/public-pages";
 import { SITE } from "@/lib/site";
+import { breadcrumbs, pageMetadata } from "@/lib/seo";
+import { JsonLd } from "@/components/shared/json-ld";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -22,14 +24,18 @@ const loadCompetition = cache(async (slug: string) => {
   return competition;
 });
 
+const competitionPath = ({ slug }: { slug: string }) => `/competitions/${encodeURIComponent(slug)}`;
+
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const competition = await loadCompetition((await params).slug);
-  return {
+  return pageMetadata({
     title: competition.name,
     description:
-      competition.description?.slice(0, 160) ??
+      competition.description ??
       `${competition.name} : éditions, dates et vainqueurs en lutte traditionnelle nigérienne.`,
-  };
+    path: competitionPath(competition),
+    image: competition.image,
+  });
 }
 
 export default async function CompetitionPage({ params }: PageProps) {
@@ -37,6 +43,14 @@ export default async function CompetitionPage({ params }: PageProps) {
 
   return (
     <div className="space-y-8">
+      <JsonLd
+        items={[
+          breadcrumbs(
+            { name: "Compétitions", path: "/competitions" },
+            { name: competition.name, path: competitionPath(competition) },
+          ),
+        ]}
+      />
       <Link
         href="/competitions"
         className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground"

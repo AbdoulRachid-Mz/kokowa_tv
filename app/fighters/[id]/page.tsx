@@ -1,26 +1,60 @@
+import { cache } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { getMobileFighterById } from "@/actions/mobile/fighters";
 import FighterProfilePage from "@/components/pages/fighters/fighter-profile-page";
-import { getFighterTitle } from "@/lib/server/public-pages";
+import { JsonLd } from "@/components/shared/json-ld";
+import { safeImageSrc } from "@/lib/safe-image-src";
+import { absoluteUrl, breadcrumbs, pageMetadata } from "@/lib/seo";
 
 interface PageProps {
   params: Promise<{ id: string }>;
 }
 
-const isId = (id: string) => /^\d{1,9}$/.test(id);
+/** Un lutteur absent ou masqué donne une page 404 ; une panne de la base reste une erreur. */
+const loadFighter = cache(async (id: string) => {
+  if (!/^\d{1,9}$/.test(id)) notFound();
+  const result = await getMobileFighterById(Number(id));
+  if (result.data) return result.data;
+  if (result.error?.code === 404) notFound();
+  throw new Error(result.error?.message);
+});
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const { id } = await params;
-  const fighter = isId(id) ? await getFighterTitle(Number(id)) : null;
-  if (!fighter) return { title: "Lutteur introuvable" };
-  return {
-    title: fighter.name,
-    description: `${fighter.name}${fighter.region ? `, région de ${fighter.region}` : ""} : combats, victoires et parcours en lutte traditionnelle.`,
-  };
+  const { fighter } = await loadFighter((await params).id);
+  const name = `${fighter.firstName} ${fighter.lastName}`.trim();
+  return pageMetadata({
+    title: name,
+    description: `${name}${fighter.regionName ? `, région de ${fighter.regionName}` : ""} : combats, victoires et parcours en lutte traditionnelle.`,
+    path: `/fighters/${fighter.id}`,
+    image: fighter.profileImage,
+    portrait: true,
+  });
 }
 
 export default async function FighterPage({ params }: PageProps) {
-  const { id } = await params;
-  if (!isId(id)) notFound();
-  return <FighterProfilePage fighterId={Number(id)} />;
+  const data = await loadFighter((await params).id);
+  const { fighter } = data;
+  const name = `${fighter.firstName} ${fighter.lastName}`.trim();
+  const path = `/fighters/${fighter.id}`;
+  const image = safeImageSrc(fighter.profileImage, "");
+
+  return (
+    <>
+      <JsonLd
+        items={[
+          breadcrumbs({ name: "Lutteurs", path: "/fighters" }, { name, path }),
+          {
+            "@type": "Person",
+            name,
+            alternateName: fighter.nickname || undefined,
+            jobTitle: "Lutteur",
+            image: image ? absoluteUrl(image) : undefined,
+            url: absoluteUrl(path),
+          },
+        ]}
+      />
+      <FighterProfilePage fighterId={fighter.id} initialData={data} />
+    </>
+  );
 }

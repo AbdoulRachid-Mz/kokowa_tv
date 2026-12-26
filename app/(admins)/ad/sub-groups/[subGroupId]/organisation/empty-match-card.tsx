@@ -63,6 +63,7 @@ export function EmptyMatchCard({
             Nouveau Combat
           </Typography>
           <Button
+            aria-label="Annuler"
             variant="ghost"
             size="sm"
             onClick={handleCancel}

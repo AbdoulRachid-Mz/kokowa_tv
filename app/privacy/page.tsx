@@ -1,6 +1,5 @@
 // app/privacy/page.tsx
-"use client";
-
+import { pageMetadata } from "@/lib/seo";
 import { SITE } from "@/lib/site";
 import { Card, CardContent } from "@/components/ui/card";
 import { Typography } from "@/components/ui/typography";
@@ -21,6 +20,12 @@ import {
   Building2,
   Trash2
 } from "lucide-react";
+
+export const metadata = pageMetadata({
+  title: "Politique de confidentialité",
+  description: "Quelles données Kokowa TV collecte, pourquoi, et comment les consulter ou les supprimer.",
+  path: "/privacy",
+});
 
 export default function PrivacyPolicyPage() {
   const sections = [
@@ -147,7 +152,7 @@ export default function PrivacyPolicyPage() {
                       </div>
                     </div>
                     <div className="flex-1 space-y-3">
-                      <Typography variant="h4" weight="semibold">
+                      <Typography component="h2" variant="h4" weight="semibold">
                         {section.title}
                       </Typography>
                       <Typography variant="body-base" theme="muted" className="leading-relaxed">

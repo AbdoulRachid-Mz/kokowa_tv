@@ -319,6 +319,7 @@ export function QuickAddDialog({
             className="w-12 h-12 p-1"
           />
           <Input
+            aria-label="Code de la couleur"
             value={formData.color || ""}
             onChange={(e) => setFormData({ ...formData, color: e.target.value })}
             placeholder="#000000"

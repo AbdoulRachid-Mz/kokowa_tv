@@ -308,7 +308,7 @@ export default function DatabaseManagerPage() {
           </div>
           <div className="relative w-64">
             <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
-            <Input 
+            <Input aria-label="Rechercher une table" 
               placeholder="Rechercher une table..." 
               className="pl-8" 
               value={searchTerm}

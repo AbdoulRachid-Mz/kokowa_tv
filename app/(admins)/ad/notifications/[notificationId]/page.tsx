@@ -409,6 +409,7 @@ ${notification.expires_at ? `Expire le: ${format(new Date(notification.expires_a
                       {notification.action_url}
                     </Typography>
                     <Button
+                      aria-label="Ouvrir le lien"
                       variant="outline"
                       size="sm"
                       onClick={handleOpenActionUrl}

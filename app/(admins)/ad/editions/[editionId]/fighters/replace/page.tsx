@@ -245,6 +245,7 @@ export default function ReplaceFighterPage() {
                         <div className="flex items-center border-b px-3" cmdk-input-wrapper="">
                             <Search className="mr-2 h-4 w-4 shrink-0 opacity-50" />
                             <input
+                                aria-label="Rechercher"
                                 placeholder="Rechercher..."
                                 value={search}
                                 onChange={(e) => setSearch(e.target.value)}
@@ -292,7 +293,7 @@ export default function ReplaceFighterPage() {
     return (
         <div className="mx-auto py-4 max-w-5xl space-y-6">
             <div className="flex items-center gap-2">
-                <Button variant="outline" size="icon" onClick={() => router.back()}>
+                <Button aria-label="Retour" variant="outline" size="icon" onClick={() => router.back()}>
                     <ArrowLeft className="h-4 w-4" />
                 </Button>
                 <div>

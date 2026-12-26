@@ -28,7 +28,7 @@ import { MatchParticipants } from "@/components/pages/matches/match-participants
 import { MatchStatistics } from "@/components/pages/matches/match-statistics";
 import { Match } from "@/types";
 import { useRealtimeMatch } from "@/hooks/realtime/use-realtime-match";
-import { MatchComments } from "@/components/pages/matches/match-comments";
+import { EntityComments } from "@/components/shared/entity-comments";
 import { EntityActions } from "@/components/shared/entity-actions";
 
 export default function MatchDetailPage() {
@@ -387,7 +387,7 @@ export default function MatchDetailPage() {
 
               {/* Commentaires */}
               <TabsContent value="comments" className="mt-6">
-                <MatchComments matchId={matchId} />
+                <EntityComments entityType="match" entityId={matchId} />
               </TabsContent>
             </Tabs>
           </div>

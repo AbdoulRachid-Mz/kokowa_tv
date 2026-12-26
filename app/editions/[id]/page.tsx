@@ -13,6 +13,8 @@ import { editionName, formatEditionDates, TIMELINE_LABELS } from "@/lib/editions
 import { safeImageSrc } from "@/lib/safe-image-src";
 import { getPublicEdition, type PublicPhase } from "@/lib/server/public-pages";
 import { SITE } from "@/lib/site";
+import { absoluteUrl, breadcrumbs, pageMetadata, publisher } from "@/lib/seo";
+import { JsonLd } from "@/components/shared/json-ld";
 import { cn } from "@/lib/utils";
 import { formatPhaseType } from "@/utils/format-labels";
 
@@ -32,14 +34,17 @@ const loadEdition = cache(async (id: string) => {
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const edition = await loadEdition((await params).id);
   const name = `${edition.competition}, ${editionName(edition.number)}`;
-  return {
+  return pageMetadata({
     title: name,
     description: `${name} (${edition.year}) : classement des régions, résultats et lutteurs engagés.`,
-  };
+    path: `/editions/${edition.id}`,
+    image: edition.image,
+  });
 }
 
 export default async function EditionPage({ params }: PageProps) {
   const edition = await loadEdition((await params).id);
+  const title = `${edition.competition}, ${editionName(edition.number)}`;
   const dates = formatEditionDates(edition.startDate, edition.endDate);
   const hasStandings = edition.standings.some((region) => region.points > 0);
   const hasResults = edition.results.length > 0;
@@ -51,6 +56,27 @@ export default async function EditionPage({ params }: PageProps) {
 
   return (
     <div className="space-y-10">
+      <JsonLd
+        items={[
+          breadcrumbs({ name: "Éditions", path: "/editions" }, { name: title, path: `/editions/${edition.id}` }),
+          // Google refuse un événement sans date de début
+          ...(edition.startDate
+            ? [
+                {
+                  "@type": "SportsEvent",
+                  name: title,
+                  sport: "Lutte traditionnelle",
+                  startDate: edition.startDate,
+                  endDate: edition.endDate ?? undefined,
+                  url: absoluteUrl(`/editions/${edition.id}`),
+                  image: absoluteUrl(safeImageSrc(edition.image, SITE.shareImage)),
+                  location: { "@type": "Place", name: "Niger", address: { "@type": "PostalAddress", addressCountry: "NE" } },
+                  organizer: publisher,
+                },
+              ]
+            : []),
+        ]}
+      />
       <div className="space-y-5">
         <Link
           href="/editions"

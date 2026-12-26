@@ -351,6 +351,7 @@ export function TeamMemberForm({
                       }}
                     />
                     <Button
+                      aria-label="Ajouter"
                       type="button"
                       variant="outline"
                       onClick={() => {
@@ -373,6 +374,7 @@ export function TeamMemberForm({
                       >
                         {item}
                         <Button
+                          aria-label="Supprimer"
                           type="button"
                           variant="ghost"
                           size="icon"
@@ -402,6 +404,7 @@ export function TeamMemberForm({
                       }}
                     />
                     <Button
+                      aria-label="Ajouter"
                       type="button"
                       variant="outline"
                       onClick={() => {
@@ -424,6 +427,7 @@ export function TeamMemberForm({
                       >
                         {item}
                         <Button
+                          aria-label="Supprimer"
                           type="button"
                           variant="ghost"
                           size="icon"
@@ -453,6 +457,7 @@ export function TeamMemberForm({
                       }}
                     />
                     <Button
+                      aria-label="Ajouter"
                       type="button"
                       variant="outline"
                       onClick={() => {
@@ -475,6 +480,7 @@ export function TeamMemberForm({
                         <Star className="h-3 w-3 fill-current" />
                         {item}
                         <Button
+                          aria-label="Supprimer"
                           type="button"
                           variant="ghost"
                           size="icon"

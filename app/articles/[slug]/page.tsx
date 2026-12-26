@@ -1,10 +1,18 @@
-// app/articles/[slug]/page.tsx
-import { getArticleBySlug } from '@/actions/articles';
-import { getArticles } from '@/actions/articles';
-import { notFound } from 'next/navigation';
-import { Metadata } from 'next';
-import ArticlePage from '@/components/pages/articles/article-page';
-import { incrementArticleViewCount } from '@/actions/articles';
+import { cache } from "react";
+import type { Metadata } from "next";
+import { after } from "next/server";
+import { notFound } from "next/navigation";
+import { getArticleBySlug, getArticles, incrementArticleViewCount } from "@/actions/articles";
+import ArticlePage from "@/components/pages/articles/article-page";
+import { JsonLd } from "@/components/shared/json-ld";
+import { safeImageSrc } from "@/lib/safe-image-src";
+import { absoluteUrl, breadcrumbs, pageMetadata, publisher, shorten } from "@/lib/seo";
+import { SITE } from "@/lib/site";
+import type { Article } from "@/types";
+
+interface PageProps {
+  params: Promise<{ slug: string }>;
+}
 
 /** Next transmet l'adresse encodée : un slug avec espaces ou accents doit être décodé. */
 function decodeSlug(slug: string): string {
@@ -15,97 +23,67 @@ function decodeSlug(slug: string): string {
   }
 }
 
-interface Props {
-  params: Promise<{ slug: string }>
-}
-
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { slug } = await params;
-  
+/** Un article absent ou non publié donne une page 404 ; une panne de la base reste une erreur. */
+const loadArticle = cache(async (slug: string): Promise<Article> => {
+  let article: Article;
   try {
-    const article = await getArticleBySlug(decodeSlug(slug), { with_relations: true });
-    // Un brouillon ne se lit pas sur le site public
-    if (article.status !== "published") throw new Error("Article non publié");
-    
-    return {
-      title: article.meta_title || article.title,
-      description: article.meta_description || article.excerpt,
-      keywords: ['lutte', 'traditionnelle', article.title.toLowerCase(), 'sport'],
-      authors: article.author ? [{ name: `${article.author.first_name} ${article.author.last_name}` }] : undefined,
-      openGraph: {
-        title: article.meta_title || article.title,
-        description: article.meta_description || article.excerpt,
-        type: 'article',
-        publishedTime: article.published_at,
-        authors: article.author ? [`${article.author.first_name} ${article.author.last_name}`] : undefined,
-        images: article.featured_image ? [article.featured_image] : [],
-      },
-      twitter: {
-        card: 'summary_large_image',
-        title: article.meta_title || article.title,
-        description: article.meta_description || article.excerpt,
-        images: article.featured_image ? [article.featured_image] : [],
-      },
-    };
+    article = await getArticleBySlug(decodeSlug(slug));
   } catch (error) {
-    return {
-      title: 'Article non trouvé',
-      description: 'L\'article que vous cherchez n\'existe pas ou a été déplacé.',
-    };
+    if (error instanceof Error && error.message === "Article non trouvé") notFound();
+    throw error;
   }
+  if (article.status !== "published") notFound();
+  return article;
+});
+
+const articlePath = ({ slug }: Article) => `/articles/${encodeURIComponent(slug)}`;
+const summaryOf = (article: Article) =>
+  article.meta_description || article.excerpt || article.content.replace(/<[^>]+>/g, " ");
+const authorOf = ({ author }: Article) => [author?.first_name, author?.last_name].filter(Boolean).join(" ");
+const isoDate = (date?: string) => (date ? new Date(date).toISOString() : undefined);
+
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const article = await loadArticle((await params).slug);
+  const author = authorOf(article);
+  return pageMetadata({
+    title: article.meta_title || article.title,
+    description: summaryOf(article),
+    path: articlePath(article),
+    image: article.featured_image,
+    article: {
+      publishedTime: isoDate(article.published_at),
+      modifiedTime: isoDate(article.updated_at),
+      authors: author ? [author] : undefined,
+    },
+  });
 }
 
-// export async function generateStaticParams() {
-//   try {
-//     const articles = await getArticles({ 
-//       status: 'published', 
-//       limit: 100 
-//     });
-    
-//     return articles.data.map((article) => ({
-//       slug: article.slug,
-//     }));
-//   } catch (error) {
-//     return [];
-//   }
-// }
+export default async function ArticleDetailPage({ params }: PageProps) {
+  const article = await loadArticle((await params).slug);
+  const latest = await getArticles({ status: "published", limit: 4, with_author: false, with_media: false });
+  const author = authorOf(article);
 
-export default async function ArticleDetailPage({ params }: Props) {
-  const { slug } = await params;
-  
-  try {
-    const article = await getArticleBySlug(decodeSlug(slug), { with_relations: true });
-    // Un brouillon ne se lit pas sur le site public
-    if (article.status !== "published") throw new Error("Article non publié");
-    
-    // Incrémenter le compteur de vues
-    await incrementArticleViewCount(article.id);
-    
-    // Récupérer des articles similaires
-    const similarArticles = await getArticles({
-      status: 'published',
-      limit: 4,
-      search: article.title.split(' ').slice(0, 2).join(' '),
-      with_author: true,
-    });
+  after(() => incrementArticleViewCount(article.id));
 
-    // Récupérer les articles populaires
-    const popularArticles = await getArticles({
-      status: 'published',
-      limit: 6,
-      sortBy: 'view_count',
-      sortOrder: 'desc',
-      with_author: true,
-    });
-
-    return (
-      <ArticlePage 
-        article={article}
-        similarArticles={similarArticles.data.filter(a => a.id !== article.id).slice(0, 3)}
-        popularArticles={popularArticles.data.filter(a => a.id !== article.id).slice(0, 6)}
+  return (
+    <>
+      <JsonLd
+        items={[
+          breadcrumbs({ name: "Actualités", path: "/articles" }, { name: article.title, path: articlePath(article) }),
+          {
+            "@type": "NewsArticle",
+            headline: shorten(article.title, 110),
+            description: shorten(summaryOf(article)),
+            image: absoluteUrl(safeImageSrc(article.featured_image, SITE.shareImage)),
+            datePublished: isoDate(article.published_at),
+            dateModified: isoDate(article.updated_at),
+            author: author ? { "@type": "Person", name: author } : publisher,
+            publisher,
+            mainEntityOfPage: absoluteUrl(articlePath(article)),
+          },
+        ]}
       />
-    );
-  } catch (error) {
-    notFound();
-  }
+      <ArticlePage article={article} others={latest.data.filter(({ id }) => id !== article.id).slice(0, 3)} />
+    </>
+  );
 }

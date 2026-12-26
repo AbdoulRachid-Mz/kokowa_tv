@@ -16,7 +16,7 @@ import { useInteractions } from "@/hooks/use-interactions";
 import { cn } from "@/lib/utils";
 
 interface EntityActionsProps {
-  entityType: "fighter" | "match" | "edition";
+  entityType: "fighter" | "match" | "edition" | "article";
   entityId: number;
   className?: string;
 }
@@ -47,12 +47,10 @@ export function EntityActions({ entityType, entityId, className }: EntityActions
   return (
     <div className={cn("flex items-center gap-2 sm:flex-wrap sm:gap-3", className)}>
       <InteractionButton type="like" className="flex-1 sm:flex-none" {...target} />
-      <InteractionButton
-        type="follow"
-        variant="outline"
-        className="flex-1 sm:flex-none"
-        {...target}
-      />
+      {/* On suit un lutteur ou une compétition, pas un article */}
+      {entityType !== "article" && (
+        <InteractionButton type="follow" variant="outline" className="flex-1 sm:flex-none" {...target} />
+      )}
 
       <div className="hidden gap-3 sm:flex sm:flex-wrap">{secondary()}</div>
 
@@ -64,7 +62,7 @@ export function EntityActions({ entityType, entityId, className }: EntityActions
             className="size-10 sm:hidden"
             aria-label="Plus d'options"
           >
-            <MoreVertical className="size-5" />
+            <MoreVertical className="size-5" aria-hidden />
           </Button>
         </DrawerTrigger>
         <DrawerContent>

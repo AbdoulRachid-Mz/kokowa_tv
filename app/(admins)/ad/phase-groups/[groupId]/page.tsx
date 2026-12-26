@@ -1,5 +1,6 @@
 "use client";
 
+import { pressable } from "@/lib/client/pressable";
 import { useEntityDelete } from "@/components/shared/entity-delete-provider";
 import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -431,7 +432,7 @@ export default function PhaseGroupDetailPage() {
                     <div
                       key={subGroup.id}
                       className="border rounded-lg p-4 hover:shadow-md transition-shadow cursor-pointer"
-                      onClick={() => handleViewSubGroup(subGroup)}
+                      {...pressable(() => handleViewSubGroup(subGroup))}
                     >
                       <div className="flex items-center justify-between mb-2">
                         <Typography variant="body-base" weight="medium">

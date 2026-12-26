@@ -1,5 +1,6 @@
 "use client";
 
+import { pressable } from "@/lib/client/pressable";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
@@ -437,6 +438,7 @@ export function AdvertisementForm({ initialData, isEditing = false }: Advertisem
                             />
                             <div className="p-3 border-t">
                               <Input
+                                aria-label="Heure"
                                 type="time"
                                 onChange={(e) => {
                                   if (field.value) {
@@ -501,6 +503,7 @@ export function AdvertisementForm({ initialData, isEditing = false }: Advertisem
                             />
                             <div className="p-3 border-t">
                               <Input
+                                aria-label="Heure"
                                 type="time"
                                 onChange={(e) => {
                                   if (field.value) {
@@ -565,7 +568,7 @@ export function AdvertisementForm({ initialData, isEditing = false }: Advertisem
                                   ? "border-primary bg-primary/5 ring-2 ring-primary/20"
                                   : "hover:border-primary/50"
                               )}
-                              onClick={() => field.onChange(type.value)}
+                              {...pressable(() => field.onChange(type.value), field.value === type.value)}
                             >
                               <Icon className={cn(
                                 "h-8 w-8",

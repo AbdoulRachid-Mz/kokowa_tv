@@ -139,6 +139,7 @@ export function MatchCard({ match, onDelete, onEdit }: MatchCardProps) {
             {isHovered && (
               <div className="flex items-center gap-1">
                 <Button
+                  aria-label="Modifier"
                   variant="ghost"
                   size="sm"
                   className="h-8 w-8 p-0 rounded-full text-blue-600 hover:text-blue-700 hover:bg-blue-50"
@@ -150,6 +151,7 @@ export function MatchCard({ match, onDelete, onEdit }: MatchCardProps) {
                   <Edit className="h-4 w-4" />
                 </Button>
                 <Button
+                  aria-label="Supprimer"
                   variant="ghost"
                   size="sm"
                   className="h-8 w-8 p-0 rounded-full text-red-600 hover:text-red-700 hover:bg-red-50"
@@ -161,6 +163,7 @@ export function MatchCard({ match, onDelete, onEdit }: MatchCardProps) {
                   <Trash2 className="h-4 w-4" />
                 </Button>
                 <Button
+                  aria-label="Ouvrir les actions"
                   variant="default"
                   size="sm"
                   className="h-8 w-8 p-0 rounded-full"

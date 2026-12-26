@@ -7,6 +7,8 @@ import { getRegionById } from "@/actions/regions";
 import { RegionFlag } from "@/components/pages/regions/region-flag";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
+import { breadcrumbs, pageMetadata } from "@/lib/seo";
+import { JsonLd } from "@/components/shared/json-ld";
 
 interface PageProps {
   params: Promise<{ regionId: string }>;
@@ -34,10 +36,13 @@ const loadRegion = cache(async (regionId: string) => {
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const region = await loadRegion((await params).regionId);
-  return {
+  return pageMetadata({
     title: `Région de ${region.name}`,
     description: `Les lutteurs de la région de ${region.name} en lutte traditionnelle nigérienne.`,
-  };
+    path: `/regions/${region.id}`,
+    image: region.flag_image,
+    portrait: true,
+  });
 }
 
 export default async function RegionPage({ params }: PageProps) {
@@ -46,6 +51,11 @@ export default async function RegionPage({ params }: PageProps) {
 
   return (
     <div className="space-y-8">
+      <JsonLd
+        items={[
+          breadcrumbs({ name: "Régions", path: "/regions" }, { name: region.name, path: `/regions/${region.id}` }),
+        ]}
+      />
       <Link href="/regions" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground">
         <ArrowLeft className="size-4" aria-hidden /> Toutes les régions
       </Link>

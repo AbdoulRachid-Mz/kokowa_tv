@@ -134,6 +134,7 @@ export function SimpleMatchCard({
           {isHovered && (
             <div className="absolute top-2 right-2 flex gap-1">
               <Button
+                aria-label="Modifier"
                 variant="ghost"
                 size="sm"
                 className="h-7 w-7 p-0 rounded-full text-blue-600 hover:text-blue-700 hover:bg-blue-50"
@@ -142,6 +143,7 @@ export function SimpleMatchCard({
                 <Edit className="h-3 w-3" />
               </Button>
               <Button
+                aria-label="Supprimer"
                 variant="ghost"
                 size="sm"
                 className="h-7 w-7 p-0 rounded-full text-red-600 hover:text-red-700 hover:bg-red-50"
@@ -192,6 +194,7 @@ export function SimpleMatchCard({
           {isHovered && (
             <div className="absolute top-2 right-2 flex gap-1">
               <Button
+                aria-label="Modifier"
                 variant="ghost"
                 size="sm"
                 className="h-8 w-8 p-0 rounded-full text-blue-600 hover:text-blue-700 hover:bg-blue-50"
@@ -200,6 +203,7 @@ export function SimpleMatchCard({
                 <Edit className="h-4 w-4" />
               </Button>
               <Button
+                aria-label="Supprimer"
                 variant="ghost"
                 size="sm"
                 className="h-8 w-8 p-0 rounded-full text-red-600 hover:text-red-700 hover:bg-red-50"

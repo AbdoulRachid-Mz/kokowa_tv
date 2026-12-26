@@ -1,6 +1,7 @@
 // components/ui/advanced-upload.tsx
 "use client";
 
+import { pressable } from "@/lib/client/pressable";
 import { safeImageSrc } from "@/lib/safe-image-src";
 import React, { useState, useRef, useCallback } from "react";
 import { Upload, X, ImageIcon, Loader2 } from "lucide-react";
@@ -122,7 +123,7 @@ export function AdvancedUpload({
         isDragging && "border-primary bg-primary/5",
         disabled && "opacity-50 cursor-not-allowed"
       )}
-        onClick={() => !disabled && !value && inputRef.current?.click()}
+        {...(!disabled && !value && { ...pressable(() => inputRef.current?.click()), "aria-label": "Choisir un fichier" })}
         onDragOver={(e) => {
           e.preventDefault();
           if (!disabled && !value) setIsDragging(true);

@@ -1,13 +1,16 @@
 import * as React from "react"
 
+import { clickOnKey } from "@/lib/client/pressable"
 import { cn } from "@/lib/utils"
 
 function Card({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="card"
+      // Une carte cliquable s'ouvre aussi au clavier. Pas de rôle « bouton » : elle peut en contenir.
+      {...(props.onClick && { tabIndex: 0, onKeyDown: clickOnKey })}
       className={cn(
-        "bg-card text-card-foreground flex flex-col gap-6 rounded-xl border py-6 shadow-sm",
+        "bg-card text-card-foreground flex flex-col gap-6 rounded-xl border py-6 shadow-sm outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
         className
       )}
       {...props}

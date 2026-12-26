@@ -1,15 +1,16 @@
 // app/suppression-compte/page.tsx
 // Page publique exigée par Google Play : comment supprimer son compte KOKOWA TV
 // et quelles données sont supprimées ou conservées.
-import type { Metadata } from "next";
 import { SITE } from "@/lib/site";
 import { Card, CardContent } from "@/components/ui/card";
 import { Smartphone, Mail, Trash2, Archive } from "lucide-react";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Supprimer mon compte | KOKOWA TV",
+export const metadata = pageMetadata({
+  title: "Supprimer mon compte",
   description: "Comment supprimer votre compte KOKOWA TV et vos données.",
-};
+  path: "/suppression-compte",
+});
 
 const SUPPORT_EMAIL = SITE.supportEmail;
 

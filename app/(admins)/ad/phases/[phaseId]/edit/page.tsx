@@ -123,6 +123,7 @@ export default function EditPhasePage() {
             <div className="space-y-2">
               <Label>Nom</Label>
               <Input
+                aria-label="Nom de la phase"
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
                 required
@@ -150,6 +151,7 @@ export default function EditPhasePage() {
             <div className="space-y-2">
               <Label>Ordre</Label>
               <Input
+                aria-label="Ordre de la phase"
                 type="number"
                 value={form.phase_order}
                 onChange={(e) => setForm({ ...form, phase_order: Number(e.target.value) })}
@@ -158,6 +160,7 @@ export default function EditPhasePage() {
             <div className="space-y-2">
               <Label>Description</Label>
               <Textarea
+                aria-label="Description de la phase"
                 value={form.description}
                 onChange={(e) => setForm({ ...form, description: e.target.value })}
               />
@@ -166,6 +169,7 @@ export default function EditPhasePage() {
               <div className="space-y-2">
                 <Label>Date de début</Label>
                 <Input
+                  aria-label="Date de début"
                   type="date"
                   value={form.start_date}
                   onChange={(e) => setForm({ ...form, start_date: e.target.value })}
@@ -174,6 +178,7 @@ export default function EditPhasePage() {
               <div className="space-y-2">
                 <Label>Date de fin</Label>
                 <Input
+                  aria-label="Date de fin"
                   type="date"
                   value={form.end_date}
                   onChange={(e) => setForm({ ...form, end_date: e.target.value })}

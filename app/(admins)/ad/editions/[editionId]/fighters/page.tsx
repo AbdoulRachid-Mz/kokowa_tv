@@ -68,6 +68,7 @@ export default function EditionFightersPage() {
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Button
+            aria-label="Retour"
             variant="outline"
             size="icon"
             onClick={() => router.push(`/ad/editions/${editionId}`)}

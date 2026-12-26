@@ -248,6 +248,7 @@ export function BulkMatchCreator({
               {showSortControls ? "Masquer tri" : "Trier"}
             </Button>
             <Button
+              aria-label="Annuler"
               variant="ghost"
               size="sm"
               onClick={onCancel}
@@ -322,6 +323,7 @@ export function BulkMatchCreator({
                     </Button>
                     {matches.length > 1 && (
                       <Button
+                        aria-label="Supprimer"
                         variant="ghost"
                         size="sm"
                         onClick={() => removeMatch(index)}

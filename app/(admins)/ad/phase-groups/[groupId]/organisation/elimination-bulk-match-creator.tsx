@@ -1,6 +1,7 @@
 // app/(admins)/ad/phase-groups/[groupId]/organisation/elimination-bulk-match-creator.tsx
 "use client";
 
+import { pressable } from "@/lib/client/pressable";
 import { useState, useMemo } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -248,6 +249,7 @@ function BulkMatchRowItem({
             </div>
             {fighter1 && (
               <Button
+                aria-label="Retirer le lutteur"
                 type="button"
                 variant="ghost"
                 size="sm"
@@ -297,6 +299,7 @@ function BulkMatchRowItem({
                 <div className="relative flex-1">
                   <Search className="absolute left-2 top-2 h-3 w-3 text-muted-foreground" />
                   <Input
+                    aria-label="Rechercher le premier lutteur"
                     placeholder="Nom ou surnom..."
                     value={search1}
                     onChange={(e) => setSearch1(e.target.value)}
@@ -323,7 +326,7 @@ function BulkMatchRowItem({
                   filteredFighters1.map((f) => (
                     <div
                       key={f.id}
-                      onClick={() => onUpdate({ fighter1Id: f.id })}
+                      {...pressable(() => onUpdate({ fighter1Id: f.id }))}
                       className="p-1.5 rounded hover:bg-muted/80 cursor-pointer flex items-center justify-between text-xs transition-colors"
                     >
                       <div className="flex items-center gap-2 min-w-0">
@@ -371,6 +374,7 @@ function BulkMatchRowItem({
             </div>
             {fighter2 && (
               <Button
+                aria-label="Retirer le lutteur"
                 type="button"
                 variant="ghost"
                 size="sm"
@@ -420,6 +424,7 @@ function BulkMatchRowItem({
                 <div className="relative flex-1">
                   <Search className="absolute left-2 top-2 h-3 w-3 text-muted-foreground" />
                   <Input
+                    aria-label="Rechercher le second lutteur"
                     placeholder="Nom ou surnom..."
                     value={search2}
                     onChange={(e) => setSearch2(e.target.value)}
@@ -446,7 +451,7 @@ function BulkMatchRowItem({
                   filteredFighters2.map((f) => (
                     <div
                       key={f.id}
-                      onClick={() => onUpdate({ fighter2Id: f.id })}
+                      {...pressable(() => onUpdate({ fighter2Id: f.id }))}
                       className="p-1.5 rounded hover:bg-muted/80 cursor-pointer flex items-center justify-between text-xs transition-colors"
                     >
                       <div className="flex items-center gap-2 min-w-0">

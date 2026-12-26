@@ -1,13 +1,14 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { ChevronRight, MapPin } from "lucide-react";
 import { getRegions } from "@/actions/regions";
 import { RegionFlag } from "@/components/pages/regions/region-flag";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "Régions",
   description: "Les régions du Niger engagées dans la lutte traditionnelle et leurs lutteurs.",
-};
+  path: "/regions",
+});
 
 export const dynamic = "force-dynamic";
 

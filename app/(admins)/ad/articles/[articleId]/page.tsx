@@ -710,7 +710,7 @@ export default function ArticleDetailPage() {
                   <div className="flex-1 bg-gray-50 p-3 rounded border font-mono">
                     /articles/{article.slug}
                   </div>
-                  <Button variant="outline" onClick={handleCopyLink}>
+                  <Button aria-label="Copier le lien" variant="outline" onClick={handleCopyLink}>
                     <Copy className="h-4 w-4" />
                   </Button>
                 </div>

@@ -220,6 +220,8 @@ export function RegionForm({ region, isEdit = false }: RegionFormProps) {
                     className="w-20 h-10 p-1"
                   />
                   <Input
+                    name="color"
+                    aria-label="Code de la couleur"
                     value={formData.color}
                     onChange={handleChange}
                     className="flex-1"

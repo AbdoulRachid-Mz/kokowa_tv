@@ -1475,6 +1475,7 @@ export const CoachCard = ({
               menuTitle="Actions"
             >
               <Button
+                aria-label="Ouvrir les actions"
                 variant="ghost"
                 size="icon"
                 className={cn(
@@ -1577,6 +1578,7 @@ export const CoachCard = ({
             menuTitle="Actions"
           >
             <Button
+              aria-label="Ouvrir les actions"
               variant="ghost"
               size="icon"
               className="h-8 w-8 rounded-full bg-primary/20 text-primary hover:bg-muted"
@@ -1826,6 +1828,7 @@ export const TransferCard = ({
                     menuTitle="Actions"
                   >
                     <Button
+                      aria-label="Ouvrir les actions"
                       variant="ghost"
                       size="icon"
                       className={cn(
@@ -1859,6 +1862,7 @@ export const TransferCard = ({
             menuTitle="Actions"
           >
             <Button
+              aria-label="Ouvrir les actions"
               variant="ghost"
               size="icon"
               className="h-8 w-8 rounded-full bg-primary/20 text-primary hover:bg-muted"
@@ -2161,6 +2165,7 @@ export function UserCard({
                 menuTitle="Actions"
               >
                 <Button
+                  aria-label="Ouvrir les actions"
                   variant="ghost"
                   size="icon"
                   className="h-8 w-8 rounded-full bg-primary/20 text-primary hover:bg-muted"
@@ -2359,6 +2364,7 @@ export const AdvertisementCard: React.FC<{
                   menuTitle="Actions"
                 >
                   <Button
+                    aria-label="Ouvrir les actions"
                     variant="ghost"
                     size="icon"
                     className="h-8 w-8 rounded-full bg-primary/20 text-primary hover:bg-muted"
@@ -2438,6 +2444,7 @@ export const AdvertisementCard: React.FC<{
                   menuTitle="Actions"
                 >
                   <Button
+                    aria-label="Ouvrir les actions"
                     variant="ghost"
                     size="icon"
                     className="h-6 w-6 rounded-full hover:bg-muted"
@@ -2603,6 +2610,7 @@ export const AdvertisementCard: React.FC<{
                 menuTitle="Actions"
               >
                 <Button
+                  aria-label="Ouvrir les actions"
                   variant="ghost"
                   size="icon"
                   className="h-8 w-8 rounded-full bg-primary/20 text-primary hover:bg-muted"

@@ -1,26 +1,25 @@
 // components/fighters/fighter-profile-page.tsx
 'use client'
 
-import { motion } from 'framer-motion'
 import { useQuery } from '@tanstack/react-query'
 import { getMobileFighterById, getMobileFighterMatches } from '@/actions/mobile/fighters'
 import { FighterHeader } from './profile/fighter-header'
 import { FighterStats } from './profile/fighter-stats'
-import { LoadingScreen } from '@/components/layout/loading-screen'
 import { FighterAchievements } from './profile/fighter-achievements'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { FighterBio } from './profile/fighter-bio'
 import { FighterMatches } from './profile/fighter-matches'
 import { FighterCards } from './profile/fighter-cards'
 import { FighterTransfers } from './profile/fighter-transfers'
-import { ErrorState } from '@/components/ui/error-state'
 
 interface FighterProfilePageProps {
   fighterId: number
+  /** Fiche lue par le serveur : la page s'affiche complète dès l'arrivée */
+  initialData: NonNullable<Awaited<ReturnType<typeof getMobileFighterById>>['data']>
 }
 
-export default function FighterProfilePage({ fighterId }: FighterProfilePageProps) {
-  const { data: fighterData, isLoading: fighterLoading, error: fighterError } = useQuery({
+export default function FighterProfilePage({ fighterId, initialData }: FighterProfilePageProps) {
+  const { data: fighterData } = useQuery({
     queryKey: ['fighter', fighterId],
     queryFn: async () => {
       const result = await getMobileFighterById(fighterId)
@@ -29,7 +28,8 @@ export default function FighterProfilePage({ fighterId }: FighterProfilePageProp
       }
       return result.data
     },
-    enabled: !!fighterId
+    initialData,
+    staleTime: 60_000,
   })
 
   const { data: matchesData, isLoading: matchesLoading } = useQuery({
@@ -44,32 +44,12 @@ export default function FighterProfilePage({ fighterId }: FighterProfilePageProp
     enabled: !!fighterId
   })
 
-  if (fighterLoading) {
-    return <LoadingScreen />
-  }
-
-  if (fighterError) {
-    return (
-      <ErrorState
-        title="Lutteur non trouvé"
-        message="Le lutteur que vous recherchez n'existe pas ou a été supprimé."
-        actionLabel="Retour aux lutteurs"
-        actionHref="/fighters"
-      />
-    )
-  }
-
   // La région, les statistiques et les cartons sont rangés dans la fiche du lutteur
   const fighter = fighterData?.fighter
   const { region, stats, achievements, transfers, cards } = fighter ?? {}
 
   return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.5 }}
-      className="min-h-screen"
-    >
+    <div className="min-h-screen">
       {/* Background */}
       <div className="fixed inset-0 -z-10">
         <div className="absolute inset-0 bg-gradient-to-b from-background via-background to-primary/5" />
@@ -114,6 +94,6 @@ export default function FighterProfilePage({ fighterId }: FighterProfilePageProp
           </Tabs>
         </div>
       </div>
-    </motion.div>
+    </div>
   )
 }

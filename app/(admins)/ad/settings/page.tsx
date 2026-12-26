@@ -108,6 +108,7 @@ export default function SettingsPage() {
                   />
                 ) : (
                   <Input
+                    aria-label={s.setting_key}
                     value={values[s.setting_key] ?? ""}
                     onChange={(e) => setValues({ ...values, [s.setting_key]: e.target.value })}
                     disabled={!s.is_editable}
@@ -116,6 +117,7 @@ export default function SettingsPage() {
                 )}
                 {s.is_editable && (
                   <Button
+                    aria-label="Enregistrer"
                     size="sm"
                     onClick={() => handleSave(s.setting_key)}
                     disabled={savingKey === s.setting_key}

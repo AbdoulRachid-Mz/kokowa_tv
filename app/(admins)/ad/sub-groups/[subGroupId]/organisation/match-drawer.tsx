@@ -364,6 +364,7 @@ export function MatchDrawer({
                   Victoire 1
                 </Button>
                 <Button
+                  aria-label="Match nul"
                   variant={
                     match.match_result === "draw" ? "default" : "outline"
                   }

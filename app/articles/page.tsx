@@ -1,11 +1,12 @@
-import type { Metadata } from "next";
 import { getArticles } from "@/actions/articles";
 import { ArticleList } from "@/components/pages/articles/components/article-list";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "Actualités",
   description: "Les actualités de la lutte traditionnelle nigérienne : annonces, résumés et interviews.",
-};
+  path: "/articles",
+});
 
 export const dynamic = "force-dynamic";
 

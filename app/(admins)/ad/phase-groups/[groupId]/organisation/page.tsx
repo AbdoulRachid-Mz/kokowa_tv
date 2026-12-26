@@ -769,6 +769,7 @@ export default function EliminationMatchOrganisationPage() {
 
                 <div className="flex items-center gap-1">
                   <Button
+                    aria-label="Modifier"
                     variant="ghost"
                     size="sm"
                     onClick={() => handleEditMatch(match)}
@@ -777,6 +778,7 @@ export default function EliminationMatchOrganisationPage() {
                     <Edit className="h-3.5 w-3.5 text-muted-foreground" />
                   </Button>
                   <Button
+                    aria-label="Supprimer"
                     variant="ghost"
                     size="sm"
                     onClick={() => setMatchToDelete(match.id)}

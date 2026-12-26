@@ -244,14 +244,6 @@ export async function getMatchEditions(): Promise<MatchEdition[]> {
   `);
 }
 
-/** Nom d'un lutteur, pour le titre de sa fiche. */
-export async function getFighterTitle(id: number): Promise<{ name: string; region: string | null } | null> {
-  return queryOne(
-    `SELECT TRIM(CONCAT(f.first_name, ' ', f.last_name)) AS name, r.name AS region
-     FROM fighters f LEFT JOIN regions r ON r.id = f.region_id WHERE f.id = $1`,
-    [id],
-  );
-}
 
 /** « Issaka Issaka – Aybo Hassan », pour le titre de la page d'un combat. */
 export async function getMatchTitle(id: number): Promise<string | null> {
@@ -262,4 +254,37 @@ export async function getMatchTitle(id: number): Promise<string | null> {
     [id],
   );
   return row?.title ?? null;
+}
+
+interface SitemapEntry {
+  section: "articles" | "competitions" | "editions" | "fighters" | "regions" | "matches";
+  key: string;
+  updatedAt: string | null;
+}
+
+/** Toutes les fiches visibles du public, pour le plan du site. */
+export async function getSitemapEntries(): Promise<SitemapEntry[]> {
+  const day = (column: string) => `TO_CHAR(${column}, 'YYYY-MM-DD') AS "updatedAt"`;
+  return query<SitemapEntry>(`
+    SELECT 'articles' AS section, slug AS key, ${day("updated_at")} FROM articles WHERE status = 'published'
+    UNION ALL
+    SELECT 'competitions', slug, ${day("updated_at")} FROM competitions WHERE is_active
+    UNION ALL
+    SELECT 'editions', ce.id::text, NULL
+    FROM competition_editions ce JOIN competitions c ON c.id = ce.competition_id AND c.is_active
+    WHERE ce.is_active
+    UNION ALL
+    SELECT 'regions', id::text, NULL FROM regions
+    UNION ALL
+    SELECT 'fighters', id::text, ${day("updated_at")} FROM fighters WHERE is_active
+    UNION ALL
+    SELECT 'matches', m.id::text, ${day("m.updated_at")}
+    FROM matches m
+    JOIN sub_groups sg ON sg.id = m.sub_group_id
+    JOIN phase_groups pg ON pg.id = sg.group_id
+    JOIN phases p ON p.id = pg.phase_id
+    JOIN competition_editions ce ON ce.id = p.edition_id AND ce.is_active
+    JOIN competitions c ON c.id = ce.competition_id AND c.is_active
+    WHERE m.status = 'completed'
+  `);
 }

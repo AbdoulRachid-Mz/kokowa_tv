@@ -17,11 +17,7 @@ export const metadata: Metadata = {
     default: SITE.name,
     template: `%s | ${SITE.name}`
   },
-  icons: {
-    icon: SITE.logo,
-  },
-  description: "Kokowa TV — Plateforme officielle de gestion, de couverture en direct et de diffusion de la lutte traditionnelle nigérienne (Sabre National). Back-office administratif, scores temps réel, API mobile et gestion des palmarès.",
-  keywords: ["lutte", "traditionnelle", "kokowa", "sabre national", "compétition", "sport", "match", "lutteur", "combat", "niger", "palmares", "temps reel"],
+  description: SITE.description,
   authors: [{ name: SITE.name }],
   creator: SITE.name,
   publisher: SITE.name,
@@ -29,19 +25,6 @@ export const metadata: Metadata = {
     email: false,
     address: false,
     telephone: false,
-  },
-  openGraph: {
-    type: "website",
-    locale: "fr_FR",
-    url: SITE.url,
-    title: SITE.name,
-    description: "Kokowa TV — Plateforme officielle de gestion, de couverture en direct et de diffusion de la lutte traditionnelle nigérienne (Sabre National).",
-    siteName: SITE.name,
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: SITE.name,
-    description: "Kokowa TV — Plateforme officielle de gestion, de couverture en direct et de diffusion de la lutte traditionnelle nigérienne (Sabre National).",
   },
   robots: {
     index: true,

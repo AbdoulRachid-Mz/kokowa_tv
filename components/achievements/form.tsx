@@ -539,6 +539,7 @@ export function AchievementForm({
                             <SelectContent>
                               <div className="p-2 space-y-2">
                                 <Input
+                                  aria-label="Rechercher un lutteur"
                                   placeholder="Rechercher un lutteur..."
                                   value={fighterSearch}
                                   onChange={(e) => setFighterSearch(e.target.value)}

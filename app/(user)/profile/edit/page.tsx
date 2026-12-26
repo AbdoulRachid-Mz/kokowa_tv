@@ -29,7 +29,7 @@ export default function EditProfilePage() {
     return (
       <Empty>
         <EmptyHeader>
-          <EmptyTitle>Connectez-vous pour modifier votre profil</EmptyTitle>
+          <EmptyTitle><h1>Connectez-vous pour modifier votre profil</h1></EmptyTitle>
         </EmptyHeader>
         <EmptyContent>
           <Button asChild>

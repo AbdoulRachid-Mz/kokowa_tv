@@ -84,7 +84,7 @@ export function RecentActivities() {
           <Clock className="h-4 w-4" />
           Activités Récentes
         </CardTitle>
-        <Button 
+        <Button aria-label="Actualiser" 
           variant="ghost" 
           size="sm" 
           onClick={loadActivities}

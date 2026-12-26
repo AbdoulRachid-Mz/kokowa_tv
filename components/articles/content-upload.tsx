@@ -181,6 +181,7 @@ export function ContentUpload({
             )}
             {value && (
               <Button
+                aria-label="Vider le contenu"
                 type="button"
                 variant="ghost"
                 size="sm"
@@ -198,6 +199,7 @@ export function ContentUpload({
       {/* Éditeur de texte */}
       <div className="relative">
         <Textarea
+          aria-label={placeholder}
           value={value}
           onChange={(e) => onChange(e.target.value)}
           placeholder={placeholder}

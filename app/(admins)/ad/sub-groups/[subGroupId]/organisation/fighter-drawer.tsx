@@ -276,6 +276,7 @@ export function FighterDrawer({
                 <div>
                   <Label>Minute</Label>
                   <Input
+                    aria-label="Minute du carton"
                     type="text"
                     placeholder="00:00:00"
                     value={newCard.minute_given}
@@ -292,6 +293,7 @@ export function FighterDrawer({
                 <div className="md:col-span-2">
                   <Label>Raison</Label>
                   <Input
+                    aria-label="Raison du carton"
                     type="text"
                     placeholder="Raison du carton..."
                     value={newCard.card_reason}
@@ -342,6 +344,7 @@ export function FighterDrawer({
                       </div>
                     </div>
                     <Button
+                      aria-label="Retirer le carton"
                       variant="ghost"
                       size="sm"
                       onClick={() => handleDeleteCard(card.id)}

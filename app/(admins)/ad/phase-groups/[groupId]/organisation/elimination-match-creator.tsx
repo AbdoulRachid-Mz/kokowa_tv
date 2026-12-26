@@ -1,6 +1,7 @@
 // app/(admins)/ad/phase-groups/[groupId]/organisation/elimination-match-creator.tsx
 "use client";
 
+import { pressable } from "@/lib/client/pressable";
 import { useState, useMemo } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -283,6 +284,7 @@ export function EliminationMatchCreator({
               </div>
               {fighter1 && (
                 <Button
+                  aria-label="Retirer le lutteur"
                   variant="ghost"
                   size="sm"
                   onClick={() => setFighter1Id(null)}
@@ -332,6 +334,7 @@ export function EliminationMatchCreator({
                   <div className="relative flex-1">
                     <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
                     <Input
+                      aria-label="Rechercher le premier lutteur"
                       placeholder="Nom ou surnom..."
                       value={search1}
                       onChange={(e) => setSearch1(e.target.value)}
@@ -361,7 +364,7 @@ export function EliminationMatchCreator({
                     filteredFighters1.map((f) => (
                       <div
                         key={f.id}
-                        onClick={() => setFighter1Id(f.id)}
+                        {...pressable(() => setFighter1Id(f.id))}
                         className="p-1.5 rounded-md hover:bg-muted/80 cursor-pointer flex items-center justify-between text-xs transition-colors"
                       >
                         <div className="flex items-center gap-2 min-w-0">
@@ -412,6 +415,7 @@ export function EliminationMatchCreator({
               </div>
               {fighter2 && (
                 <Button
+                  aria-label="Retirer le lutteur"
                   variant="ghost"
                   size="sm"
                   onClick={() => setFighter2Id(null)}
@@ -461,6 +465,7 @@ export function EliminationMatchCreator({
                   <div className="relative flex-1">
                     <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
                     <Input
+                      aria-label="Rechercher le second lutteur"
                       placeholder="Nom ou surnom..."
                       value={search2}
                       onChange={(e) => setSearch2(e.target.value)}
@@ -490,7 +495,7 @@ export function EliminationMatchCreator({
                     filteredFighters2.map((f) => (
                       <div
                         key={f.id}
-                        onClick={() => setFighter2Id(f.id)}
+                        {...pressable(() => setFighter2Id(f.id))}
                         className="p-1.5 rounded-md hover:bg-muted/80 cursor-pointer flex items-center justify-between text-xs transition-colors"
                       >
                         <div className="flex items-center gap-2 min-w-0">

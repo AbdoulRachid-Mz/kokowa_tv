@@ -1,12 +1,13 @@
-import type { Metadata } from "next";
 import { EditionCard } from "@/components/pages/editions/edition-card";
 import { EmptyState, PageHeader } from "@/components/pages/shared/page-header";
 import { getPublicEditions } from "@/lib/server/public-pages";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "Éditions",
   description: "Les éditions des compétitions de lutte traditionnelle nigérienne : dates, participants et vainqueurs.",
-};
+  path: "/editions",
+});
 
 export const revalidate = 60;
 

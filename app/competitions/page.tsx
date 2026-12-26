@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
@@ -8,11 +7,13 @@ import { editionName, formatEditionDates, plural, TIMELINE_LABELS } from "@/lib/
 import { safeImageSrc } from "@/lib/safe-image-src";
 import { getPublicCompetitions } from "@/lib/server/public-pages";
 import { SITE } from "@/lib/site";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "Compétitions",
   description: "Sabre National, coupes et tournois : les compétitions de lutte traditionnelle au Niger.",
-};
+  path: "/competitions",
+});
 
 export const revalidate = 60;
 

@@ -184,6 +184,7 @@ export default function RealtimeAdminPage() {
               </CardHeader>
               <CardContent className="space-y-3">
                 <Input
+                  aria-label="Numéro du match"
                   type="number"
                   placeholder="ID du match (ex: 42)"
                   value={syncMatchId}
@@ -213,6 +214,7 @@ export default function RealtimeAdminPage() {
               </CardHeader>
               <CardContent className="space-y-3">
                 <Input
+                  aria-label="Numéro du sous-groupe"
                   type="number"
                   placeholder="ID du sous-groupe (ex: 7)"
                   value={syncSubGroupId}

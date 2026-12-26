@@ -39,7 +39,7 @@ export default function ProfilePage() {
     return (
       <Empty>
         <EmptyHeader>
-          <EmptyTitle>Connectez-vous pour voir votre profil</EmptyTitle>
+          <EmptyTitle><h1>Connectez-vous pour voir votre profil</h1></EmptyTitle>
         </EmptyHeader>
         <EmptyContent>
           <Button asChild>

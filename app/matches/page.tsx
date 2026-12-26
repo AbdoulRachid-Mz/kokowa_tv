@@ -1,13 +1,14 @@
 import { Suspense } from "react";
-import type { Metadata } from "next";
 import { MatchesBrowser } from "@/components/pages/matches/matches-browser";
 import { PageHeader } from "@/components/pages/shared/page-header";
 import { getMatchEditions } from "@/lib/server/public-pages";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "Combats",
   description: "Combats de lutte traditionnelle au Niger : directs, programme et résultats, jour par jour.",
-};
+  path: "/matches",
+});
 
 export const revalidate = 60;
 

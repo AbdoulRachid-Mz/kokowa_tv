@@ -164,6 +164,7 @@ export function ResponsiveTabs({
       <div className="relative flex items-center gap-2 mb-4">
         {showNavButtons && canScrollLeft && (
           <Button
+            aria-label="Onglets précédents"
             variant="outline"
             size="icon"
             className="absolute left-0 z-10 h-8 w-8 rounded-full bg-background shadow-md"
@@ -196,6 +197,7 @@ export function ResponsiveTabs({
 
         {showNavButtons && canScrollRight && (
           <Button
+            aria-label="Onglets suivants"
             variant="outline"
             size="icon"
             className="absolute right-0 z-10 h-8 w-8 rounded-full bg-background shadow-md"
@@ -209,6 +211,7 @@ export function ResponsiveTabs({
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button
+                aria-label="Autres onglets"
                 variant={activeTabInDropdown ? "default" : "outline"}
                 size="icon"
                 className="flex-shrink-0 h-9 w-9"

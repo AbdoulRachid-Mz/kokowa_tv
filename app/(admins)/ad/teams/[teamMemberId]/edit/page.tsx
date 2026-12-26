@@ -78,7 +78,7 @@ export default function EditTeamMemberPage() {
   return (
     <div className="mx-auto w-full max-w-5xl space-y-6">
       <div className="flex items-center gap-4">
-        <Button variant="ghost" size="icon" onClick={() => router.back()}>
+        <Button aria-label="Retour" variant="ghost" size="icon" onClick={() => router.back()}>
           <ArrowLeft className="h-5 w-5" />
         </Button>
         <div>
