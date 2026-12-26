@@ -33,7 +33,7 @@ import { getReferees } from "@/actions/referees";
 import { assignSubGroupReferee } from "@/actions/sub-group-referee";
 import { Referee } from "@/types";
 import { toast } from "sonner";
-import { api } from "@/lib/api";
+import { fetchJson } from "@/lib/client/fetch-json";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   EliminationMatchCreator,
@@ -442,7 +442,7 @@ export default function EliminationMatchOrganisationPage() {
     if (!matchToDelete) return;
 
     try {
-      await api.delete(`/api/matches/${matchToDelete}`);
+      await fetchJson(`/api/matches/${matchToDelete}`, { method: "DELETE" });
       toast.success("Combat supprimé");
       await queryClient.invalidateQueries({
         queryKey: ["phase-group-matches", parsedGroupId],

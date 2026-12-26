@@ -1,6 +1,9 @@
 // lib/deletable-entities.ts
 // Types partagés entre le serveur et l'interface pour la suppression d'une entité.
 
+/** Mot à taper pour confirmer une suppression définitive. */
+export const CONFIRMATION_WORD = "SUPPRIMER";
+
 export const DELETABLE_ENTITY_TYPES = [
   "competition",
   "edition",

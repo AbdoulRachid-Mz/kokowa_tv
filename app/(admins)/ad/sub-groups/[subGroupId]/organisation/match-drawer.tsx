@@ -33,7 +33,6 @@ import {
   Equal,
   Timer,
 } from "lucide-react";
-import { api } from "@/lib/api";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 interface MatchDrawerProps {

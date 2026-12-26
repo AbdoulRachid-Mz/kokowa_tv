@@ -1,6 +1,6 @@
 import { webRoute } from "@/lib/server/web-route";
 import { NextRequest, NextResponse } from 'next/server';
-import { getAppSettings, createAppSetting, getAllAppSettings, getPublicAppSettings } from '@/actions/app-settings';
+import { getAppSettings, getAllAppSettings, getPublicAppSettings } from '@/actions/app-settings';
 
 export const GET = webRoute("Impossible de charger les réglages.", async (request: NextRequest) => {
   const { searchParams } = new URL(request.url);
@@ -28,10 +28,4 @@ export const GET = webRoute("Impossible de charger les réglages.", async (reque
   const result = await getAppSettings(filters);
 
   return NextResponse.json(result);
-});
-
-// export async function POST(request: NextRequest) {
-//   try {
-//     const formData = await request.formData();
-//     const result = await createAppSetting(formData);
-    
+}, { shared: true });

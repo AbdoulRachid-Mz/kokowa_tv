@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { api } from "@/lib/api";
+import { fetchJson } from "@/lib/client/fetch-json";
 import { FighterTransfer } from "@/types";
 import {
   Edit,
@@ -38,7 +38,7 @@ export default function TransferDetailPage() {
   const loadTransfer = async () => {
     try {
       setLoading(true);
-      const transferData = await api.get<any>(`/api/transfers/${id}`);
+      const transferData = await fetchJson<any>(`/api/transfers/${id}`);
       setTransfer(transferData.transfer);
     } catch (error) {
       console.error("Erreur chargement transfert:", error);

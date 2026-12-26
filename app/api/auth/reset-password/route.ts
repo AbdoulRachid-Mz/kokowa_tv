@@ -1,6 +1,6 @@
 import { NextRequest } from 'next/server';
 import { apiHandler, ApiContext } from '@/lib/server/api-handler';
-import { AuthService } from '@/lib/firebase/auth-service';
+import { resetPassword } from '@/lib/firebase/password-reset';
 import { ConfirmResetPasswordCredentials } from '@/types/user';
 
 export const POST = (request: NextRequest, context: ApiContext) =>
@@ -26,24 +26,9 @@ export const POST = (request: NextRequest, context: ApiContext) =>
         );
       }
 
-      // Vérifier d'abord le code
-      const verifyResult = await AuthService.verifyPasswordResetCode(oobCode);
-
-      if (!verifyResult.success) {
-        return Response.json(
-          { success: false, error: verifyResult.error || 'Code de réinitialisation invalide' },
-          { status: 400 }
-        );
-      }
-
-      // Confirmer la réinitialisation
-      const resetResult = await AuthService.confirmPasswordReset(oobCode, newPassword);
-
-      if (!resetResult.success) {
-        return Response.json(
-          { success: false, error: resetResult.error },
-          { status: 400 }
-        );
+      const { error } = await resetPassword(oobCode, newPassword);
+      if (error) {
+        return Response.json({ success: false, error }, { status: 400 });
       }
 
       return Response.json({

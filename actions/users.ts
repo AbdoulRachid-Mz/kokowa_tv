@@ -2,8 +2,7 @@
 'use server';
 
 import { query, queryOne } from '@/lib/db/neon-client';
-import { hasRole } from '@/lib/auth';
-import { requireStaff } from '@/lib/server/action-guard';
+import { requireAdmin, requireStaff } from '@/lib/server/action-guard';
 import { withoutPassword } from '@/lib/server/user-queries';
 import { revalidatePath } from 'next/cache';
 import { User, UserFilters, PaginatedResponse, CreateUserData, UpdateUserData } from '@/types';
@@ -13,13 +12,6 @@ export async function sanitizeUser<T extends Record<string, any>>(user: T | null
   if (!user) return null;
   const { password_hash, ...safe } = user;
   return safe as T;
-}
-
-async function assertAdmin(): Promise<void> {
-  const isAdmin = await hasRole('admin');
-  if (!isAdmin) {
-    throw new Error('Action non autorisée : privilèges administrateur requis');
-  }
 }
 
 export async function getUsers(
@@ -340,7 +332,7 @@ export async function getUserIdFromAuthId(authId?: string | null): Promise<numbe
 }
 
 export async function createUser(userData: CreateUserData) {
-  await assertAdmin();
+  await requireAdmin();
   try {
     // Validate user data with Zod schema
     const validatedData = userSchema.parse(userData);
@@ -384,7 +376,7 @@ export async function createUser(userData: CreateUserData) {
 }
 
 export async function updateUser(id: number, userData: UpdateUserData) {
-  await assertAdmin();
+  await requireAdmin();
   try {
     const existing = await getUserById(id);
     if (!existing) {
@@ -440,7 +432,7 @@ export async function updateUser(id: number, userData: UpdateUserData) {
 }
 
 export async function deleteUser(id: number) {
-  await assertAdmin();
+  await requireAdmin();
   try {
     const existing = await getUserById(id);
     if (!existing) {
@@ -563,7 +555,7 @@ export async function getUsersForSelect() {
 }
 
 export async function changeUserRole(id: number, newRole: string) {
-  await assertAdmin();
+  await requireAdmin();
   try {
     const validRoles = ['admin', 'editor', 'user', 'moderator', 'fighter_manager'];
     if (!validRoles.includes(newRole)) {

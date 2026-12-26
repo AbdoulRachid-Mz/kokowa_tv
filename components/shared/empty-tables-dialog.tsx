@@ -17,8 +17,8 @@ import {
 } from "@/components/ui/dialog";
 import { emptySelectedTables, previewEmptyTables } from "@/actions/database";
 import type { EmptyTablesPlan } from "@/lib/protected-tables";
+import { CONFIRMATION_WORD } from "@/lib/deletable-entities";
 
-const CONFIRMATION_WORD = "SUPPRIMER";
 
 interface EmptyTablesDialogProps {
   tables: string[];

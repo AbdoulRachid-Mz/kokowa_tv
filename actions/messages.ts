@@ -273,7 +273,6 @@ export async function createMessage(formData: FormData) {
       video_url: rawData.video_url as string || undefined,
       audio_url: rawData.audio_url as string || undefined,
     };
-    console.log(cleanedData)
 
 
     const validatedData = messageSchema.parse(cleanedData);

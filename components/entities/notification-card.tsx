@@ -5,7 +5,9 @@ import { Notification } from "@/types";
 import { Bell, BellRing, Check, MessageSquare, Swords, Trophy, User } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { NOTIFICATION_PRIORITIES, NOTIFICATION_TYPES } from "@/utils/format-labels";
-import { BaseCardProps, CardActionMenu } from "./entity-cards";
+import { BaseCardProps } from "./entity-cards";
+import { CardActionMenu } from "./card-action-menu";
+import { getStatusBorder } from "./status-border";
 
 export function NotificationCard({
   item: notification,
@@ -82,24 +84,13 @@ export function NotificationCard({
     />
   );
 
-  const getStatusBorder = (status?: string) => {
-    if (!isRead) return "border-l-4 border-l-blue-500";
-    switch (status) {
-      case "success": return "border-l-4 border-l-green-500";
-      case "warning": return "border-l-4 border-l-yellow-500";
-      case "error": return "border-l-4 border-l-red-500";
-      case "info": return "border-l-4 border-l-blue-500";
-      default: return "";
-    }
-  };
-
   return (
     <Card
       className={cn(
         "hover:shadow-md transition-all duration-300 group relative overflow-hidden",
         isListView && "flex items-center",
         isCliquable && "cursor-pointer active:scale-[0.98]",
-        getStatusBorder(status),
+        getStatusBorder(isRead ? status : "info"),
         !isRead && "bg-blue-50/30",
         isExpired && "opacity-60",
         className

@@ -3,7 +3,7 @@ import { apiHandler, ApiContext } from '@/lib/server/api-handler';
 import { createUserWithEmailAndPassword } from 'firebase/auth';
 import { auth } from '@/configs/firebase/config';
 import { getOrCreateUserFromFirebase } from '@/lib/server/auth-utils';
-import { createSessionCookie } from '@/lib/session';
+import { setSessionCookie } from '@/lib/session';
 import { query } from '@/lib/db/neon-client';
 
 export const POST = (request: NextRequest, context: ApiContext) =>
@@ -63,25 +63,15 @@ export const POST = (request: NextRequest, context: ApiContext) =>
       }
 
       // 3. Générer un token de session (cookie)
-      const sessionCookie = await createSessionCookie(await firebaseUser.getIdToken());
+      await setSessionCookie(await firebaseUser.getIdToken());
 
-      // Définir le cookie
-      const headers = new Headers();
-      headers.append(
-        'Set-Cookie',
-        `firebase_session=${sessionCookie}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=${5 * 24 * 60 * 60}`
-      );
-
-      return Response.json(
-        {
+      return Response.json({
           success: true,
           data: {
             firebase: { uid: firebaseUser.uid, email: firebaseUser.email },
             db: dbUser,
           },
-        },
-        { headers }
-      );
+        });
     },
     {
       requireAuth: false,      allowedMethods: ['POST'],

@@ -1,7 +1,7 @@
 "use client";
 
 import FighterForm from "@/components/lutteurs/figther-form";
-import { api } from "@/lib/api";
+import { fetchJson } from "@/lib/client/fetch-json";
 import { Fighter } from "@/types";
 import { useEffect, useState } from "react";
 
@@ -17,7 +17,7 @@ const ClienttFigtherPage = ({ fighterId }: Props) => {
   const loadFighter = async () => {
     try {
       setLoading(true);
-      const response = await api.get<any>(`/api/fighters/${parsedFighterId}?with_relations=true`);
+      const response = await fetchJson<any>(`/api/fighters/${parsedFighterId}?with_relations=true`);
       setFighter(response);
     } catch (error) {
       console.error("Erreur chargement lutteur:", error);

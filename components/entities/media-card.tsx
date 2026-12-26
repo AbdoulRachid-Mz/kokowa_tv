@@ -1,31 +1,11 @@
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Typography } from "@/components/ui/typography";
 import { Media } from "@/types";
-import {
-  Image as ImageIcon,
-  Video,
-  FileText,
-  Music,
-  User,
-  Calendar,
-  Download,
-  Eye,
-  Edit,
-  Star,
-  MoreHorizontal,
-  Pencil,
-  Trash2,
-} from "lucide-react";
+import { Image as ImageIcon, Video, FileText, Music, Download } from "lucide-react";
 import { cn } from "@/lib/utils";
 import Image from "next/image";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import { CardActionMenu } from "./card-action-menu";
 import { BaseCardProps } from "./entity-cards";
 
 export function MediaCard({
@@ -91,11 +71,11 @@ export function MediaCard({
           
           {!isListView && hasActions && (
             <div className="absolute top-2 right-2" onClick={e => e.stopPropagation()}>
-              <CardActionMenu 
+              <CardActionMenu inline 
                 onEdit={onEdit ? () => onEdit(media) : undefined} 
                 onView={onView ? () => onView(media) : undefined} 
                 onDelete={onDelete ? () => onDelete(media) : undefined} 
-                onDownload={onDownload ? () => onDownload(media) : undefined}
+                extraActions={onDownload ? [{ id: "download", label: "Télécharger", icon: Download, onClick: () => onDownload(media) }] : []}
               />
             </div>
           )}
@@ -109,11 +89,11 @@ export function MediaCard({
             </Typography>
             {isListView && hasActions && (
               <div className="flex-shrink-0" onClick={e => e.stopPropagation()}>
-                <CardActionMenu 
+                <CardActionMenu inline 
                   onEdit={onEdit ? () => onEdit(media) : undefined} 
                   onView={onView ? () => onView(media) : undefined} 
                   onDelete={onDelete ? () => onDelete(media) : undefined}
-                  onDownload={onDownload ? () => onDownload(media) : undefined}
+                  extraActions={onDownload ? [{ id: "download", label: "Télécharger", icon: Download, onClick: () => onDownload(media) }] : []}
                 />
               </div>
             )}
@@ -135,36 +115,3 @@ export function MediaCard({
   );
 }
 
-function CardActionMenu({ onEdit, onView, onDelete, onDownload }: { onEdit?: () => void, onView?: () => void, onDelete?: () => void, onDownload?: () => void }) {
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button variant="secondary" size="icon" className="h-7 w-7 rounded-full shadow-sm bg-primary/20 text-primary backdrop-blur-sm">
-          <MoreHorizontal className="h-4 w-4" />
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
-        {onView && (
-          <DropdownMenuItem onClick={onView}>
-            <Eye className="h-4 w-4 mr-2" /> Voir
-          </DropdownMenuItem>
-        )}
-        {onEdit && (
-          <DropdownMenuItem onClick={onEdit}>
-            <Pencil className="h-4 w-4 mr-2" /> Modifier
-          </DropdownMenuItem>
-        )}
-        {onDownload && (
-          <DropdownMenuItem onClick={onDownload}>
-            <Download className="h-4 w-4 mr-2" /> Télécharger
-          </DropdownMenuItem>
-        )}
-        {onDelete && (
-          <DropdownMenuItem onClick={onDelete} className="text-destructive">
-            <Trash2 className="h-4 w-4 mr-2" /> Supprimer
-          </DropdownMenuItem>
-        )}
-      </DropdownMenuContent>
-    </DropdownMenu>
-  );
-}

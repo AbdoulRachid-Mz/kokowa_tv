@@ -1,37 +1,12 @@
 "use client";
 
-import { useState } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Typography } from "@/components/ui/typography";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import { AlertTriangle, Check, X } from "lucide-react";
 import { CompetitionEdition } from "@/types";
-import {
-  Calendar,
-  Users,
-  Award,
-  MapPin,
-  MoreHorizontal,
-  Eye,
-  Pencil,
-  Trash2,
-} from "lucide-react";
+import { Calendar, Users, Award } from "lucide-react";
 import { cn } from "@/lib/utils";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import { CardActionMenu } from "./card-action-menu";
 import { BaseCardProps } from "./entity-cards";
 
 export function EditionCard({
@@ -143,7 +118,7 @@ export function EditionCard({
                   className="flex-shrink-0"
                   onClick={(e) => e.stopPropagation()}
                 >
-                  <CardActionMenu
+                  <CardActionMenu inline
                     onEdit={onEdit ? () => onEdit(edition) : undefined}
                     onView={onView ? () => onView(edition) : undefined}
                     onDelete={onDelete ? () => onDelete(edition) : undefined}
@@ -168,7 +143,7 @@ export function EditionCard({
               className="flex-shrink-0 ml-auto"
               onClick={(e) => e.stopPropagation()}
             >
-              <CardActionMenu
+              <CardActionMenu inline
                 onEdit={onEdit ? () => onEdit(edition) : undefined}
                 onView={onView ? () => onView(edition) : undefined}
                 onDelete={onDelete ? () => onDelete(edition) : undefined}
@@ -209,56 +184,3 @@ export function EditionCard({
   );
 }
 
-function CardActionMenu({
-  onEdit,
-  onView,
-  onDelete,
-  entityName = "cette édition",
-}: {
-  onEdit?: () => void;
-  onView?: () => void;
-  onDelete?: () => void;
-  entityName?: string;
-}) {
-  if (!onEdit && !onView && !onDelete) return null;
-
-  return (
-    <>
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button
-            variant="ghost"
-            size="icon"
-            className="h-8 w-8 rounded-full bg-primary/20 text-primary"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <MoreHorizontal className="h-4 w-4 bg-primary/20 text-primary" />
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" onClick={(e) => e.stopPropagation()}>
-          {onView && (
-            <DropdownMenuItem onClick={(e) => { e.stopPropagation(); onView(); }}>
-              <Eye className="h-4 w-4 mr-2" /> Voir
-            </DropdownMenuItem>
-          )}
-          {onEdit && (
-            <DropdownMenuItem onClick={(e) => { e.stopPropagation(); onEdit(); }}>
-              <Pencil className="h-4 w-4 mr-2" /> Modifier
-            </DropdownMenuItem>
-          )}
-          {onDelete && (
-            <DropdownMenuItem
-              onClick={(e) => {
-                e.stopPropagation();
-                onDelete();
-              }}
-              className="text-destructive focus:text-destructive"
-            >
-              <Trash2 className="h-4 w-4 mr-2" /> Supprimer
-            </DropdownMenuItem>
-          )}
-        </DropdownMenuContent>
-      </DropdownMenu>
-    </>
-  );
-}

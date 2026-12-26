@@ -8,7 +8,9 @@ import { ArchiveFighterAchievement } from "@/types";
 import { EyeOff, History, MapPin, User } from "lucide-react";
 import { achievementPosition } from "@/utils/format-labels";
 import { cn } from "@/lib/utils";
-import { BaseCardProps, CardActionMenu } from "./entity-cards";
+import { BaseCardProps } from "./entity-cards";
+import { CardActionMenu } from "./card-action-menu";
+import { getStatusBorder } from "./status-border";
 
 export { ArchiveCard as ArchiveAchievementCard };
 
@@ -37,23 +39,6 @@ export function ArchiveCard({
   };
 
   const position = achievementPosition(archive.position);
-
-  const getStatusBorder = (status?: string) => {
-    switch (status) {
-      case "success":
-        return "border-l-4 border-l-green-500";
-      case "warning":
-        return "border-l-4 border-l-yellow-500";
-      case "error":
-        return "border-l-4 border-l-red-500";
-      case "info":
-        return "border-l-4 border-l-blue-500";
-      case "default":
-        return "border-l-4 border-l-gray-300";
-      default:
-        return "";
-    }
-  };
 
   const hasActions = onEdit || onView || onDelete;
 

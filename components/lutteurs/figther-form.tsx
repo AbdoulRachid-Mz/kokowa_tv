@@ -47,7 +47,6 @@ export default function FighterForm({
   const regionIdFromUrl = searchParams?.get("regionId")
     ? Number(searchParams.get("regionId"))
     : undefined;
-  console.log(regionIdFromProps, regionIdFromUrl)
 
   const [formData, setFormData] = useState<FighterFormData>({
     first_name: "",

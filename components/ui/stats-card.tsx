@@ -77,9 +77,7 @@ export function StatsCard({
 }: StatsCardProps) {
   const { 
     isSmallScreen, 
-    isMediumScreen, 
-    isLargeScreen,
-    screenSize 
+    isMediumScreen
   } = useScreenSize()
 
   // Ajuster la taille en fonction de l'écran si responsive est activé

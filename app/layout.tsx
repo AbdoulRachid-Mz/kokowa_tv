@@ -3,7 +3,6 @@ import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/contexts/auth-context";
-import { AppSettingsProvider } from "@/contexts/app-settings-context";
 import { ThemeProvider } from "@/providers/theme-provider";
 import { MainLayout } from "@/components/layout/main-layout";
 import QueryProvider from "@/providers/query-provider";
@@ -82,13 +81,11 @@ export default function RootLayout({
         >
           <QueryProvider>
             <AuthProvider>
-              <AppSettingsProvider>
-                <Suspense fallback={null}>
-                  <MainLayout>
-                    {children}
-                  </MainLayout>
-                </Suspense>
-              </AppSettingsProvider>
+              <Suspense fallback={null}>
+                <MainLayout>
+                  {children}
+                </MainLayout>
+              </Suspense>
             </AuthProvider>
           </QueryProvider>
         </ThemeProvider>

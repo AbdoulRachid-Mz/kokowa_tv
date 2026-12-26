@@ -9,7 +9,6 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { AdvancedUpload } from "@/components/ui/advanced-upload";
-import { api } from "@/lib/api";
 import { Fighter } from "@/types";
 import { FileArchive, Pin } from "lucide-react";
 import Image from "next/image";

@@ -22,6 +22,7 @@ import {
   type PeriodPreset,
   type UsageReport,
 } from "@/lib/analytics/periods";
+import { downloadLines } from "@/lib/client/export-csv";
 import { cn } from "@/lib/utils";
 
 const UsageChart = dynamic(() => import("./usage-chart").then((m) => m.UsageChart), {
@@ -51,23 +52,15 @@ async function fetchReport(from: string, to: string): Promise<UsageReport> {
   return body.data;
 }
 
-function downloadCsv(report: UsageReport) {
-  const lines = [
+function exportReport(report: UsageReport) {
+  downloadLines(`utilisation-app-${report.from}-${report.to}`, [
     ["Date", "Utilisateurs actifs", "Nouveaux utilisateurs", "Ouvertures"],
     ...report.daily.map((d) => [d.date, d.users, d.newUsers, d.opens]),
     [],
     [`Utilisateurs uniques du ${report.from} au ${report.to}`, report.current.users],
     ["Nouveaux utilisateurs", report.current.newUsers],
     ["Ouvertures", report.current.opens],
-  ];
-  // BOM et point-virgule : ouverture directe dans Excel en français
-  const csv = "\uFEFF" + lines.map((line) => line.join(";")).join("\r\n");
-  const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = `utilisation-app-${report.from}-${report.to}.csv`;
-  link.click();
-  URL.revokeObjectURL(url);
+  ]);
 }
 
 export default function AppAnalyticsPage() {
@@ -107,7 +100,7 @@ export default function AppAnalyticsPage() {
             <RefreshCw className={cn("h-4 w-4 mr-2", isFetching && "animate-spin")} />
             Actualiser
           </Button>
-          <Button onClick={() => data && downloadCsv(data)} disabled={!data || isPlaceholderData || !isValid}>
+          <Button onClick={() => data && exportReport(data)} disabled={!data || isPlaceholderData || !isValid}>
             <Download className="h-4 w-4 mr-2" />
             Exporter (Excel)
           </Button>

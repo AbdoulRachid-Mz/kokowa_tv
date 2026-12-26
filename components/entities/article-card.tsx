@@ -1,31 +1,11 @@
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Typography } from "@/components/ui/typography";
 import { Article, ArticleType } from "@/types";
-import {
-  Calendar,
-  User,
-  Eye,
-  Heart,
-  Share2,
-  BookOpen,
-  Edit,
-  Globe,
-  Clock,
-  MoreHorizontal,
-  Pencil,
-  Trash2,
-  Send,
-} from "lucide-react";
+import { Calendar, BookOpen, Send } from "lucide-react";
 import { cn } from "@/lib/utils";
 import Image from "next/image";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import { CardActionMenu } from "./card-action-menu";
 import { BaseCardProps } from "./entity-cards";
 
 
@@ -119,7 +99,7 @@ export function ArticleCard({
           
           {!isListView && hasActions && (
             <div className="absolute top-2 right-2" onClick={e => e.stopPropagation()}>
-              <CardActionMenu onEdit={onEdit ? () => onEdit(article) : undefined} onView={onView ? () => onView(article) : undefined} onDelete={onDelete ? () => onDelete(article) : undefined} onPublish={onPublish ? () => onPublish(article) : undefined} />
+              <CardActionMenu inline onEdit={onEdit ? () => onEdit(article) : undefined} onView={onView ? () => onView(article) : undefined} onDelete={onDelete ? () => onDelete(article) : undefined} extraActions={onPublish ? [{ id: "publish", label: "Publier", icon: Send, onClick: () => onPublish(article), className: "text-success" }] : []} />
             </div>
           )}
         </div>
@@ -132,7 +112,7 @@ export function ArticleCard({
             </Typography>
             {isListView && hasActions && (
               <div className="flex-shrink-0" onClick={e => e.stopPropagation()}>
-                <CardActionMenu onEdit={onEdit ? () => onEdit(article) : undefined} onView={onView ? () => onView(article) : undefined} onDelete={onDelete ? () => onDelete(article) : undefined} onPublish={onPublish ? () => onPublish(article) : undefined} />
+                <CardActionMenu inline onEdit={onEdit ? () => onEdit(article) : undefined} onView={onView ? () => onView(article) : undefined} onDelete={onDelete ? () => onDelete(article) : undefined} extraActions={onPublish ? [{ id: "publish", label: "Publier", icon: Send, onClick: () => onPublish(article), className: "text-success" }] : []} />
               </div>
             )}
           </div>
@@ -162,36 +142,3 @@ export function ArticleCard({
   );
 }
 
-function CardActionMenu({ onEdit, onView, onDelete, onPublish }: { onEdit?: () => void, onView?: () => void, onDelete?: () => void, onPublish?: () => void }) {
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button variant="secondary" size="icon" className="h-7 w-7 rounded-full shadow-sm bg-primary/20 text-primary backdrop-blur-sm">
-          <MoreHorizontal className="h-4 w-4 " />
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
-        {onView && (
-          <DropdownMenuItem onClick={onView}>
-            <BookOpen className="h-4 w-4 mr-2" /> Lire
-          </DropdownMenuItem>
-        )}
-        {onEdit && (
-          <DropdownMenuItem onClick={onEdit}>
-            <Pencil className="h-4 w-4 mr-2" /> Modifier
-          </DropdownMenuItem>
-        )}
-        {onDelete && (
-          <DropdownMenuItem onClick={onDelete} className="text-destructive">
-            <Trash2 className="h-4 w-4 mr-2" /> Supprimer
-          </DropdownMenuItem>
-        )}
-        {onPublish && (
-          <DropdownMenuItem onClick={onPublish} className="text-success">
-            <Send className="h-4 w-4 mr-2" /> Publier
-          </DropdownMenuItem>
-        )}
-      </DropdownMenuContent>
-    </DropdownMenu>
-  );
-}

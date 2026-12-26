@@ -1,5 +1,5 @@
 import { safeImageSrc } from "@/lib/safe-image-src";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Typography } from "@/components/ui/typography";
@@ -8,29 +8,18 @@ import {
   Video as VideoIcon,
   Youtube,
   Facebook,
-  Tv,
   Music,
   Film,
-  Award,
   Calendar,
   Eye,
-  Heart,
-  Edit,
   Play,
   TvMinimalPlay,
-  MoreHorizontal,
-  Trash2,
-  Pencil,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import Image from "next/image";
+import { CardActionMenu } from "./card-action-menu";
+import { getStatusBorder } from "./status-border";
 import { BaseCardProps } from "./entity-cards";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 
 export function VideoCard({
   item: video,
@@ -105,29 +94,13 @@ export function VideoCard({
   const PlatformIcon = getPlatformIcon(video.type);
   const hasActions = onEdit || onView || onDelete;
 
-  const getStatusBorder = (status?: string) => {
-    if (video.is_live) return "border-l-4 border-l-red-500";
-    switch (status) {
-      case "success":
-        return "border-l-4 border-l-green-500";
-      case "warning":
-        return "border-l-4 border-l-yellow-500";
-      case "error":
-        return "border-l-4 border-l-red-500";
-      case "info":
-        return "border-l-4 border-l-blue-500";
-      default:
-        return "";
-    }
-  };
-
   return (
     <Card
       className={cn(
         "hover:shadow-md transition-all duration-300 group relative overflow-hidden",
         isListView && "flex items-center",
         isCliquable && "cursor-pointer active:scale-[0.98]",
-        getStatusBorder(status),
+        getStatusBorder(video.is_live ? "error" : status),
         className,
       )}
       onClick={handleMainAction}
@@ -206,7 +179,7 @@ export function VideoCard({
                 className="flex-shrink-0"
                 onClick={(e) => e.stopPropagation()}
               >
-                <CardActionMenu
+                <CardActionMenu inline
                   onEdit={onEdit ? () => onEdit(video) : undefined}
                   onView={onView ? () => onView(video) : undefined}
                   onDelete={onDelete ? () => onDelete(video) : undefined}
@@ -243,7 +216,7 @@ export function VideoCard({
               className="flex-shrink-0 ml-auto"
               onClick={(e) => e.stopPropagation()}
             >
-              <CardActionMenu
+              <CardActionMenu inline
                 onEdit={onEdit ? () => onEdit(video) : undefined}
                 onView={onView ? () => onView(video) : undefined}
                 onDelete={onDelete ? () => onDelete(video) : undefined}
@@ -256,45 +229,3 @@ export function VideoCard({
   );
 }
 
-function CardActionMenu({
-  onEdit,
-  onView,
-  onDelete,
-}: {
-  onEdit?: () => void;
-  onView?: () => void;
-  onDelete?: () => void;
-}) {
-  if (!onEdit && !onView && !onDelete) return null;
-
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button
-          variant="ghost"
-          size="icon"
-          className="h-8 w-8 rounded-full  bg-primary/20 text-primary"
-        >
-          <MoreHorizontal className="h-4 w-4" />
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
-        {onView && (
-          <DropdownMenuItem onClick={onView}>
-            <Eye className="h-4 w-4 mr-2" /> Voir
-          </DropdownMenuItem>
-        )}
-        {onEdit && (
-          <DropdownMenuItem onClick={onEdit}>
-            <Pencil className="h-4 w-4 mr-2" /> Modifier
-          </DropdownMenuItem>
-        )}
-        {onDelete && (
-          <DropdownMenuItem onClick={onDelete} className="text-destructive">
-            <Trash2 className="h-4 w-4 mr-2" /> Supprimer
-          </DropdownMenuItem>
-        )}
-      </DropdownMenuContent>
-    </DropdownMenu>
-  );
-}

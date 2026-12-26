@@ -5,19 +5,11 @@ import { EmptyTablesError, emptyTables, planEmptyTables } from "@/lib/server/tab
 import { PROTECTED_TABLES, type EmptyTablesPlan } from "@/lib/protected-tables";
 
 import { query, queryOne, QueryValue } from '@/lib/db/neon-client';
-import { hasRole } from '@/lib/auth';
 import { revalidatePath } from 'next/cache';
 import fs from 'fs';
 import path from 'path';
 
 // Types
-async function assertAdmin(): Promise<void> {
-  const isAdmin = await hasRole('admin');
-  if (!isAdmin) {
-    throw new Error('Accès refusé : privilèges administrateur requis.');
-  }
-}
-
 export interface TableColumn {
   name: string;
   type: string;
@@ -480,7 +472,7 @@ async function assertKnownTables(names: string[]): Promise<void> {
  * Organise les exports dans des dossiers par date
  */
 export async function exportTableData(tableName?: string, snapshotName?: string) {
-  await assertAdmin();
+  await requireAdmin();
   try {
     const dateDir = snapshotName || new Date().toISOString().split('T')[0];
     const dataDir = snapshotDir(dateDir);
@@ -549,7 +541,7 @@ export async function getAvailableBackups() {
  * Importe les données depuis les fichiers JSON vers la base de données
  */
 export async function importTableData(tableName?: string, snapshotName: string = 'latest') {
-  await assertAdmin();
+  await requireAdmin();
   try {
     const dataDir = snapshotDir(snapshotName);
     

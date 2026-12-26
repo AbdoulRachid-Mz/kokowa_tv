@@ -1,25 +1,15 @@
 // components/entities/entity-cards.tsx
 "use client";
 
-import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Typography } from "@/components/ui/typography";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import { AlertTriangle, Check, X } from "lucide-react";
+import { Check } from "lucide-react";
 import {
   Fighter,
   Region,
   Competition,
-  CompetitionEdition,
   Referee,
   Coach,
   FighterTransfer,
@@ -55,7 +45,6 @@ import {
   CodeIcon,
   VideoIcon,
   ImageIcon,
-  Building,
   MoreHorizontal,
   Trash2,
   Folder,
@@ -65,17 +54,10 @@ import { cn } from "@/lib/utils";
 import Image from "next/image";
 import { Progress } from "../ui/progress";
 import { Avatar, AvatarImage, AvatarFallback } from "../ui/avatar";
-import {
-  DynamicActionMenu,
-  MenuItemAction,
-} from "../shared/dynamic-action-menu";
+import { DynamicActionMenu, MenuItemAction } from "../shared/dynamic-action-menu";
 
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import { CardActionMenu } from "./card-action-menu";
+import { getStatusBorder } from "./status-border";
 import { formatPhaseType } from "@/utils/format-labels";
 
 
@@ -93,23 +75,6 @@ export interface BaseCardProps<T> {
   onDelete?: (item: T) => void;
   className?: string;
 }
-
-const getStatusBorder = (status?: string) => {
-  switch (status) {
-    case "success":
-      return "border-l-4 border-l-green-500";
-    case "warning":
-      return "border-l-4 border-l-yellow-500";
-    case "error":
-      return "border-l-4 border-l-red-500";
-    case "info":
-      return "border-l-4 border-l-blue-500";
-    case "default":
-      return "border-l-4 border-l-gray-300";
-    default:
-      return status?.startsWith("#") ? "border-l-4" : "";
-  }
-};
 
 // Carte pour les Lutteurs
 export function FighterCard({
@@ -276,92 +241,6 @@ export function FighterCard({
         )}
       </div>
     </Card>
-  );
-}
-
-export function CardActionMenu({
-  onEdit,
-  onView,
-  onDelete,
-  extraActions = [],
-  entityName = "cet élément",
-}: {
-  onEdit?: () => void;
-  onView?: () => void;
-  onDelete?: () => void;
-  entityName?: string;
-  extraActions?: {
-    id: string;
-    label: string;
-    icon: any;
-    onClick: () => void;
-    className?: string;
-  }[];
-}) {
-  if (!onEdit && !onView && !onDelete && extraActions.length === 0) return null;
-
-  return (
-    <>
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button
-            variant="ghost"
-            size="icon"
-            className="h-8 w-8 rounded-full bg-primary/20 text-primary absolute z-2 top-4 right-4"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <Typography hasTooltip tooltipContent={`Action sur ${entityName}`}>
-              <MoreHorizontal className="h-6 w-6" />
-            </Typography>
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" onClick={(e) => e.stopPropagation()}>
-          {onView && (
-            <DropdownMenuItem
-              onClick={(e) => {
-                e.stopPropagation();
-                onView();
-              }}
-            >
-              <Eye className="h-4 w-4 mr-2" /> Voir
-            </DropdownMenuItem>
-          )}
-          {onEdit && (
-            <DropdownMenuItem
-              onClick={(e) => {
-                e.stopPropagation();
-                onEdit();
-              }}
-            >
-              <Pencil className="h-4 w-4 mr-2" /> Modifier
-            </DropdownMenuItem>
-          )}
-          {extraActions.map((action) => (
-            <DropdownMenuItem
-              key={action.id}
-              onClick={(e) => {
-                e.stopPropagation();
-                action.onClick();
-              }}
-              className={action.className}
-            >
-              <action.icon className="h-4 w-4 mr-2" /> {action.label}
-            </DropdownMenuItem>
-          ))}
-          {onDelete && (
-            <DropdownMenuItem
-              onClick={(e) => {
-                e.stopPropagation();
-                onDelete();
-              }}
-              className="text-destructive focus:text-destructive"
-            >
-              <Trash2 className="h-4 w-4 mr-2" /> Supprimer
-            </DropdownMenuItem>
-          )}
-        </DropdownMenuContent>
-      </DropdownMenu>
-    </>
   );
 }
 

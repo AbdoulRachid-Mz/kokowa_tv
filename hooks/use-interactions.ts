@@ -160,53 +160,5 @@ export function useInteractions(entityType: string, entityId: number) {
 }
 
 // New hook to fetch all interactions for a given entity
-export function useEntityInteractions(entityType: string, entityId: number) {
-  const queryClient = useQueryClient()
-
-  // Re-use the same key factory
-  const interactionKeys = {
-    all: ['interactions'] as const,
-    entity: (type: string, id: number) => [...interactionKeys.all, 'entity', type, id] as const,
-  }
-
-  return useQuery({
-    queryKey: interactionKeys.entity(entityType, entityId),
-    queryFn: async () => {
-      const res = await getEntityInteractions(entityType, entityId)
-      return res.data
-    },
-    staleTime: 1000 * 60, // 1 minute
-  })
-}
-
-
 // Hook wrapper for getUserInteractions
-export function useUserInteractions(userId: number, filters: Omit<InteractionFilters, 'user_id'> = {}) {
-  return useQuery({
-    queryKey: ['interactions', 'user', userId, filters],
-    queryFn: async () => {
-      const res = await getUserInteractions(userId, filters)
-      return res.data
-    },
-    enabled: !!userId,
-    staleTime: 1000 * 60, // 1 minute
-  })
-}
-
 // Hook wrapper for getEntityInteractions
-export function useEntityInteractionsWithFilters(
-  entityType: string,
-  entityId: number,
-  filters: Omit<InteractionFilters, 'entity_type' | 'entity_id'> = {}
-) {
-  return useQuery({
-    queryKey: ['interactions', 'entity', entityType, entityId, filters],
-    queryFn: async () => {
-      const res = await getEntityInteractions(entityType, entityId, filters)
-      return res.data
-    },
-    staleTime: 1000 * 60, // 1 minute
-  })
-}
-
-

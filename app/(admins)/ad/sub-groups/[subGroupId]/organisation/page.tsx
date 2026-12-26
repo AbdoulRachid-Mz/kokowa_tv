@@ -7,7 +7,7 @@ import { Typography } from "@/components/ui/typography";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { api } from "@/lib/api";
+import { fetchJson } from "@/lib/client/fetch-json";
 import { SubGroup, Match, Fighter, Region } from "@/types";
 import {
   Plus,
@@ -296,7 +296,7 @@ export default function SubGroupOrganizationPage() {
     if (!matchToDelete) return;
 
     try {
-      await api.delete(`/api/matches/${matchToDelete}`);
+      await fetchJson(`/api/matches/${matchToDelete}`, { method: "DELETE" });
       toast.success("Combat supprimé");
       queryClient.invalidateQueries({ queryKey: ["sub-group-org", id] });
       setMatchToDelete(null);

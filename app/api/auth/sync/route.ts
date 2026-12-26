@@ -4,9 +4,7 @@ import { getOrCreateUserFromFirebase } from "@/lib/server/auth-utils";
 import { AccountConflictError } from "@/lib/server/account-errors";
 import { cookies } from "next/headers";
 import { adminAuth } from "@/lib/firebase-admin";
-
-const SESSION_COOKIE = "firebase_session";
-const SESSION_MS = 5 * 24 * 60 * 60 * 1000; // 5 jours (maximum Firebase : 14)
+import { SESSION_COOKIE, setSessionCookie } from "@/lib/session";
 
 /**
  * Garde le cookie de session web à jour.
@@ -19,8 +17,7 @@ const SESSION_MS = 5 * 24 * 60 * 60 * 1000; // 5 jours (maximum Firebase : 14)
  */
 async function refreshSessionCookie(request: NextRequest, uid: string) {
   if (!adminAuth) return;
-  const cookieStore = await cookies();
-  const existing = cookieStore.get(SESSION_COOKIE)?.value;
+  const existing = (await cookies()).get(SESSION_COOKIE)?.value;
   if (existing) {
     try {
       const decoded = await adminAuth.verifySessionCookie(existing, false);
@@ -35,14 +32,7 @@ async function refreshSessionCookie(request: NextRequest, uid: string) {
   const idToken = request.headers.get("authorization")?.replace(/^Bearer\s+/i, "").trim();
   if (!idToken) return;
   try {
-    const sessionCookie = await adminAuth.createSessionCookie(idToken, { expiresIn: SESSION_MS });
-    cookieStore.set(SESSION_COOKIE, sessionCookie, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
-      path: "/",
-      maxAge: SESSION_MS / 1000,
-    });
+    await setSessionCookie(idToken);
   } catch (error) {
     console.error("Renouvellement du cookie de session impossible :", error);
   }

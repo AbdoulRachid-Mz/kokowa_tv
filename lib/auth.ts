@@ -103,11 +103,6 @@ export async function hasAnyRole(requiredRoles: string[]): Promise<boolean> {
 /**
  * Récupère l'ID de l'utilisateur PostgreSQL
  */
-export async function getCurrentUserId(): Promise<number | null> {
-  const user = await getCurrentUser();
-  return user?.user_id || null;
-}
-
 /**
  * Vérifie si l'utilisateur est authentifié
  */
@@ -119,23 +114,3 @@ export async function isAuthenticated(): Promise<boolean> {
 /**
  * Récupère les informations de base de l'utilisateur (sans données sensibles)
  */
-export async function getCurrentUserProfile() {
-  const user = await getCurrentUser();
-  
-  if (!user) {
-    return null;
-  }
-
-  return {
-    id: user.user_id,
-    uid: user.uid,
-    username: user.username,
-    email: user.email,
-    first_name: user.first_name,
-    last_name: user.last_name,
-    role: user.role,
-    profile_picture: user.picture,
-    is_active: user.is_active,
-    is_verified: user.is_verified,
-  };
-}

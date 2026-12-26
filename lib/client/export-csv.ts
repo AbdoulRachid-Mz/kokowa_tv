@@ -29,21 +29,24 @@ function escapeCell(value: unknown): string {
   return /[";\n\r]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
 }
 
-export function toCsv(rows: Row[]): string {
-  const columns = [...new Set(rows.flatMap((row) => Object.keys(row)))];
-  return [columns, ...rows.map((row) => columns.map((column) => row[column]))]
-    .map((cells) => cells.map(escapeCell).join(";"))
-    .join("\r\n");
-}
+const toCsv = (lines: unknown[][]) => lines.map((cells) => cells.map(escapeCell).join(";")).join("\r\n");
 
-export function downloadCsv(name: string, rows: Row[]): void {
-  // Le caractère BOM fait lire les accents correctement par Excel.
-  const url = URL.createObjectURL(new Blob(["\uFEFF", toCsv(rows)], { type: "text/csv;charset=utf-8" }));
+/** Télécharge des lignes déjà ordonnées. Le caractère BOM fait lire les accents correctement par Excel. */
+export function downloadLines(name: string, lines: unknown[][]): void {
+  const url = URL.createObjectURL(new Blob(["\uFEFF", toCsv(lines)], { type: "text/csv;charset=utf-8" }));
   const link = document.createElement("a");
   link.href = url;
-  link.download = `${name}-${new Date().toISOString().slice(0, 10)}.csv`;
+  link.download = `${name}.csv`;
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1_000);
+}
+
+function downloadCsv(name: string, rows: Row[]): void {
+  const columns = [...new Set(rows.flatMap((row) => Object.keys(row)))];
+  downloadLines(`${name}-${new Date().toISOString().slice(0, 10)}`, [
+    columns,
+    ...rows.map((row) => columns.map((column) => row[column])),
+  ]);
 }
 
 /** Lit toutes les pages d'une liste (100 lignes par page) puis télécharge le fichier. */

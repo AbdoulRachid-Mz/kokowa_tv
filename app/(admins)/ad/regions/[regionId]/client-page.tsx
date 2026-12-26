@@ -7,7 +7,6 @@ import { Typography } from "@/components/ui/typography";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { api } from "@/lib/api";
 import { Fighter, Region } from "@/types";
 import { FighterCard } from "@/components/entities/entity-cards";
 import { FighterDialog } from "@/components/regions/fighter-dialog";

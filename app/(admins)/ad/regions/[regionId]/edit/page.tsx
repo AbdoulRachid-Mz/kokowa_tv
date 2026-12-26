@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { useRouter, useParams } from "next/navigation";
 import { RegionForm } from "@/components/regions/region-form";
-import { api } from "@/lib/api";
+import { fetchJson } from "@/lib/client/fetch-json";
 import { number } from "zod";
 import { Region } from "@/types";
 
@@ -27,7 +27,7 @@ export default function EditRegionPage() {
   useEffect(() => {
     async function loadRegion() {
       try {
-        const region = await api.get<Region>(`/api/regions/${id}`);
+        const region = await fetchJson<Region>(`/api/regions/${id}`);
         setFormData({
           id: region.id,
           name: region.name,
@@ -59,6 +59,5 @@ export default function EditRegionPage() {
       </div>
     );
   }
-  console.log(formData);
   return <RegionForm region={formData} isEdit={true} />;
 }

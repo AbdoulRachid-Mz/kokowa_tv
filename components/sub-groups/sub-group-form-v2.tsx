@@ -99,7 +99,6 @@ export default function SubGroupFormV2({
   const [belts, setBelts] = useState<any[]>([]);
   const [referees, setReferees] = useState<any[]>([]);
   const [editionRegions, setEditionRegions] = useState<any[]>([]);
-  console.log("regions", regions);
 
   // États de chargement
   const [loading, setLoading] = useState({

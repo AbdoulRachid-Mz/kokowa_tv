@@ -2,42 +2,16 @@
 
 import React from "react";
 import Image from "next/image";
-import { 
-  MiniFighter, 
-  MiniRegion, 
-  MiniCompetition, 
-  MiniCoach, 
-  MiniReferee 
-} from "@/types/mini-entities";
+import { MiniFighter, MiniRegion, MiniCompetition, MiniCoach, MiniReferee } from "@/types/mini-entities";
 import { Card, CardContent } from "@/components/ui/card";
 import { Typography } from "@/components/ui/typography";
 import { Badge } from "@/components/ui/badge";
-import { useState } from "react";
-import { Trophy, MapPin, User, Star, MoreHorizontal, Eye, Pencil, Trash2, AlertTriangle, Check, X } from "lucide-react";
+import { Trophy } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { BaseCardProps, CardActionMenu } from "./entity-cards";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { Button } from "../ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { BaseCardProps } from "./entity-cards";
+import { CardActionMenu } from "./card-action-menu";
+import { getStatusBorder } from "./status-border";
 
-
-const getStatusBorder = (status?: string) => {
-  switch (status) {
-    case "success": return "border-l-4 border-l-green-500";
-    case "warning": return "border-l-4 border-l-yellow-500";
-    case "error": return "border-l-4 border-l-red-500";
-    case "info": return "border-l-4 border-l-blue-500";
-    case "default": return "border-l-4 border-l-gray-300";
-    default: return status?.startsWith("#") ? "border-l-4" : "";
-  }
-};
 
 export function MiniFighterCard({
   item: fighter,

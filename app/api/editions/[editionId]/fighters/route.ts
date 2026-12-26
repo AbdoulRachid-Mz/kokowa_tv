@@ -48,9 +48,6 @@ export const POST = webRoute("Impossible d'enregistrer l'édition.", async (requ
   if (!fighter_id) {
     return NextResponse.json({ error: 'ID de lutteur requis' }, { status: 400 });
   }
-  console.log(fighter_id,
-status,
-region_id)
 
   const result = await addFighterToEdition(editionIdNum, fighter_id, status, region_id);
   return NextResponse.json(result);

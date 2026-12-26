@@ -4,8 +4,8 @@ import type { ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { useAppSettings } from "@/contexts/app-settings-context";
 import { useAuthContext } from "@/contexts/auth-context";
+import { useMaintenanceMode } from "@/hooks/use-maintenance-mode";
 import { getPageShell, needsSession } from "@/lib/routes/config";
 import { Footer } from "./footer";
 import { Header } from "./header";
@@ -24,7 +24,7 @@ export function MainLayout({ children }: { children: ReactNode }) {
 function PageFrame({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const { loading } = useAuthContext();
-  const { isMaintenanceMode } = useAppSettings();
+  const isMaintenanceMode = useMaintenanceMode();
 
   // Connexion et administration restent ouvertes pendant une maintenance :
   // sans elles, personne ne pourrait la désactiver.

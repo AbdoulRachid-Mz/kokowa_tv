@@ -223,22 +223,6 @@ export async function getMobileRegionById2(
   }
 }
 
-// Si getCardsForMatch n'est pas dans ce fichier, ajoutez-la :
-async function getCardsForMatch(matchId: number) {
-  const sql = `
-    SELECT 
-      fc.id,
-      fc.fighter_id as "fighterId",
-      fc.card_type as "cardType",
-      fc.minute_given as "minuteGiven"
-    FROM fighter_cards fc
-    WHERE fc.match_id = $1
-    ORDER BY fc.minute_given
-  `;
-
-  return await query(sql, [matchId]);
-}
-
 // async function getRegionInfo(regionId: number, userId?: number) {
 //   const sql = `
 //     SELECT

@@ -19,9 +19,8 @@ import {
 } from "@/components/ui/dialog";
 import { useAuthContext } from "@/contexts/auth-context";
 import { deleteEntity, previewEntityDeletion } from "@/actions/delete-entity";
-import type { DeletableEntityType, DeletionCount } from "@/lib/deletable-entities";
+import { CONFIRMATION_WORD, type DeletableEntityType, type DeletionCount } from "@/lib/deletable-entities";
 
-const CONFIRMATION_WORD = "SUPPRIMER";
 
 export interface DeleteRequest {
   type: DeletableEntityType;

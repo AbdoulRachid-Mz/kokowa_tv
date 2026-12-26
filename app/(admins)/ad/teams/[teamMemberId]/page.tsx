@@ -4,40 +4,18 @@
 import React, { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { getTeamMemberById } from "@/actions/teams";
-import {
-  addTeamAchievement,
-  deleteTeamAchievement,
-  updateTeamAchievement,
-} from "@/actions/teams";
+import { addTeamAchievement, deleteTeamAchievement, updateTeamAchievement } from "@/actions/teams";
 import { TeamMember, TeamAchievement } from "@/types";
 import { Typography } from "@/components/ui/typography";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import {
-  ArrowLeft,
-  Pencil,
-  Trash2,
-  Mail,
-  Phone,
-  Award,
-  Briefcase,
-  Calendar,
-  Clock,
-  Shield,
-  Star,
-  MapPin,
-  Globe,
-  Layers,
-  Plus,
-  Eye,
-  Edit3,
-  MoreHorizontal,
-  X,
-} from "lucide-react";
+import { ArrowLeft, Pencil, Mail, Phone, Award, Calendar, Clock, Star, Globe, Plus } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import Image from "next/image";
 import { cn } from "@/lib/utils";
+import { CardActionMenu } from "@/components/entities/card-action-menu";
+import { getStatusBorder } from "@/components/entities/status-border";
 import { TeamAchievementDialog } from "@/components/entities/team-member-archive-form";
 import { toast } from "sonner";
 import {
@@ -50,12 +28,6 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { DeleteButton } from "@/components/shared/delete-button";
 
 export default function TeamMemberDetailPage() {
@@ -598,63 +570,6 @@ export default function TeamMemberDetailPage() {
   );
 }
 
-// Helper function to get status border class, following entity-cards.tsx pattern
-function getStatusBorder(status?: string) {
-  switch (status) {
-    case "success":
-      return "border-l-4 border-l-green-500";
-    case "warning":
-      return "border-l-4 border-l-yellow-500";
-    case "error":
-      return "border-l-4 border-l-red-500";
-    case "info":
-      return "border-l-4 border-l-blue-500";
-    case "default":
-      return "border-l-4 border-l-gray-300";
-    default:
-      return status?.startsWith("#")
-        ? "border-l-4"
-        : "border-l-4 border-l-primary";
-  }
-}
-
-// Reusable action menu component following entity-cards.tsx pattern
-function CardActionMenu({
-  onEdit,
-  onDelete,
-}: {
-  onEdit?: () => void;
-  onDelete?: () => void;
-}) {
-  if (!onEdit && !onDelete) return null;
-
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button
-          variant="ghost"
-          size="icon"
-          className="h-8 w-8 rounded-full bg-primary/20 text-primary"
-        >
-          <MoreHorizontal className="h-4 w-4" />
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
-        {onEdit && (
-          <DropdownMenuItem onClick={onEdit}>
-            <Pencil className="h-4 w-4 mr-2" /> Modifier
-          </DropdownMenuItem>
-        )}
-        {onDelete && (
-          <DropdownMenuItem onClick={onDelete} className="text-destructive">
-            <Trash2 className="h-4 w-4 mr-2" /> Supprimer
-          </DropdownMenuItem>
-        )}
-      </DropdownMenuContent>
-    </DropdownMenu>
-  );
-}
-
 // Composant pour afficher un accomplissement
 function AchievementCard({
   achievement,
@@ -672,7 +587,7 @@ function AchievementCard({
       className={cn(
         "hover:shadow-md transition-all duration-300 group relative overflow-hidden",
         "cursor-pointer active:scale-[0.98]",
-        getStatusBorder(achievement.color),
+        getStatusBorder(achievement.color, "border-l-4 border-l-primary"),
       )}
       style={
         achievement.color?.startsWith("#")
@@ -700,7 +615,7 @@ function AchievementCard({
                   className="flex-shrink-0"
                   onClick={(e) => e.stopPropagation()}
                 >
-                  <CardActionMenu onEdit={onEdit} onDelete={onDelete} />
+                  <CardActionMenu inline onEdit={onEdit} onDelete={onDelete} />
                 </div>
               )}
             </div>

@@ -24,7 +24,7 @@ import {
 } from "@/components/ui/select";
 import { Match, Fighter, FighterCard } from "@/types";
 import { Trophy, Square as CardIcon, X, Award } from "lucide-react";
-import { api } from "@/lib/api";
+import { fetchJson } from "@/lib/client/fetch-json";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { getBeltColor } from "@/utils/getBeltColor";
 
@@ -63,12 +63,10 @@ export function FighterDrawer({
     if (!fighter) return;
 
     try {
-      const response = await api.get(
+      const response = await fetchJson<{ data: FighterCard[] }>(
         `/api/fighter-cards?match_id=${match.id}&fighter_id=${fighter.id}`
       );
-      if (response && response) {
-        setCards((response as { data: FighterCard[] }).data);
-      }
+      setCards(response.data);
     } catch (error) {
       console.error("Erreur chargement des cartons:", error);
     }
@@ -85,9 +83,9 @@ export function FighterDrawer({
       formData.append("minute_given", `${newCard.minute_given}:00`);
       formData.append("card_reason", newCard.card_reason);
 
-      const response = await api.post("/api/fighter-cards", formData);
+      const response = await fetchJson<{ success: boolean }>("/api/fighter-cards", { method: "POST", body: formData });
 
-      if (response && (response as any).success) {
+      if (response.success) {
         setNewCard({
           card_type: "yellow",
           minute_given: "",
@@ -105,7 +103,7 @@ export function FighterDrawer({
     if (!confirm("Supprimer ce carton ?")) return;
 
     try {
-      await api.delete(`/api/fighter-cards/${cardId}`);
+      await fetchJson(`/api/fighter-cards/${cardId}`, { method: "DELETE" });
       loadFighterCards();
     } catch (error) {
       console.error("Erreur suppression carton:", error);

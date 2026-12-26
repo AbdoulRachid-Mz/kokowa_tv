@@ -9,7 +9,7 @@ Ce dossier regroupe l'ensemble des **Server Actions** Next.js 16 (`'use server'`
 ### Modèle d'Exécution
 Les Server Actions sont compilées en endpoints RPC POST par Next.js. Tout client HTTP ou navigateur peut invoquer ces actions s'il connaît leur signature. Par conséquent :
 - **Ne jamais faire confiance aux paramètres clients** : tous les identifiants et charges utiles sont typés et validés.
-- **Contrôle d'accès explicite** : Les opérations destructives ou sensibles (`DELETE`, `UPDATE`, modifications de rôles, administration de la base) appellent obligatoirement `assertAdmin()` ou `getCurrentUser()` côté serveur.
+- **Contrôle d'accès explicite** : Les opérations destructives ou sensibles (`DELETE`, `UPDATE`, modifications de rôles, administration de la base) appellent obligatoirement `requireAdmin()` ou `getCurrentUser()` côté serveur.
 - **Assainissement des données** : Les attributs confidentiels (notamment `password_hash` dans `users.ts`) sont purgés avant tout renvoi au client.
 
 ### Format de Réponse Standardisé
@@ -86,7 +86,7 @@ export interface EntityListResponse<T> {
 
 #### [`database.ts`](./database.ts)
 - **Sécurité renforcée (SEC-01 & SEC-02)** :
-  - `assertAdmin()` est exécuté en précondition stricte de chaque fonction.
+  - `requireAdmin()` est exécuté en précondition stricte de chaque fonction.
   - `importTableData` applique un filtrage strict par liste blanche (`/^[a-zA-Z0-9_]+$/`) sur le nom de la table et chaque colonne pour neutraliser tout risque d'injection SQL.
 - **Fonctions** :
   - `previewEmptyTables(tables)` : Liste les tables et lignes qu'un vidage effacerait.
@@ -98,7 +98,7 @@ export interface EntityListResponse<T> {
 - **Sécurité renforcée (SEC-03 & SEC-06)** :
   - `sanitizeUser()` retire systématiquement le champ `password_hash`.
   - Protection contre l'auto-élévation de privilèges : `createUser` et `updateUser` interdisent l'attribution d'un rôle supérieur sans être administrateur connecté.
-  - `deleteUser` et `changeUserRole` exigent `assertAdmin()`.
+  - `deleteUser` et `changeUserRole` exigent `requireAdmin()`.
 - **Fonctions** :
   - `getUsers(options)` : Liste paginée des utilisateurs sans empreintes de mot de passe.
   - `getUserById(id)` / `getUserByAuthId(authId)` : Récupération du profil assaini.
@@ -163,10 +163,10 @@ export interface EntityListResponse<T> {
 
 1. **Toujours valider les permissions en début d'action** :
    ```typescript
-   import { assertAdmin } from "@/actions/users";
+   import { requireAdmin } from "@/lib/server/action-guard";
    
    export async function myAdminAction(...) {
-     await assertAdmin();
+     await requireAdmin();
      // Logique métier
    }
    ```

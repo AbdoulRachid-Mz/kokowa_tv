@@ -59,8 +59,6 @@ export const PUT = webRoute("Impossible de modifier la compétition.", async (re
     }
   }
 
-  console.log('Update request body:', body);
-
   // Valider les données
   const validatedData = competitionSchema.parse(body);
 

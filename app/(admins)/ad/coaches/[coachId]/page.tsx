@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { api } from "@/lib/api";
+import { fetchJson } from "@/lib/client/fetch-json";
 import { Coach } from "@/types";
 import { Edit, MapPin, Award, Calendar, User } from "lucide-react";
 import Image from "next/image";
@@ -32,7 +32,7 @@ export default function CoachDetailPage() {
   const loadCoach = async () => {
     try {
       setLoading(true);
-      const coachData = await api.get<any>(`/api/coaches/${id}`);
+      const coachData = await fetchJson<any>(`/api/coaches/${id}`);
       setCoach(coachData.coach);
     } catch (error) {
       console.error("Erreur chargement coach:", error);

@@ -45,17 +45,17 @@ export function ResponsiveTabs({
   swipeable = false,
   showNavButtons = false,
 }: ResponsiveTabsProps) {
-  const { screenSize, isMobile } = useScreenSize();
+  const { isMobile, isTablet, isDesktop } = useScreenSize();
   const [activeTab, setActiveTab] = useState(defaultValue || tabs[0]?.value);
   const [scrollPosition, setScrollPosition] = useState(0);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
 
   // Nombre de tabs visibles
   const visibleTabsCount = useMemo(() => {
-    if (screenSize.width >= 1024) return desktopCount;
-    if (screenSize.width >= 768) return tabletCount;
+    if (isDesktop) return desktopCount;
+    if (isTablet) return tabletCount;
     return mobileCount;
-  }, [screenSize.width, desktopCount, tabletCount, mobileCount]);
+  }, [isDesktop, isTablet, desktopCount, tabletCount, mobileCount]);
 
   const visibleTabs = useMemo(
     () => tabs.slice(0, visibleTabsCount),

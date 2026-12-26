@@ -119,8 +119,6 @@ export default function EditSubGroupPage() {
     }
   };
 
-  console.log('Données chargées:', { formData, groupData });
-
   return (
     <div className="min-h-screen bg-gray-50">
       <div className="flex justify-end p-4">

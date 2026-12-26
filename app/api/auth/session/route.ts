@@ -2,14 +2,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { adminAuth } from "@/lib/firebase-admin";
+import { SESSION_COOKIE } from "@/lib/session";
 import { getCompleteUserData } from "@/lib/server/auth-utils";
 
-const COOKIE_NAME = "firebase_session";
 
 export async function GET(request: NextRequest) {
   try {
     const cookieStore = await cookies();
-    const sessionCookie = cookieStore.get(COOKIE_NAME)?.value;
+    const sessionCookie = cookieStore.get(SESSION_COOKIE)?.value;
 
     // ❌ pas de cookie → user null proprement
     if (!sessionCookie) {

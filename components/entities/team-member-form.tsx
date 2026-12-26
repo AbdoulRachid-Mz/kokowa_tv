@@ -123,7 +123,6 @@ export function TeamMemberForm({
   const { errors } = form.formState;
 
   const handleFormSubmit = async (values: any) => {
-    console.log("Submitting values:", values);
     try {
       const formattedValues = {
   ...values,

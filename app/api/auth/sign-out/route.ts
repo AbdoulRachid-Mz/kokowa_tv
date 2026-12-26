@@ -1,19 +1,21 @@
 import { NextRequest } from 'next/server';
 import { apiHandler, ApiContext } from '@/lib/server/api-handler';
-import { cookies } from 'next/headers';
+import { clearSessionCookie } from '@/lib/session';
 
 export const POST = (request: NextRequest, context: ApiContext) =>
   apiHandler(
     request,
     context,
     async () => {
-      const cookieStore = await cookies();
-      cookieStore.delete('firebase_session');
+      await clearSessionCookie();
 
       return Response.json({ success: true });
     },
     {
-      requireAuth: false,      allowedMethods: ['POST'],
+      requireAuth: false,
+      // Appelé par le site, qui n'envoie pas X-App-Id : sans cela le cookie restait en place
+      skipAppIdValidation: true,
+      allowedMethods: ['POST'],
       rateLimit: { windowMs: 60000, max: 10 },
     }
   );
