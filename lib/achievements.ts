@@ -14,21 +14,16 @@ export interface AchievementData {
   title?: string;
 }
 
-export function getTypeLabel(type: string) {
-  const types: Record<string, string> = {
-    competition: "est champion de",
-    kirari: "kirari de",
-    "fair-play": "fair-play de",
-    point: "meilleur pointeur de",
-    walki: "meilleur walki de",
-    dance: "meilleur danseur de",
-    tchali_tchali: "tchali tchali de",
-    once_beat: "terrassé une fois",
-    best_beaten: "meilleur combat",
-    other: "distingué à",
-  };
-  return types[type] || "distingué à";
-}
+/** Distinctions remises en marge de la compétition : elles ne font pas un champion. */
+const SIDE_CONTESTS: Record<string, string> = {
+  kirari: "au concours Kirari",
+  "fair-play": "au prix du fair-play",
+  point: "au classement des points",
+  walki: "au concours Walki",
+  dance: "au concours de danse",
+  tchali_tchali: "au concours Tchali tchali",
+  best_beaten: "au prix du meilleur combat",
+};
 
 export function getPositionLabel(position: string) {
   const positions: Record<string, { label: string; icon: string }> = {
@@ -43,7 +38,7 @@ export function getPositionLabel(position: string) {
 }
 
 export function generateAchievementDescription(data: AchievementData): string {
-  const { fighter, region, edition, year, position } = data;
+  const { fighter, region, edition, year, position, type } = data;
 
   const parts: string[] = [];
 
@@ -66,13 +61,18 @@ export function generateAchievementDescription(data: AchievementData): string {
     parts.push(`${posData.icon} ${posData.label}`);
   }
 
-  parts.push("en");
+  const contest = type ? SIDE_CONTESTS[type] : undefined;
+  const competition = edition?.competition?.name
+    ? edition.competition.name +
+      (edition.edition_number ? ` - Édition ${edition.edition_number}` : "")
+    : "";
 
-  if (edition?.competition?.name) {
-    parts.push(edition.competition.name);
-    if (edition.edition_number) {
-      parts.push(`- Édition ${edition.edition_number}`);
-    }
+  if (contest) {
+    parts.push(contest);
+    if (competition) parts.push(`(${competition})`);
+  } else {
+    parts.push("en");
+    if (competition) parts.push(competition);
   }
 
   if (year) {

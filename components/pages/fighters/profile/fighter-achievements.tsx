@@ -39,6 +39,11 @@ export function FighterAchievements({ achievements }: FighterAchievementsProps) 
     )
   }
 
+  // Un prix annexe (Kirari, danse…) n'est pas un titre de champion
+  const titles = achievements.filter(
+    (a) => a.position === '1st' && (a.type ?? 'competition') === 'competition',
+  ).length
+
   const getPositionColor = (position: string) => {
     switch (position) {
       case '1st': return 'bg-yellow-500/20 text-yellow-600 border-yellow-500/30'
@@ -75,7 +80,7 @@ export function FighterAchievements({ achievements }: FighterAchievementsProps) 
             </CardTitle>
             <Badge variant="outline" className="gap-1">
               <Star className="h-3 w-3" />
-              {achievements.filter(a => a.position === '1st').length} titres
+              {titles} {titles > 1 ? 'titres' : 'titre'}
             </Badge>
           </div>
         </CardHeader>

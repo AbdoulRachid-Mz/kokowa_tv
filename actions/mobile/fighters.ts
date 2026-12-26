@@ -80,11 +80,13 @@ export async function getMobileFighters(filters?: {
         achievementCondition = `EXISTS (
           SELECT 1 FROM fighter_achievements fa
           WHERE fa.fighter_id = f.id AND fa.is_active = TRUE AND fa.position = '1st'
+            AND COALESCE(fa.type, 'competition') = 'competition'
         )`;
       } else if (achievementFilter === "finalist") {
         achievementCondition = `EXISTS (
           SELECT 1 FROM fighter_achievements fa
           WHERE fa.fighter_id = f.id AND fa.is_active = TRUE AND fa.position IN ('1st', '2nd')
+            AND COALESCE(fa.type, 'competition') = 'competition'
         )`;
       } else if (achievementFilter === "medalist") {
         achievementCondition = `EXISTS (
@@ -409,7 +411,7 @@ async function getFighterAchievements(fighterId: number) {
     return {
       title: achievement.title,
       position: achievement.position,
-      // type: achievement.type,
+      type: achievement.type,
       // description: achievement.description,
       // medalImage: achievement.medalImage,
       editionTheme: achievement.editionTheme,
